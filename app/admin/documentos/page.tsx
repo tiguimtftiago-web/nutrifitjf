@@ -8,6 +8,19 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://xdllpyqrbo
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_txHW3n6PyIFEw7P4uLzETA_A4wSJHSJ";
 const ADMIN_EMAILS = new Set(["nutrifit.cozinhajf@gmail.com", "tiguimtftiago@gmail.com"]);
 
+function parseDocumentAmount(input: string): number | null {
+  const text = input.trim();
+  if (!text) return null;
+  const brazilian = /^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/;
+  const decimalPoint = /^\d+\.\d{1,2}$/;
+  const normalized = brazilian.test(text) ? text.replace(/\./g, "").replace(",", ".") : text;
+  const amount = Number(normalized);
+  if ((!brazilian.test(text) && !decimalPoint.test(text)) || !Number.isSafeInteger(Math.round(amount * 100))) {
+    throw new Error("Informe um valor válido em reais, como 1.234,56.");
+  }
+  return amount;
+}
+
 export default function OfficialDocumentsAdminPage() {
   const router = useRouter();
   const [token, setToken] = useState("");
@@ -79,6 +92,7 @@ export default function OfficialDocumentsAdminPage() {
     setIssuedUrl("");
     setIssuedHash("");
     try {
+      const totalAmount = parseDocumentAmount(form.total_amount);
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Falha ao ler PDF."));
@@ -93,7 +107,7 @@ export default function OfficialDocumentsAdminPage() {
           document_type: form.document_type,
           buyer_name: form.buyer_name,
           buyer_tax_id: form.buyer_tax_id,
-          total_amount: form.total_amount ? Number(form.total_amount.replace(",", ".")) : null,
+          total_amount: totalAmount,
           payment_status: form.payment_status,
           document_data: { description: form.description },
           pdf_base64: dataUrl,
