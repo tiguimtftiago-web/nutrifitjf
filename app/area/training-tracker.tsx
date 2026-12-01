@@ -18,6 +18,7 @@ type Session = { access_token?: string };
 const typeLabels: Record<TrainingType, string> = {
   musculacao: "Musculação", cardio: "Cardio", funcional: "Funcional", mobilidade: "Mobilidade", outro: "Outro",
 };
+const exerciseLibrary=["Supino reto","Supino inclinado","Crucifixo","Flexão de braços","Puxada frontal","Remada baixa","Remada curvada","Desenvolvimento com halteres","Elevação lateral","Rosca direta","Rosca alternada","Tríceps na polia","Agachamento","Leg press","Cadeira extensora","Mesa flexora","Elevação pélvica","Panturrilha em pé","Abdominal","Prancha","Esteira","Bicicleta ergométrica","Elíptico"];
 const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 function isoDate(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -155,16 +156,17 @@ export default function TrainingTracker({onCompleted}:{onCompleted?:()=>void}={}
 
       <form className="nf-training-form" onSubmit={submit}>
         <div className="nf-training-head"><div><div className="nf-eyebrow">NOVO REGISTRO</div><h4>Registrar treino</h4></div></div>
+        {rows.length>0&&<div className="nf-training-reuse"><label>Reutilizar treino anterior<select value="" onChange={e=>{const previous=rows.find(row=>row.id===e.target.value);if(!previous)return;setName(previous.session_name);setType(previous.training_type);setExercises(previous.exercises?.length?previous.exercises.map(item=>({name:item.name,sets:String(item.sets),reps:String(item.reps),load:String(item.load_kg)})):[blankExercise()]);setDuration("");setNotes("");}}><option value="">Escolher treino do histórico</option>{rows.slice(0,15).map(row=><option key={row.id} value={row.id}>{row.session_name} · {row.performed_at}</option>)}</select></label><small>Copie a ficha e atualize as cargas e repetições de hoje antes de salvar.</small></div>}
         <label>Nome do treino<input value={name} onChange={event => setName(event.target.value)} maxLength={120} required placeholder="Ex.: Treino A — Peito e tríceps" /></label>
         <div className="nf-training-fields">
           <label>Modalidade<select value={type} onChange={event => setType(event.target.value as TrainingType)}>{Object.entries(typeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>Data<input type="date" value={date} max={isoDate(new Date())} onChange={event => setDate(event.target.value)} required /></label>
           <label>Duração (min)<input type="number" min="0" max="1440" step="1" value={duration} onChange={event => setDuration(event.target.value)} placeholder="Ex.: 60" /></label>
         </div>
-        <div className="nf-training-exercises-head"><b>Exercícios</b><button type="button" onClick={() => setExercises(current => current.length < 20 ? [...current, blankExercise()] : current)} disabled={exercises.length >= 20}>+ Adicionar exercício</button></div>
+        <datalist id="nf360-exercise-library">{exerciseLibrary.map(name=><option key={name} value={name}/>)}</datalist><div className="nf-training-exercises-head"><b>Exercícios</b><button type="button" onClick={() => setExercises(current => current.length < 20 ? [...current, blankExercise()] : current)} disabled={exercises.length >= 20}>+ Adicionar exercício</button></div>
         {exercises.map((item, index) => (
           <div className="nf-exercise-fields" key={index}>
-            <label>Exercício<input value={item.name} onChange={event => updateExercise(index, "name", event.target.value)} maxLength={120} placeholder="Ex.: Supino reto" /></label>
+            <label>Exercício<input list="nf360-exercise-library" autoComplete="off" value={item.name} onChange={event => updateExercise(index, "name", event.target.value)} maxLength={120} placeholder="Ex.: Supino reto" /></label>
             <label>Séries<input type="number" min="0" max="100" step="1" value={item.sets} onChange={event => updateExercise(index, "sets", event.target.value)} placeholder="4" /></label>
             <label>Reps<input type="number" min="0" max="1000" step="1" value={item.reps} onChange={event => updateExercise(index, "reps", event.target.value)} placeholder="12" /></label>
             <label>Carga (kg)<input type="number" min="0" max="2000" step=".5" value={item.load} onChange={event => updateExercise(index, "load", event.target.value)} placeholder="20" /></label>
