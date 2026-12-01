@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Save, Trash2, RefreshCw, Printer, ClipboardList } from "lucide-react";
 
@@ -48,16 +48,33 @@ function seedNotes(item:OrderItem):string{
 export default function PersonalizedOrdersPage(){
  const [token,setToken]=useState("");const [orders,setOrders]=useState<Order[]>([]);const [items,setItems]=useState<InventoryItem[]>([]);const [recipes,setRecipes]=useState<Recipe[]>([]);
  const [selectedOrderId,setSelectedOrderId]=useState("");const [meals,setMeals]=useState<MealDraft[]>([]);const [loading,setLoading]=useState(false);const [savingId,setSavingId]=useState("");const [error,setError]=useState("");const [message,setMessage]=useState("");
+ const mealRequest = useRef(0);
+ const [loadedOrderId, setLoadedOrderId] = useState("");
+ const sheetReady = Boolean(selectedOrderId) && loadedOrderId === selectedOrderId && !loading;
+ function selectOrder(orderId: string) {
+  mealRequest.current++;
+  setLoadedOrderId("");
+  setMeals([]);
+  setError("");
+  setMessage("");
+  setLoading(Boolean(orderId));
+  setSelectedOrderId(orderId);
+ }
  useEffect(()=>{setToken(sessionStorage.getItem("nutrifit_admin_token")||"")},[]);
  const loadBase=useCallback(async(t:string)=>{if(!t)return;const [o,i,r]=await Promise.all([
   api("customer_orders?select=id,order_code,customer_name,created_at,status,items&status=neq.cancelado&order=created_at.desc&limit=150",t),
   api("inventory_items?select=id,name,unit,category,active&active=eq.true&order=name.asc&limit=600",t),
   api("inventory_recipes?select=id,name,product_name,yield_unit,active&active=eq.true&order=name.asc&limit=400",t)
- ]);setOrders(o||[]);setItems(i||[]);setRecipes(r||[]);if(!selectedOrderId&&o?.length){const preferred=o.find((x:Order)=>x.order_code==="NF-534B60");setSelectedOrderId((preferred||o[0]).id)}},[selectedOrderId]);
+ ]);setOrders(o||[]);setItems(i||[]);setRecipes(r||[]);if(o?.length){const preferred=o.find((x:Order)=>x.order_code==="NF-534B60");setSelectedOrderId(current=>current||(preferred||o[0]).id)}},[]);
  useEffect(()=>{if(token)void loadBase(token).catch(e=>setError(e.message))},[token,loadBase]);
 
  const loadOrderMeals=useCallback(async(orderId:string)=>{
-  if(!token||!orderId)return;setLoading(true);setError("");setMessage("");
+  if(!token||!orderId)return;
+  const request = ++mealRequest.current;
+  setLoadedOrderId("");
+  setMeals([]);
+  setLoading(true);
+  setError("");
   try{
    const order=orders.find(o=>o.id===orderId);if(!order){setMeals([]);return}
    const lines=await api("customer_order_meal_lines?select=id,display_name,quantity,meal_period,validation_status,validation_notes,order_item_snapshot,composition_snapshot&order_id=eq."+orderId+"&order=created_at.asc",token);
@@ -68,11 +85,14 @@ export default function PersonalizedOrdersPage(){
     const linked=(componentRows||[]).filter((x:any)=>x.meal_line_id===line?.id);
     const components:ComponentDraft[]=line?linked.map((x:any)=>({key:x.id||newKey(),source:x.item_id?"item":x.recipe_id?"recipe":"manual",source_id:x.item_id||x.recipe_id||"",name:x.component_name_snapshot,quantity:String(x.quantity_per_portion),unit:x.unit,notes:x.notes||""})):order.order_code==="NF-534B60"?seedFabrício(orderItem):[];
     return {lineId:line?.id||null,displayName:orderItem.name,quantity:String(line?.quantity??orderItem.quantity),mealPeriod:line?.meal_period||"outro",validationStatus:line?.validation_status||"pendente",components,notes:line?.validation_notes||(!line&&order.order_code==="NF-534B60"?seedNotes(orderItem):""),orderItem};
-   });setMeals(drafts);
-  }catch(e){setError(e instanceof Error?e.message:"Não foi possível carregar as refeições do pedido.")}
-  finally{setLoading(false)}
+   });
+   if(request !== mealRequest.current)return;
+   setMeals(drafts);
+   setLoadedOrderId(orderId);
+  }catch(e){if(request === mealRequest.current)setError(e instanceof Error?e.message:"Não foi possível carregar as refeições do pedido.")}
+  finally{if(request === mealRequest.current)setLoading(false)}
  },[token,orders]);
- useEffect(()=>{if(selectedOrderId&&orders.length)void loadOrderMeals(selectedOrderId)},[selectedOrderId,orders,loadOrderMeals]);
+ useEffect(()=>{if(selectedOrderId&&orders.length)void loadOrderMeals(selectedOrderId);return ()=>{mealRequest.current++}},[selectedOrderId,orders,loadOrderMeals]);
 
  const selectedOrder=orders.find(o=>o.id===selectedOrderId)||null;
  const totalFor=(meal:MealDraft)=>{const valid=meal.components.filter(c=>c.quantity.trim()&&Number(c.quantity)>0&&c.unit.trim().toLocaleLowerCase("pt-BR")==="g");if(!valid.length)return null;return {quantity:valid.reduce((sum,c)=>sum+Number(c.quantity),0),unit:"g"}};
@@ -88,7 +108,7 @@ export default function PersonalizedOrdersPage(){
   else if(component.source==="recipe"){const found=recipes.find(x=>x.id===id);updateComponent(mi,ci,{source_id:id,name:found?.product_name||found?.name||"",unit:found?.yield_unit||"g"})}
  }
  async function saveMeal(meal:MealDraft){
-  if(!token||!selectedOrder){setError("Sessão administrativa ou pedido não identificado.");return}
+  if(!sheetReady||!token||!selectedOrder){setError("Sessão administrativa ou pedido não identificado.");return}
   if(!meal.displayName.trim()||!meal.components.length){setError("Cada refeição precisa ter nome e ao menos um componente.");return}
   if(meal.components.some(c=>!c.name.trim()||!c.quantity.trim()||!Number.isFinite(Number(c.quantity))||Number(c.quantity)<=0||!c.unit.trim())){setError("Preencha nome, quantidade positiva e unidade em todos os componentes.");return}
   if(meal.components.some(c=>c.source!=="manual"&&!c.source_id)){setError("Selecione o insumo ou preparação de cada componente vinculado.");return}
@@ -124,13 +144,13 @@ export default function PersonalizedOrdersPage(){
    {!token?<div className="rounded-2xl border border-white/10 bg-[#111710] p-5 text-sm text-white/60">Entre no painel administrativo para acessar as fichas personalizadas.</div>:<>
     <section className="mb-6 rounded-2xl border border-white/10 bg-[#111710] p-4 sm:p-5">
      <div className="flex flex-wrap items-end gap-3">
-      <label className="min-w-0 flex-1 text-xs font-bold text-white/60">Selecionar pedido<select value={selectedOrderId} onChange={e=>setSelectedOrderId(e.target.value)} className={input}><option value="">Selecione um pedido</option>{orders.map(o=><option key={o.id} value={o.id}>{o.customer_name||"Cliente"} · {o.order_code} · {o.status}</option>)}</select></label>
-      <button type="button" onClick={()=>{if(token)void loadBase(token).then(()=>{if(selectedOrderId)void loadOrderMeals(selectedOrderId)}).catch(e=>setError(e.message))}} disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-black text-white/75 disabled:opacity-50"><RefreshCw size={15} className={loading?"animate-spin":""}/> Atualizar</button>
-      {selectedOrder&&<button type="button" onClick={()=>window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ef7d18] px-4 text-xs font-black text-black"><Printer size={15}/> Imprimir fichas</button>}
+      <label className="min-w-0 flex-1 text-xs font-bold text-white/60">Selecionar pedido<select value={selectedOrderId} disabled={!!savingId} onChange={e=>selectOrder(e.target.value)} className={input}><option value="">Selecione um pedido</option>{orders.map(o=><option key={o.id} value={o.id}>{o.customer_name||"Cliente"} · {o.order_code} · {o.status}</option>)}</select></label>
+      <button type="button" onClick={()=>{if(token)void loadBase(token).catch(e=>setError(e.message))}} disabled={loading||!!savingId} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-black text-white/75 disabled:opacity-50"><RefreshCw size={15} className={loading?"animate-spin":""}/> Atualizar</button>
+      {selectedOrder&&<button type="button" disabled={!sheetReady||!meals.length||!!savingId} onClick={()=>window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ef7d18] px-4 text-xs font-black text-black"><Printer size={15}/> Imprimir fichas</button>}
      </div>
      {selectedOrder&&<div className="mt-3 grid gap-2 text-xs text-white/45 sm:grid-cols-3"><div>Cliente: <b className="text-white">{selectedOrder.customer_name||"—"}</b></div><div>Pedido: <b className="text-white">{selectedOrder.order_code}</b></div><div>Status comercial: <b className="text-white">{selectedOrder.status}</b> (não alterado)</div></div>}
     </section>
-    {loading?<div className="rounded-2xl border border-white/10 bg-[#111710] p-5 text-sm text-white/60">Carregando refeições...</div>:<div className="space-y-4">
+    {loading?<div className="rounded-2xl border border-white/10 bg-[#111710] p-5 text-sm text-white/60">Carregando refeições...</div>:!sheetReady?null:<div className="space-y-4">
      {meals.map((meal,index)=>{
       const total=totalFor(meal);const volume=volumeFor(meal);const manualCount=meal.components.filter(c=>c.source==="manual").length;
       return <section key={meal.lineId||meal.displayName} className="rounded-2xl border border-white/10 bg-[#111710] p-4 sm:p-5 print:border-black print:bg-white print:text-black">
