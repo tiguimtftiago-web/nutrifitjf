@@ -2060,20 +2060,16 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
         ) : (
           <img src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-cover brightness-[1.08] contrast-[1.06] saturate-[1.06]" loading="lazy" />
         )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-3.5 pb-3.5 pt-16">
-          <div className="flex items-end gap-2">
-            <div className="min-w-0 flex-1">
-              <h3 className="text-[17px] font-black leading-tight text-white drop-shadow-md">{product.name}</h3>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[#86a51d] bg-black/60 px-2.5 py-1 text-[10px] font-black text-[#c8dc73]">{product.line || "NUTRIFIT"} {product.weight ? product.weight : ""}</span>
-                <span className="text-[19px] font-black leading-none text-[#f47b0b]">{product.price}</span>
-              </div>
-            </div>
-            <button type="button" onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[#f47b0b] px-2 py-2 text-xs font-black text-black active:scale-95"><Plus size={18} strokeWidth={3} /> Adicionar</button>
-          </div>
-        </div>
       </div>
-      {nutrition && <div className="grid grid-cols-4 gap-1 border-t border-white/10 bg-[#11150e] px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-[#b6d76a]">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-2.5">
+        <h3 className="break-words text-[13px] font-black leading-snug text-white">{product.name}</h3>
+        <div className="mt-auto flex flex-wrap items-center gap-1.5">
+          <span className="rounded-full border border-[#86a51d] bg-black/60 px-2 py-1 text-[10px] font-black text-[#c8dc73]">{product.line || "NUTRIFIT"} {product.weight ? product.weight : ""}</span>
+          <span className="whitespace-nowrap text-[17px] font-black leading-tight text-[#f47b0b]">{product.price}</span>
+        </div>
+        <button type="button" onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[#f47b0b] px-2 py-2 text-xs font-black text-black active:scale-95"><Plus size={18} strokeWidth={3} className="shrink-0" /> Adicionar</button>
+      </div>
+      {nutrition && <div className="grid grid-cols-2 gap-x-1 gap-y-2 border-t border-white/10 bg-[#11150e] px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-[#b6d76a]">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
       <div className="grid grid-cols-1 items-start gap-1.5 border-t border-white/10 bg-[#0d100c] p-2">
         <details className="min-w-0 overflow-hidden rounded-xl border border-[#86a51d]/80 bg-[#11150e] text-left">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 px-2 py-3 text-center text-[12px] font-black text-[#b6d76a] [&::-webkit-details-marker]:hidden"><Salad size={19} className="shrink-0"/><span>Ingredientes</span></summary>
