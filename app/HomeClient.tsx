@@ -1314,16 +1314,16 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {products.map((product) => (
               <button key={product.name} type="button" onClick={() => { setDetailProduct(product); setDetailQuantity(1); }} className="nf-mobile-meal group relative min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] transition hover:border-[#86a51d]/45">
-                <div className="relative aspect-[1.55/1] w-full overflow-hidden bg-black">
+                <div className="relative flex w-full flex-col bg-black pt-[78%]">
                   {product.crop ? (
                     <div role="img" aria-label={product.name} className="absolute inset-0 bg-cover bg-no-repeat brightness-[1.08] contrast-[1.06] saturate-[1.06]" style={{ backgroundImage: `url(${product.image})`, backgroundSize: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "contain" : "400% 200%", backgroundPosition: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "center" : product.crop, backgroundRepeat: "no-repeat" }} />
                   ) : (
-                    <img src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-cover brightness-[1.08] contrast-[1.06] saturate-[1.06]" loading="lazy" />
+                    <img src={product.image} alt={product.name} className="absolute inset-x-0 top-0 h-auto aspect-[1.28/1] w-full object-cover brightness-[1.08] contrast-[1.06] saturate-[1.06]" loading="lazy" />
                   )}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-3.5 pb-3.5 pt-16">
-                    <div className="flex items-end gap-2">
+                  <div className="relative bg-[#0d100c] px-2.5 py-3">
+                    <div className="flex flex-col gap-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-[17px] font-black leading-tight text-white drop-shadow-md">{product.name}</h3>
+                        <h3 className="text-sm font-black leading-tight text-white">{product.name}</h3>
                         <p className="mt-1 line-clamp-1 text-[12px] leading-tight text-white/80">{product.description}</p>
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
                           <span className="rounded-full border border-[#86a51d] bg-black/60 px-2.5 py-1 text-[10px] font-black text-[#c8dc73]">{product.line || "FIT"} {product.weight}</span>
@@ -2064,12 +2064,12 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
                 <span className="text-[19px] font-black leading-none text-[#f47b0b]">{product.price}</span>
               </div>
             </div>
-            <button type="button" onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#f47b0b] px-3.5 py-2.5 text-xs font-black text-black shadow-lg active:scale-95"><Plus size={18} strokeWidth={3} /> Adicionar</button>
+            <button type="button" onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[#f47b0b] px-2 py-2 text-xs font-black text-black active:scale-95"><Plus size={18} strokeWidth={3} /> Adicionar</button>
           </div>
         </div>
       </div>
       {nutrition && <div className="grid grid-cols-4 gap-1 border-t border-white/10 bg-[#11150e] px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-[#b6d76a]">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
-      <div className={`grid ${product.line === "SNACK BOX" ? "grid-cols-1" : "grid-cols-2"} items-start gap-2.5 border-t border-white/10 bg-[#0d100c] p-2.5`}>
+      <div className="grid grid-cols-1 items-start gap-1.5 border-t border-white/10 bg-[#0d100c] p-2">
         <details className="min-w-0 overflow-hidden rounded-xl border border-[#86a51d]/80 bg-[#11150e] text-left">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 px-2 py-3 text-center text-[12px] font-black text-[#b6d76a] [&::-webkit-details-marker]:hidden"><Salad size={19} className="shrink-0"/><span>Ingredientes</span></summary>
           <div className="border-t border-[#86a51d]/35 p-3 text-xs leading-relaxed text-white/85">{product.description || "Consulte a equipe Nutrifit para confirmar a composição deste prato."}</div>
@@ -2207,11 +2207,11 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
           <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#11140e] p-1.5">
             <button type="button" onClick={() => { setPurchaseMode("combo"); setSelectedComboQuantity(null); }} className={`rounded-xl px-2 py-3 text-center transition ${purchaseMode === "combo" ? "bg-[#f47b0b] text-black" : "bg-white/[.04] text-white/65"}`}>
               <span className="block text-sm font-black">Montar combo</span>
-              <span className="mt-0.5 block text-[10px] font-medium">(com desconto)</span>
+              <span className="mt-0.5 block text-[10px] font-medium">(escolha seus sabores)</span>
             </button>
             <button type="button" onClick={() => { setPurchaseMode("individual"); setSelectedComboQuantity(null); }} className={`rounded-xl px-2 py-3 text-center transition ${purchaseMode === "individual" ? "bg-[#f47b0b] text-black" : "bg-white/[.04] text-white/65"}`}>
               <span className="block text-sm font-black">Compra individual</span>
-              <span className="mt-0.5 block text-[10px] font-medium">(sem desconto)</span>
+              <span className="mt-0.5 block text-[10px] font-medium">(preço por unidade)</span>
             </button>
           </div>
 
@@ -2219,7 +2219,7 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
             <div className="rounded-2xl border border-white/10 bg-[#0c0e0b] p-3">
               <h3 className="text-base font-black">Escolha a quantidade do combo</h3>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                {([5, 7, 10, 20] as const).map((quantity) => {
+                {([5, 7, 10, 14, 20] as const).map((quantity) => {
                   const priceValue = catalogComboPrices[lineCombo.line]?.[quantity];
                   const price = priceValue !== undefined ? money(priceValue) : null;
                   const unitPrice = priceValue !== undefined ? priceValue / quantity : 0;
@@ -2254,7 +2254,7 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
         {catalogStatus === "loading" && <p className="rounded-xl border border-white/10 p-4 text-sm text-white/60">Carregando cardápio e preços oficiais...</p>}
         {catalogStatus === "error" && <p role="alert" className="rounded-xl border border-red-500/30 p-4 text-sm text-red-200">Não foi possível carregar o cardápio. A compra está temporariamente indisponível para evitar valores incorretos.</p>}
         {catalogStatus === "ready" && products.length === 0 && <p className="rounded-xl border border-white/10 p-4 text-sm text-white/60">Não há produtos ativos nesta linha no momento.</p>}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-4 lg:grid-cols-3">
         {visibleProducts.map((product) => (
           <div key={product.name} className={!expanded && visibleProducts.indexOf(product) === 2 ? "hidden lg:block" : ""}>
             <ProductCard product={product} onAdd={onAdd} />
@@ -2320,6 +2320,8 @@ export default function Home() {
   const [comboOpen, setComboOpen] = useState(false);
   const [comboLineIndex, setComboLineIndex] = useState(0);
   const [topComboOpen, setTopComboOpen] = useState(false);
+  const [featuredCombo, setFeaturedCombo] = useState<{line:number;quantity:number}|null>(null);
+  const [featuredLine,setFeaturedLine] = useState(0);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [snackSandwich, setSnackSandwich] = useState("Frango com Alface e Tomate");
   const [snackJuice, setSnackJuice] = useState("Suco de Laranja — 300 ml");
@@ -2381,7 +2383,7 @@ export default function Home() {
   };
 
   const bannerSlides = [
-    { image: "/images/nutrifit-banner-1-fit.png", eyebrow: "Nutrifit • Juiz de Fora", title: "Marmitas fitness, sabor e praticidade para sua rotina.", text: "Escolha suas refeições, monte seu pedido e receba em casa.", cta: "Ver cardápio", href: "#cardapio", source: "banner_cardapio" },
+    { image: "/images/nutrifit-banner-1-fit.png", eyebrow: "Nutrifit • Juiz de Fora", title: "Sua semana resolvida. Sua alimentação em dia.", text: "Escolha suas marmitas favoritas, organize sua rotina e receba em casa em Juiz de Fora.", cta: "Montar meu combo", href: "#combos", source: "banner_cardapio" },
     { image: "/images/nutrifit-banner-2-tradicional.png", eyebrow: "Linha FIT • 350 g", title: "Comida de verdade para quem quer comer bem.", text: "Opções equilibradas para variar sua rotina sem abrir mão do sabor.", cta: "Conhecer a FIT", href: "#cardapio", source: "banner_fit" },
     { image: "/images/nutrifit-banner-3-plano.png", eyebrow: "Plano alimentar personalizado", title: "Você traz o plano. A Nutrifit prepara as refeições.", text: "Marmitas personalizadas de acordo com suas metas e orientação nutricional.", cta: "Saiba como funciona", href: "#plano-alimentar", source: "banner_nutricionista", benefits: [
       { label: "Alimentação planejada", icon: "apple" },
@@ -3189,7 +3191,7 @@ export default function Home() {
             <div className="text-xs font-black uppercase tracking-[.2em] text-[#ff5a00]">{slide.eyebrow}</div>
             <h1 className="mt-3 text-[2rem] font-black leading-[1.05] text-[#ff5a00] sm:text-4xl md:text-5xl">{slide.title}</h1>
             <div className="mt-4 max-w-lg rounded-xl bg-gradient-to-r from-black/85 via-black/65 to-transparent px-3 py-2"><p className="text-sm leading-6 text-white md:text-base">{slide.text}</p></div>
-            <span className={`mt-6 inline-flex rounded-full px-6 py-3.5 font-black transition ${index === 0 ? "bg-[#f47b0b] text-black" : "border border-white/75 bg-black/20 text-white"}`}>{index === 0 ? "Montar meu pedido" : index === 1 ? "Ver cardápio FIT" : slide.cta} <ArrowRight className="ml-2" size={18} /></span>
+            <span className={`mt-6 inline-flex rounded-full px-6 py-3.5 font-black transition ${index === 0 ? "bg-[#f47b0b] text-black" : "border border-white/75 bg-black/20 text-white"}`}>{index === 0 ? "Montar meu combo" : index === 1 ? "Ver cardápio FIT" : slide.cta} <ArrowRight className="ml-2" size={18} /></span>
           </div>
         </a>
       </div>
@@ -3235,10 +3237,34 @@ export default function Home() {
       </section>
 
       <div id="combos" className="scroll-mt-24">
-      <Section id="cardapio" eyebrow="Saudável, equilibrada, leve" title="Linha Fit • 350 g" subtitle="Marmitas 350 g • preços atualizados pelo catálogo Nutrifit." products={catalogFit} featuredNames={["Patinho com Abóbora","Frango grelhado com mix de legumes"]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
+      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8" aria-label="Combos Nutrifit">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4">
+          <div><p className="text-xs font-black uppercase tracking-wider text-[#86a51d]">Clube Nutrifit</p><p className="text-lg font-black">R$ 10 na primeira compra</p><p className="text-xs text-white/65">Novos membros • pedido a partir de R$ 50 em produtos, frete à parte.</p></div>
+          <button type="button" onClick={()=>{trackClick("club_offer_click","growth_top");openProfile();}} className="min-h-11 rounded-full bg-[#f47b0b] px-4 py-2 text-sm font-black text-black">Quero meu benefício</button>
+        </div>
+        <div className="mt-6"><p className="text-xs font-black uppercase tracking-widest text-[#86a51d]">Organize sua alimentação</p><h2 className="mt-1 text-2xl font-black sm:text-4xl">Monte seu combo de marmitas</h2><p className="mt-2 text-sm text-white/70">Escolha a linha, a quantidade e os sabores que você mais gosta.</p></div>
+        <div className="mt-4 grid grid-cols-3 gap-2" aria-label="Linha do combo">
+          {comboOptions.map((option,index)=><button key={option.line} type="button" aria-pressed={featuredLine===index} onClick={()=>{setFeaturedLine(index);}} className={`min-h-12 rounded-xl border px-1 py-2 text-xs font-black sm:text-sm ${featuredLine===index?"border-[#86a51d] bg-[#86a51d] text-black":"border-white/15 bg-white/5 text-white"}`}>{option.line}<span className="block text-[10px] font-semibold">{option.weight}</span></button>)}
+        </div>
+        {catalogComboState.status==="error"&&<p role="alert" className="mt-3 text-sm text-white/80">Preços temporariamente indisponíveis. Atualize a página ou fale com a equipe.</p>}
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className="min-w-0 rounded-2xl border border-white/15 bg-[#11150e] p-3 text-left disabled:opacity-50 hover:border-[#86a51d]">
+            <span className="block text-[10px] font-bold text-[#b6d76a]">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Mais praticidade":"Frete grátis"}</span>
+            <span className="mt-1 block text-lg font-black">{quantity} marmitas</span>
+            <span className="mt-2 block text-xl font-black text-[#f47b0b]">{price!==undefined?money(price):"—"}</span>
+            <span className="block text-xs text-white/75">{price!==undefined?money(price/quantity)+" por marmita": "Preço oficial a consultar"}</span>
+            <span className="mt-3 block rounded-lg bg-[#f47b0b] px-2 py-2 text-center text-xs font-black text-black">Escolher sabores</span>
+          </button>})}
+        </div>
+        <p className="mt-2 text-xs text-white/60">Valores-base. Pratos premium, personalização e entrega podem alterar o total. Frete grátis a partir de 20 itens.</p>
+        <a href="#planos-mensais" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-black text-[#b6d76a]">Ver planos de 30 ou 60 refeições <ArrowRight size={16}/></a>
+        {featuredCombo&&<div className="mt-4 rounded-2xl border border-[#86a51d]/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-[#f47b0b]">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
+      </section>
 
-      <Section id="performance" eyebrow="Alta proteína e energia" title="Linha Performance • 450 g" subtitle="Preços atualizados pelo catálogo Nutrifit." products={catalogPerformance} featuredNames={[catalogPerformance[0]?.name || "", catalogPerformance[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
-      <Section id="tradicional" eyebrow="Sabor caseiro" title="Linha Tradicional • 500 g" subtitle="Preços atualizados pelo catálogo Nutrifit." products={catalogTraditional} featuredNames={[catalogTraditional[0]?.name || "", catalogTraditional[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
+      <Section id="cardapio" eyebrow="Saudável, equilibrada, leve" title="Linha Fit • 350 g" subtitle="Refeições leves e saborosas para organizar sua rotina." products={catalogFit} featuredNames={["Patinho com Abóbora","Frango grelhado com mix de legumes"]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
+
+      <Section id="performance" eyebrow="Alta proteína e energia" title="Linha Performance • 450 g" subtitle="Porções maiores para uma rotina ativa." products={catalogPerformance} featuredNames={[catalogPerformance[0]?.name || "", catalogPerformance[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
+      <Section id="tradicional" eyebrow="Sabor caseiro" title="Linha Tradicional • 500 g" subtitle="Comida caseira para o dia a dia." products={catalogTraditional} featuredNames={[catalogTraditional[0]?.name || "", catalogTraditional[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
       <Section id="saladas" eyebrow="Frescor, leveza e nutrição" title="Linha Saladas • 350 g" subtitle="Saladas vendidas por unidade • preços atualizados pelo catálogo." products={catalogSalads} featuredNames={[catalogSalads[0]?.name || "", catalogSalads[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
       </div>
 
