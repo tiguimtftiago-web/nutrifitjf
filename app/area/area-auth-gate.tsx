@@ -95,9 +95,9 @@ export default function AreaAuthGate({ children }: { children: ReactNode }) {
     try {
       const data = mode === "login"
         ? await authRequest("token?grant_type=password", { email: email.trim(), password })
-        : await authRequest("signup", { email: email.trim(), password, data: { full_name: name.trim() } });
+        : await authRequest("signup?redirect_to=" + encodeURIComponent("https://nutrifitjf.com.br/area"), { email: email.trim(), password, data: { full_name: name.trim() } });
       if (!data.access_token) {
-        setMessage("Cadastro recebido. Confirme seu e-mail e depois entre para continuar.");
+        setMessage("Se este e-mail precisar de confirmação, verifique sua caixa de entrada e spam. Se já possui conta, entre ou recupere sua senha. Se necessário, solicite o reenvio abaixo.");
       } else {
         const next = data as Session;
         localStorage.setItem(SESSION_KEY, JSON.stringify(next));
@@ -105,6 +105,21 @@ export default function AreaAuthGate({ children }: { children: ReactNode }) {
       }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Erro ao acessar."); }
     finally { setBusy(false); }
+  }
+
+  async function resendConfirmation() {
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setMessage("Informe um e-mail válido para continuar.");
+      return;
+    }
+    setBusy(true); setMessage("");
+    try {
+      await authRequest("resend?redirect_to=" + encodeURIComponent("https://nutrifitjf.com.br/area"), { type: "signup", email: address });
+      setMessage("Se houver uma confirmação pendente, o envio foi solicitado. Verifique a caixa de entrada e spam.");
+    } catch {
+      setMessage("Não foi possível solicitar o reenvio agora. Confira o endereço e tente novamente mais tarde.");
+    } finally { setBusy(false); }
   }
 
   async function saveProfile(event: FormEvent) {
@@ -145,7 +160,9 @@ export default function AreaAuthGate({ children }: { children: ReactNode }) {
         <label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
         <button disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar" : "Criar minha conta"}</button>
       </form>
-      <button className="switch" onClick={()=>{setMode(mode === "login" ? "signup" : "login");setMessage("");}}>{mode === "login" ? "Ainda não tenho conta · Criar acesso" : "Já tenho conta · Entrar"}</button>
+      <button type="button" className="switch" disabled={busy} onClick={resendConfirmation}>Reenviar e-mail de confirmação</button>
+      <a className="switch" style={{display:"block",textAlign:"center"}} href="/auth/recovery">Esqueci minha senha</a>
+      <button className="switch" disabled={busy} onClick={()=>{setMode(mode === "login" ? "signup" : "login");setMessage("");}}>{mode === "login" ? "Ainda não tenho conta · Criar acesso" : "Já tenho conta · Entrar"}</button>
     </> : <>
       <p className="eyebrow">PRIMEIRO ACESSO</p>
       <h1>Vamos configurar seu perfil</h1>
