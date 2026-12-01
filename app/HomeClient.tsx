@@ -82,7 +82,7 @@ const getAcquisitionData = () => {
 };
 const getAcquisitionSource = () => getAcquisitionData().source;
 
-type Product = {
+type Product = { id?: string;
   name: string;
   line: string;
   weight: string;
@@ -530,6 +530,7 @@ type CatalogComboPriceMap = Record<string, Record<number, number>>;
 type CatalogLoadStatus = "loading" | "ready" | "error";
 type CatalogComboPriceState = { prices: CatalogComboPriceMap; status: CatalogLoadStatus };
 type CatalogProductRow = {
+  id?: string;
   name: string;
   line: string | null;
   size_grams: number | null;
@@ -582,7 +583,7 @@ function useCatalogProducts(retry=0): { products: Product[]; status: CatalogLoad
     const loadProducts = async () => {
       try {
         const response = await fetch(
-          SUPABASE_URL + "/rest/v1/catalog_products?select=name,line,size_grams,price,description,image_url,category,sort_order,premium_surcharge&active=eq.true&category=in.(marmita,salada,suco,sanduiche,fruta,complemento)&order=sort_order.asc,name.asc",
+          SUPABASE_URL + "/rest/v1/catalog_products?select=id,name,line,size_grams,price,description,image_url,category,sort_order,premium_surcharge&active=eq.true&category=in.(marmita,salada,suco,sanduiche,fruta,complemento)&order=sort_order.asc,name.asc",
           { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, cache: "no-store" },
         );
         if (!response.ok) throw new Error("Não foi possível carregar o catálogo.");
@@ -604,6 +605,7 @@ function useCatalogProducts(retry=0): { products: Product[]; status: CatalogLoad
               : category === "complemento" && row.line === "Snack Box" ? "1 kit"
               : row.size_grams ? `${row.size_grams} g` : "porção";
             return {
+              id: row.id,
               name: row.name,
               line,
               weight,
@@ -2464,6 +2466,8 @@ export default function Home() {
     setOrderOpen(true);
   };
   const [orderOpen, setOrderOpen] = useState(false);
+  const transferHandled=useRef(false);
+  useEffect(()=>{if(!cartHydrated||catalogProductState.status!=="ready"||transferHandled.current)return;try{const raw=sessionStorage.getItem("nutrifit360_cart_transfer");if(!raw)return;transferHandled.current=true;const rows=JSON.parse(raw);sessionStorage.removeItem("nutrifit360_cart_transfer");if(!Array.isArray(rows))return;const incoming:OrderItem[]=[];for(const row of rows.slice(0,100)){if(!row||typeof row.id!=="string"||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>100)continue;const p=catalogProductState.products.find(p=>p.id===row.id);if(!p||p.comingSoon||!Number.isFinite(parseMoney(p.price))||parseMoney(p.price)<=0)continue;incoming.push({name:p.name,line:p.line,weight:p.weight,price:parseMoney(p.price),quantity:row.quantity});}if(!incoming.length)return;setOrderItems(current=>{const next=current.map(x=>({...x}));for(const item of incoming){const old=next.find(x=>x.name===item.name&&x.line===item.line);if(old){old.quantity+=item.quantity;old.price=item.price;}else next.push(item);}return next;});setOrderOpen(true);trackClick("cart_open","nutrifit360");}catch{}},[cartHydrated,catalogProductState.status,catalogProductState.products]);
   const [orderCaptureError, setOrderCaptureError] = useState(false);
   const [thankYouOrder, setThankYouOrder] = useState<{ customerName: string; orderCode: string; whatsappMessage: string } | null>(null);
   const fullOrderSubmitLock = useRef(false);
@@ -3164,21 +3168,7 @@ export default function Home() {
               <ShoppingCart size={21} strokeWidth={1.7} />
               {orderCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#f47b0b] px-1 text-[9px] font-black text-white">{orderCount}</span>}
             </button>
-            <a href="/area" onClick={() => trackClick("nutrifit360_header_click", "header")} aria-label="Acesse o Nutrifit 360: treino, alimentação e evolução" title="Acesse o Nutrifit 360°" className="group relative inline-flex h-9 shrink-0 items-center gap-1 overflow-hidden rounded-xl border border-[#f47b0b] bg-[#090b08] pl-2 pr-0 text-white shadow-[0_0_13px_rgba(244,123,11,.18),inset_0_0_12px_rgba(244,123,11,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(244,123,11,.32)] sm:h-12 sm:gap-2 sm:rounded-2xl sm:pl-3">
-              <span className="flex min-w-0 flex-col items-center justify-center leading-none">
-                <span className="hidden whitespace-nowrap text-[8px] font-black tracking-[.16em] text-white sm:block sm:text-[9px]">NUTRIFIT</span>
-                <span className="mt-0.5 flex items-center gap-1 text-[#f47b0b]">
-                  <Dumbbell size={13} strokeWidth={2.8} className="text-[#a4c64a] sm:h-4 sm:w-4"/>
-                  <span className="text-[18px] font-black italic tracking-[-.06em] sm:text-[21px]">360°</span>
-                  <Dumbbell size={13} strokeWidth={2.8} className="text-[#a4c64a] sm:h-4 sm:w-4"/>
-                </span>
-                <span className="hidden mt-0.5 whitespace-nowrap text-[6px] font-extrabold tracking-[.13em] text-white/80 sm:block sm:text-[7px]">MINHA EVOLUÇÃO</span>
-                <span className="mt-1 hidden whitespace-nowrap text-[7px] font-extrabold tracking-[.12em] text-[#a4c64a] sm:block">TREINO • NUTRIÇÃO • RESULTADOS</span>
-              </span>
-              <span className="ml-1 hidden h-full w-8 shrink-0 place-items-center bg-gradient-to-br sm:grid from-[#ff9a22] to-[#e95c0b] text-[#10130d] shadow-[-3px_0_10px_rgba(244,123,11,.22)] sm:w-9">
-                <ArrowRight size={17} strokeWidth={3.2} className="transition-transform group-hover:translate-x-0.5"/>
-              </span>
-            </a>
+            <a href="/area" onClick={()=>trackClick("nutrifit360_header_click","header")} aria-label="Nutrifit 360: aplicativo de treino, nutrição e evolução" className="flex shrink-0 items-center gap-1 rounded-lg border border-[#86a51d]/70 bg-[#151a10] px-1.5 py-1 sm:px-3 sm:py-2"><HeartPulse size={18} className="text-[#a4c64a]"/><span className="leading-tight"><strong className="block text-xs text-white">360<span className="text-[#f47b0b]">°</span></strong><span className="block text-[8px] font-bold text-[#b6d76a] sm:text-xs">Treino &amp; nutrição</span></span></a>
             <button type="button" onClick={openProfile} aria-label="Minha conta" title="Minha conta" className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-white/75 transition hover:bg-white/10 sm:h-11 sm:w-11"><UserRound size={20} strokeWidth={1.7} /></button>
 
             <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu" aria-expanded={menuOpen} title="Menu" className="grid min-w-[38px] place-items-center rounded-xl px-1 py-1 text-white transition hover:bg-white/10 md:h-12 md:w-12 md:rounded-full lg:hidden">
@@ -3269,6 +3259,7 @@ export default function Home() {
       </section>
 
       <div id="combos" className="scroll-mt-24">
+        <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6"><a href="/area" onClick={()=>trackClick("nutrifit360_intro","storefront")} className="flex items-center gap-3 rounded-2xl border border-[#86a51d]/40 bg-[#151a10] p-3"><HeartPulse className="shrink-0 text-[#b6d76a]" size={28}/><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-white">Nutrifit 360° • Seu aplicativo fitness</strong><span className="block text-xs text-white/70">Registre seus treinos, acompanhe a alimentação e compre suas refeições.</span></span><ChevronDown className="-rotate-90 shrink-0 text-[#b6d76a]" size={18}/></a></section>
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8" aria-label="Combos Nutrifit">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4">
           <div><p className="text-xs font-black uppercase tracking-wider text-[#86a51d]">Clube Nutrifit</p><p className="text-lg font-black">R$ 10 na primeira compra</p><p className="text-xs text-white/65">Novos membros • pedido a partir de R$ 50 em produtos, frete à parte.</p></div>
