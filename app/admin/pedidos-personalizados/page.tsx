@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Save, Trash2, RefreshCw, Printer, ClipboardList } from "lucide-react";
 
+const PAGE_SIZE = 50;
 const URL=process.env.NEXT_PUBLIC_SUPABASE_URL||"https://xdllpyqrbofszvallzxf.supabase.co";
 const KEY=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||"sb_publishable_txHW3n6PyIFEw7P4uLzETA_A4wSJHSJ";
 type OrderItem={name:string;line:string;weight:string;quantity:number;raw:any};
@@ -61,12 +62,66 @@ export default function PersonalizedOrdersPage(){
   setSelectedOrderId(orderId);
  }
  useEffect(()=>{setToken(sessionStorage.getItem("nutrifit_admin_token")||"")},[]);
- const loadBase=useCallback(async(t:string)=>{if(!t)return;const [o,i,r]=await Promise.all([
-  api("customer_orders?select=id,order_code,customer_name,created_at,status,items&status=neq.cancelado&order=created_at.desc&limit=150",t),
-  api("inventory_items?select=id,name,unit,category,active&active=eq.true&order=name.asc&limit=600",t),
-  api("inventory_recipes?select=id,name,product_name,yield_unit,active&active=eq.true&order=name.asc&limit=400",t)
- ]);setOrders(o||[]);setItems(i||[]);setRecipes(r||[]);if(o?.length){const preferred=o.find((x:Order)=>x.order_code==="NF-534B60");setSelectedOrderId(current=>current||(preferred||o[0]).id)}},[]);
- useEffect(()=>{if(token)void loadBase(token).catch(e=>setError(e.message))},[token,loadBase]);
+ const [searchText, setSearchText] = useState("");
+ const [query, setQuery] = useState("");
+ const [page, setPage] = useState(0);
+ const [hasNext, setHasNext] = useState(false);
+ const [listing, setListing] = useState(false);
+ const [listError, setListError] = useState("");
+ const [inventoryRevision, setInventoryRevision] = useState(0);
+ const [revision, setRevision] = useState(0);
+
+ useEffect(()=>{
+  if(!token)return;
+  const controller = new AbortController();
+  const options = {signal: controller.signal};
+  Promise.all([
+   api("inventory_items?select=id,name,unit,category,active&active=eq.true&order=name.asc&limit=600",token,options),
+   api("inventory_recipes?select=id,name,product_name,yield_unit,active&active=eq.true&order=name.asc&limit=400",token,options)
+  ]).then(([inventory, recipes])=>{
+   if(!controller.signal.aborted){setItems(inventory);setRecipes(recipes)}
+  }).catch(e=>{if(!controller.signal.aborted)setError(e.message)});
+  return ()=>controller.abort();
+ },[token,inventoryRevision]);
+
+ useEffect(()=>{
+  if(!token)return;
+  const controller = new AbortController();
+  const params = new URLSearchParams({
+   select:"id,order_code,customer_name,created_at,status,items",
+   status:"neq.cancelado", order:"created_at.desc,id.desc",
+   limit:String(PAGE_SIZE + 1), offset:String(page * PAGE_SIZE)
+  });
+  if(query){
+   const escaped = query.replace(/[\\%_]/g, "\\$&");
+   const pattern = JSON.stringify("%" + escaped + "%");
+   params.set("or", "(customer_name.ilike." + pattern + ",order_code.ilike." + pattern + ")");
+  }
+  setListing(true);
+  setListError("");
+  api("customer_orders?" + params,token,{signal:controller.signal})
+   .then((rows:Order[])=>{
+    if(controller.signal.aborted)return;
+    const visibleOrders = rows.slice(0,PAGE_SIZE);
+    setOrders(visibleOrders);
+    setSelectedOrderId(current => visibleOrders.some(order => order.id === current) ? current : "");
+    setHasNext(rows.length > PAGE_SIZE);
+   })
+   .catch(()=>{if(!controller.signal.aborted){setSelectedOrderId("");setOrders([]);setHasNext(false);setListError("Não foi possível carregar os pedidos. Tente atualizar novamente.");}})
+   .finally(()=>{if(!controller.signal.aborted)setListing(false)});
+  return ()=>controller.abort();
+ },[query,page,token,revision]);
+
+ function showOrders(term:string, nextPage:number){
+  selectOrder("");
+  setOrders([]);
+  setHasNext(false);
+  setListing(true);
+  setListError("");
+  setQuery(term.trim());
+  setPage(nextPage);
+  setRevision(value=>value+1);
+ }
 
  const loadOrderMeals=useCallback(async(orderId:string)=>{
   if(!token||!orderId)return;
@@ -76,7 +131,7 @@ export default function PersonalizedOrdersPage(){
   setLoading(true);
   setError("");
   try{
-   const order=orders.find(o=>o.id===orderId);if(!order){setMeals([]);return}
+   const order=orders.find(o=>o.id===orderId);if(!order){setSelectedOrderId("");setMeals([]);return}
    const lines=await api("customer_order_meal_lines?select=id,display_name,quantity,meal_period,validation_status,validation_notes,order_item_snapshot,composition_snapshot&order_id=eq."+orderId+"&order=created_at.asc",token);
    const ids=(lines||[]).map((x:any)=>x.id);
    const componentRows=ids.length?await api("customer_order_meal_components?select=id,meal_line_id,sort_order,item_id,recipe_id,component_name_snapshot,quantity_per_portion,unit,notes&meal_line_id=in.("+ids.join(",")+")&order=sort_order.asc",token):[];
@@ -143,11 +198,23 @@ export default function PersonalizedOrdersPage(){
    {(error||message)&&<div role="alert" className={"mb-4 rounded-xl border p-3 text-sm "+(error?"border-red-500/30 bg-red-500/10 text-red-200":"border-[#a7b86a]/30 bg-[#a7b86a]/10 text-[#d8e5a2]")}>{error||message}</div>}
    {!token?<div className="rounded-2xl border border-white/10 bg-[#111710] p-5 text-sm text-white/60">Entre no painel administrativo para acessar as fichas personalizadas.</div>:<>
     <section className="mb-6 rounded-2xl border border-white/10 bg-[#111710] p-4 sm:p-5">
+     <form className="mb-4 flex flex-wrap items-end gap-3 print:hidden" onSubmit={event=>{event.preventDefault();showOrders(searchText,0)}}>
+      <label className="min-w-48 flex-1 text-sm font-bold">Buscar por cliente ou código do pedido
+       <input type="search" value={searchText} onChange={e=>setSearchText(e.target.value)} placeholder="Nome ou código NF" className={input}/>
+      </label>
+      <button disabled={!!savingId} className="min-h-11 rounded-xl bg-[#a7b86a] px-4 text-sm font-bold text-black">Buscar</button>
+      {(query||searchText)&&<button type="button" disabled={!!savingId} onClick={()=>{setSearchText("");showOrders("",0)}} className="min-h-11 px-3 text-sm underline">Limpar</button>}
+     </form>
+     <p role="status" className="mb-2 text-sm text-white/70 print:hidden">{listing?"Buscando pedidos…":listError||(orders.length ? (query?"Resultados para “"+query+"”":"Pedidos mais recentes")+" · Página "+(page+1) : "Nenhum pedido encontrado.")}</p>
      <div className="flex flex-wrap items-end gap-3">
-      <label className="min-w-0 flex-1 text-xs font-bold text-white/60">Selecionar pedido<select value={selectedOrderId} disabled={!!savingId} onChange={e=>selectOrder(e.target.value)} className={input}><option value="">Selecione um pedido</option>{orders.map(o=><option key={o.id} value={o.id}>{o.customer_name||"Cliente"} · {o.order_code} · {o.status}</option>)}</select></label>
-      <button type="button" onClick={()=>{if(token)void loadBase(token).catch(e=>setError(e.message))}} disabled={loading||!!savingId} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-black text-white/75 disabled:opacity-50"><RefreshCw size={15} className={loading?"animate-spin":""}/> Atualizar</button>
+      <label className="min-w-0 flex-1 text-xs font-bold text-white/60">Selecionar pedido<select value={selectedOrderId} disabled={listing||!!savingId} onChange={e=>selectOrder(e.target.value)} className={input}><option value="">Selecione um pedido</option>{orders.map(o=><option key={o.id} value={o.id}>{o.customer_name||"Cliente"} · {o.order_code} · {new Date(o.created_at).toLocaleDateString("pt-BR")} · {o.status}</option>)}</select></label>
+      <button type="button" onClick={()=>{setInventoryRevision(v=>v+1);setRevision(v=>v+1)}} disabled={listing||loading||!!savingId} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-black text-white/75 disabled:opacity-50"><RefreshCw size={15} className={loading?"animate-spin":""}/> Atualizar</button>
       {selectedOrder&&<button type="button" disabled={!sheetReady||!meals.length||!!savingId} onClick={()=>window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ef7d18] px-4 text-xs font-black text-black"><Printer size={15}/> Imprimir fichas</button>}
      </div>
+     {(page>0||hasNext)&&<div className="mt-2 flex gap-4 print:hidden">
+      <button type="button" disabled={listing||!!savingId||page===0} onClick={()=>showOrders(query,page-1)} className="min-h-11 text-sm underline disabled:opacity-40">Página anterior</button>
+      <button type="button" disabled={listing||!!savingId||!hasNext} onClick={()=>showOrders(query,page+1)} className="min-h-11 text-sm underline disabled:opacity-40">Próxima página</button>
+     </div>}
      {selectedOrder&&<div className="mt-3 grid gap-2 text-xs text-white/45 sm:grid-cols-3"><div>Cliente: <b className="text-white">{selectedOrder.customer_name||"—"}</b></div><div>Pedido: <b className="text-white">{selectedOrder.order_code}</b></div><div>Status comercial: <b className="text-white">{selectedOrder.status}</b> (não alterado)</div></div>}
     </section>
     {loading?<div className="rounded-2xl border border-white/10 bg-[#111710] p-5 text-sm text-white/60">Carregando refeições...</div>:!sheetReady?null:<div className="space-y-4">
