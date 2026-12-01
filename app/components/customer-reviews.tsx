@@ -58,6 +58,8 @@ export default function CustomerReviews() {
       else if (data.notification === "not_configured") setStatus("Avaliação recebida. A notificação do WhatsApp ainda precisa ser configurada.");
       else if (data.notification === "failed") setStatus("Avaliação recebida, mas o aviso pelo WhatsApp falhou. A avaliação continua salva no sistema.");
       setCustomerName(""); setOrderCode(""); setRatings([0,0,0,0,0]); setRecommend(null); setComment("");
+      setPublish(false);
+      setShowName(false);
       await loadStats().catch(() => {});
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Erro ao enviar avaliação.");

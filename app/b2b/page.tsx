@@ -19,6 +19,15 @@ const SUPABASE_URL = "https://xdllpyqrbofszvallzxf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_txHW3n6PyIFEw7P4uLzETA_A4wSJHSJ";
 
 
+function createSubmissionId() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+
 export default function B2BPage() {
   const [menuExpanded, setMenuExpanded] = useState(false);
   const [menuQuantities, setMenuQuantities] = useState<Record<string, number>>({});
@@ -52,15 +61,15 @@ export default function B2BPage() {
     setSubmitting(true);
     setSubmitError(false);
     const value = (name: string) => String(data.get(name) ?? "").trim();
-    const submissionId = submissionIdRef.current || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `lead-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-    submissionIdRef.current = submissionId;
     const notes = value("observacoes");
     const message = ["Olá! Quero solicitar uma proposta da Nutrifit Empresas.", `Empresa: ${value("empresa")}`, `Responsável: ${value("responsavel")}`, `WhatsApp: ${value("telefone")}`, `E-mail: ${value("email")}`, `Segmento: ${value("segmento")}`, `Refeições por dia: ${value("refeicoes")}`, `Dias de fornecimento: ${value("dias")}`, `Bairro de entrega: ${value("bairro")}`, `Observações: ${notes || "Não informadas"}`].join("\\n");
     setWhatsappLink(whatsapp(message));
     try {
+      const submissionId = submissionIdRef.current ?? createSubmissionId();
+      submissionIdRef.current = submissionId;
       const response = await fetch(`${SUPABASE_URL}/functions/v1/submit-b2b-lead`, {
         method: "POST",
-        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ submission_id: submissionId, company: value("empresa"), trade_name: value("empresa"), contact_name: value("responsavel"), whatsapp: value("telefone"), email: value("email"), segment: value("segmento"), estimated_meals: value("refeicoes"), delivery_days: value("dias"), neighborhood: value("bairro"), notes, data_consent: true, website: value("website"), form_started_at: formStartedAtRef.current }),
       });
       if (!response.ok) throw new Error(`Falha ao registrar solicitação (HTTP ${response.status}).`);
@@ -179,7 +188,7 @@ export default function B2BPage() {
               </div>
               <label className="grid gap-2 text-sm font-bold">Observações<textarea name="observacoes" rows={3} className="resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ef7d18] focus-visible:border-[#ef7d18]" placeholder="Horário desejado, preferências ou detalhes importantes (opcional)"/></label>
               <label className="flex items-start gap-3 text-xs leading-5 text-white/55"><input required type="checkbox" name="consentimento" value="sim" className="mt-1 accent-[#ef7d18]"/><span>Li a <a href="/privacidade" className="underline text-[#c5d879]">Política de Privacidade</a> e estou ciente do tratamento dos dados informados para atendimento desta solicitação comercial.</span></label>
-              {submitError && <p role="alert" className="text-sm text-[#ffb56f]">Não conseguimos confirmar o envio. Tente novamente ou fale conosco pelo WhatsApp.</p>}
+              {submitError && <p role="alert" className="text-sm text-[#ffb56f]">Não conseguimos confirmar o envio. Tente novamente ou <a className="underline" href={whatsappLink} target="_blank" rel="noreferrer">envie os dados pelo WhatsApp</a>.</p>}
               <button type="submit" disabled={submitting} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ef7d18] px-6 py-4 text-sm font-black text-black disabled:opacity-60">{submitting ? "Enviando solicitação..." : "Solicitar proposta gratuita"} <ArrowRight size={17}/></button><p className="text-xs leading-5 text-white/35">O formulário inicial não pede dados fiscais ou financeiros. Esses dados serão solicitados após o aceite.</p>
             </form>}</div>
             <aside className="h-fit rounded-2xl border border-[#a7b86a]/20 bg-[#171d10] p-5 sm:p-6 lg:sticky lg:top-6"><div className="flex items-center gap-3"><MessageCircle className="text-[#a7b86a]" size={22}/><h3 className="text-lg font-black">Prefere conversar?</h3></div><p className="mt-3 text-sm leading-6 text-white/55">Fale diretamente com a Nutrifit para tirar dúvidas sobre volume, cardápio, entrega e degustação.</p><a href={whatsapp("Olá! Quero conversar sobre marmitas para empresas em Juiz de Fora e solicitar uma proposta de alimentação corporativa.")} target="_blank" rel="noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#a7b86a]/30 bg-[#a7b86a]/10 px-5 py-3.5 text-sm font-black text-[#d9e5a5]"><MessageCircle size={17}/> Falar com a Nutrifit</a></aside>
