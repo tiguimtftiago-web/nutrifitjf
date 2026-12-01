@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 
 type ConsentChoice = "accepted" | "rejected" | null;
 
-const STORAGE_KEY = "nutrifit_analytics_consent";
+const STORAGE_KEY = "nutrifit_analytics_consent_v2";
 
 function clearAnalyticsCookies() {
   if (typeof document === "undefined") return;
@@ -45,6 +45,7 @@ export default function AnalyticsConsent() {
     if (next === "rejected") clearAnalyticsCookies();
     setChoice(next);
     setSettingsOpen(false);
+    if (next === "rejected" && choice === "accepted") window.location.reload();
   };
 
   return (
@@ -52,6 +53,9 @@ export default function AnalyticsConsent() {
       {choice === "accepted" && (
         <>
           <Analytics />
+          <Script id="metricool-consented" strategy="afterInteractive">
+            {`(function(){if(!/^\\/(?:$|marmitas-fit-juiz-de-fora\\/?$|marmitas-personalizadas-juiz-de-fora\\/?$)/.test(location.pathname)||location.search)return;var s=document.createElement("script");s.src="https://tracker.metricool.com/resources/be.js";s.async=true;s.onload=function(){if(window.beTracker&&localStorage.getItem("nutrifit_analytics_consent_v2")==="accepted")window.beTracker.t({hash:"519a5e29527f643ec524595b79b235f1"});};document.head.appendChild(s);})();`}
+          </Script>
           <Script
             src="https://www.googletagmanager.com/gtag/js?id=G-40YWBD3WXW"
             strategy="afterInteractive"
@@ -74,7 +78,7 @@ export default function AnalyticsConsent() {
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-black text-[#d9e5b2]">Privacidade e cookies</h2>
               <p className="mt-1 text-xs leading-5 text-white/70">
-                Usamos armazenamento essencial para o funcionamento do site. Com sua autorização, o Google Analytics e a Vercel Analytics também medem visitas e uso das páginas para ajudar a melhorar a Nutrifit. Você pode recusar sem perder acesso à loja.
+                Usamos armazenamento essencial para o funcionamento do site. Com sua autorização, o Google Analytics, a Vercel Analytics e o Metricool também medem visitas e uso das páginas para ajudar a melhorar a Nutrifit. Você pode recusar sem perder acesso à loja.
               </p>
               <a href="/privacidade" className="mt-2 inline-block text-xs font-bold text-[#f47b0b] underline underline-offset-4">
                 Ler política de privacidade
