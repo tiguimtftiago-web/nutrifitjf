@@ -2163,8 +2163,8 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
   const coverProduct = products[0];
 
   return (
-    <section id={id} className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-9 md:px-8">
-      <div className="flex items-end justify-between gap-3">
+    <section id={id} className="scroll-mt-24 mx-auto max-w-7xl px-4 py-3 sm:px-5 sm:py-9 md:px-8">
+      <div className="hidden items-end justify-between gap-3 sm:flex">
         <div className="min-w-0">
           <div className="text-xs font-black uppercase tracking-[.2em] text-[#f47b0b]">{eyebrow}</div>
           <h2 className="mt-1.5 text-3xl font-black sm:text-4xl md:text-5xl">
@@ -2177,10 +2177,10 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
 
       <button
         type="button"
-        onClick={() => { setExpanded((current) => { const next = !current; if (next) { setPurchaseMode("combo"); setSelectedComboQuantity(null); } return next; }); }}
+        onClick={() => { setExpanded((current) => { const next = !current; if (next) { setPurchaseMode("individual"); setSelectedComboQuantity(null); } return next; }); }}
         aria-expanded={expanded}
         aria-controls={`nf-line-options-${id}`}
-        className="nf-line-banner group relative mt-4 flex min-h-[150px] w-full items-stretch overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] sm:hidden"
+        className="nf-line-banner group relative mt-1 flex min-h-[126px] w-full items-stretch overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] sm:hidden"
       >
         <div className="relative z-10 flex w-[58%] flex-col justify-center p-4 pr-2">
           <div className="text-[10px] font-black uppercase tracking-[.18em] text-[#86a51d]">{id === "cardapio" ? "MARMITAS" : id === "performance" ? "MARMITAS" : id === "tradicional" ? "MARMITAS" : eyebrow}</div>
@@ -2300,7 +2300,7 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
       {hiddenCount > 0 && (
         <button
           type="button"
-          onClick={() => setExpanded((current) => !current)}
+          onClick={() => {setPurchaseMode("individual");setSelectedComboQuantity(null);setExpanded((current) => !current);}}
           aria-expanded={expanded}
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-[1.15rem] border border-[#86a51d]/45 bg-[#86a51d]/[.07] px-4 py-3.5 text-xs font-black text-[#d5e19e] transition hover:border-[#86a51d]/70 hover:bg-[#86a51d]/[.12] active:scale-[.99] sm:mt-4 sm:py-4 sm:text-sm"
         >
@@ -3117,13 +3117,13 @@ export default function Home() {
   return (
     <main className={`min-h-screen bg-[#080a07] text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050605]/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-1.5 px-2.5 sm:h-[80px] sm:gap-2 sm:px-4 md:h-[82px] md:gap-5 md:px-7">
-          <a href="#inicio" aria-label="Nutrifit — início" className="flex min-w-0 shrink-0 items-center gap-2.5">
+        <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-1 px-2 sm:h-[80px] sm:gap-2 sm:px-4 md:h-[82px] md:gap-5 md:px-7">
+          <a href="#inicio" aria-label="Nutrifit — início" className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2.5">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0b0d09] sm:h-10 sm:w-10">
               <img src="/images/nutrifit-logo-icon.svg" alt="Nutrifit" className="h-7 w-7 object-contain sm:h-9 sm:w-9" />
             </span>
             <span className="leading-none">
-              <span className="text-[16px] font-black tracking-[-.04em] text-white sm:text-[22px] md:text-[28px]">NUTRI<span className="text-[#f47b0b]">FIT</span></span>
+              <span className="text-[14px] font-black tracking-[-.04em] text-white sm:text-[22px] md:text-[28px]">NUTRI<span className="text-[#f47b0b]">FIT</span></span>
             </span>
           </a>
 
@@ -3140,7 +3140,7 @@ export default function Home() {
             <a href="#b2b" className="text-sm font-black text-white/85 hover:text-white">EMPRESAS</a>
           </nav>
 
-          <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="ml-auto flex min-w-0 items-center gap-0.5 sm:gap-2.5">
             <button type="button" onClick={() => setSearchOpen(true)} aria-label="O que você procura?" className="hidden h-12 w-[260px] items-center justify-between rounded-2xl border border-white/20 bg-white/[.08] px-5 text-left text-sm text-white/70 lg:flex xl:w-[340px]">
               <span>O que você procura?</span><Search size={24} />
             </button>
@@ -3154,7 +3154,7 @@ export default function Home() {
               onClick={() => trackClick("whatsapp_contact_opened", "header")}
               aria-label="Fale com a Nutrifit pelo WhatsApp"
               title="Fale com a Nutrifit pelo WhatsApp"
-              className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-[#062b16] shadow-[0_3px_12px_rgba(37,211,102,.22)] transition hover:brightness-110 sm:h-11 sm:w-11 xl:w-auto xl:gap-2 xl:px-3"
+              className="hidden h-9 w-8 shrink-0 items-center justify-center rounded-full bg-[#25D366] sm:inline-flex text-[#062b16] shadow-[0_3px_12px_rgba(37,211,102,.22)] transition hover:brightness-110 sm:h-11 sm:w-11 xl:w-auto xl:gap-2 xl:px-3"
             >
               <MessageCircle size={20} strokeWidth={2.4} />
               <span className="hidden xl:inline xl:ml-2 xl:whitespace-nowrap xl:text-xs xl:font-black">Fale conosco</span>
@@ -3164,24 +3164,24 @@ export default function Home() {
               <ShoppingCart size={21} strokeWidth={1.7} />
               {orderCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#f47b0b] px-1 text-[9px] font-black text-white">{orderCount}</span>}
             </button>
-            <a href="/area" onClick={() => trackClick("nutrifit360_header_click", "header")} aria-label="Acesse o Nutrifit 360: treino, alimentação e evolução" title="Acesse o Nutrifit 360°" className="group relative inline-flex h-10 shrink-0 items-center gap-1.5 overflow-hidden rounded-xl border border-[#f47b0b] bg-[#090b08] pl-2 pr-0 text-white shadow-[0_0_13px_rgba(244,123,11,.18),inset_0_0_12px_rgba(244,123,11,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(244,123,11,.32)] sm:h-12 sm:gap-2 sm:rounded-2xl sm:pl-3">
+            <a href="/area" onClick={() => trackClick("nutrifit360_header_click", "header")} aria-label="Acesse o Nutrifit 360: treino, alimentação e evolução" title="Acesse o Nutrifit 360°" className="group relative inline-flex h-9 shrink-0 items-center gap-1 overflow-hidden rounded-xl border border-[#f47b0b] bg-[#090b08] pl-2 pr-0 text-white shadow-[0_0_13px_rgba(244,123,11,.18),inset_0_0_12px_rgba(244,123,11,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(244,123,11,.32)] sm:h-12 sm:gap-2 sm:rounded-2xl sm:pl-3">
               <span className="flex min-w-0 flex-col items-center justify-center leading-none">
-                <span className="whitespace-nowrap text-[8px] font-black tracking-[.16em] text-white sm:text-[9px]">NUTRIFIT</span>
+                <span className="hidden whitespace-nowrap text-[8px] font-black tracking-[.16em] text-white sm:block sm:text-[9px]">NUTRIFIT</span>
                 <span className="mt-0.5 flex items-center gap-1 text-[#f47b0b]">
                   <Dumbbell size={13} strokeWidth={2.8} className="text-[#a4c64a] sm:h-4 sm:w-4"/>
                   <span className="text-[18px] font-black italic tracking-[-.06em] sm:text-[21px]">360°</span>
                   <Dumbbell size={13} strokeWidth={2.8} className="text-[#a4c64a] sm:h-4 sm:w-4"/>
                 </span>
-                <span className="mt-0.5 whitespace-nowrap text-[6px] font-extrabold tracking-[.13em] text-white/80 sm:text-[7px]">MINHA EVOLUÇÃO</span>
+                <span className="hidden mt-0.5 whitespace-nowrap text-[6px] font-extrabold tracking-[.13em] text-white/80 sm:block sm:text-[7px]">MINHA EVOLUÇÃO</span>
                 <span className="mt-1 hidden whitespace-nowrap text-[7px] font-extrabold tracking-[.12em] text-[#a4c64a] sm:block">TREINO • NUTRIÇÃO • RESULTADOS</span>
               </span>
-              <span className="ml-1 grid h-full w-8 shrink-0 place-items-center bg-gradient-to-br from-[#ff9a22] to-[#e95c0b] text-[#10130d] shadow-[-3px_0_10px_rgba(244,123,11,.22)] sm:w-9">
+              <span className="ml-1 hidden h-full w-8 shrink-0 place-items-center bg-gradient-to-br sm:grid from-[#ff9a22] to-[#e95c0b] text-[#10130d] shadow-[-3px_0_10px_rgba(244,123,11,.22)] sm:w-9">
                 <ArrowRight size={17} strokeWidth={3.2} className="transition-transform group-hover:translate-x-0.5"/>
               </span>
             </a>
             <button type="button" onClick={openProfile} aria-label="Minha conta" title="Minha conta" className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-white/75 transition hover:bg-white/10 sm:h-11 sm:w-11"><UserRound size={20} strokeWidth={1.7} /></button>
 
-            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu" aria-expanded={menuOpen} title="Menu" className="grid min-w-[48px] place-items-center rounded-xl px-1 py-1 text-white transition hover:bg-white/10 md:h-12 md:w-12 md:rounded-full lg:hidden">
+            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu" aria-expanded={menuOpen} title="Menu" className="grid min-w-[38px] place-items-center rounded-xl px-1 py-1 text-white transition hover:bg-white/10 md:h-12 md:w-12 md:rounded-full lg:hidden">
               <Menu size={23} strokeWidth={2.2} aria-hidden="true" />
               <span className="mt-0.5 text-[9px] font-black leading-none text-white/70 sm:text-[10px]">Menu</span>
             </button>
@@ -3281,8 +3281,8 @@ export default function Home() {
         </div>
         {(catalogComboState.status==="error"||catalogProductState.status==="error")&&<div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/40 p-3 text-sm text-white/80">Não foi possível carregar o catálogo oficial. <button type="button" onClick={()=>setCatalogRetry(v=>v+1)} className="ml-2 min-h-11 font-black text-[#f47b0b] underline">Tentar novamente</button></div>}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});window.setTimeout(()=>document.getElementById("growth-combo-builder")?.scrollIntoView({behavior:"smooth",block:"start"}),80);trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className="min-w-0 rounded-2xl border border-white/15 bg-[#11150e] p-3 text-left disabled:opacity-50 hover:border-[#86a51d]">
-            <span className="block text-[10px] font-bold text-[#b6d76a]">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Mais praticidade":"Frete grátis"}</span>
+          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});window.setTimeout(()=>document.getElementById("growth-combo-builder")?.scrollIntoView({behavior:"smooth",block:"start"}),80);trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className={`min-w-0 rounded-2xl border p-3 text-left disabled:opacity-50 hover:border-[#86a51d] ${quantity===20?"border-[#86a51d] bg-[#86a51d]/10":"border-white/15 bg-[#11150e]"}`}>
+            <span className="block text-[10px] font-bold text-[#b6d76a]">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Duas refeições por dia • 7 dias":"Frete grátis"}</span>
             <span className="mt-1 block text-lg font-black">{quantity} marmitas</span>
             <span className="mt-2 block text-xl font-black text-[#f47b0b]">{price!==undefined?money(price):"—"}</span>
             <span className="block text-xs text-white/75">{price!==undefined?money(price/quantity)+" por marmita": "Preço oficial a consultar"}</span>
@@ -3366,12 +3366,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-label="Benefício de cadastro" className="border-b border-white/10 bg-[#10120d]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-5 md:px-8">
-          <p className="min-w-0 text-[11px] leading-5 text-white/55"><strong className="text-[#f47b0b]">Clube Nutrifit:</strong> R$ 10 na primeira compra de novos membros, em pedidos a partir de R$ 50 em produtos (frete à parte).</p>
-          <button type="button" onClick={openProfile} className="inline-flex min-h-8 shrink-0 items-center justify-center rounded-full border border-[#f47b0b]/40 px-3 py-1.5 text-[10px] font-black text-[#ffd09e] transition hover:bg-[#f47b0b]/10">Conhecer benefício</button>
-        </div>
-      </section>
+
       <section id="sucos" className="scroll-mt-[100px] overflow-hidden border-y border-white/10 bg-black">
         <div className="mx-auto max-w-[1500px] px-2 py-3 sm:px-5 sm:py-6 lg:px-7">
           <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[0_24px_90px_rgba(0,0,0,.55)]">
@@ -4158,17 +4153,17 @@ export default function Home() {
             aria-label={contactMenuOpen ? "Fechar opções de atendimento" : "Abrir opções de atendimento"}
             aria-expanded={contactMenuOpen}
             aria-haspopup="dialog"
-            className="group inline-flex min-h-14 items-center gap-2.5 rounded-full border border-[#86a51d]/65 bg-[#080a07]/95 px-3.5 py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-[#f47b0b] hover:brightness-110 active:scale-[.98]"
+            className="group inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-[#86a51d]/65 bg-[#080a07]/95 p-1 sm:h-auto sm:w-auto sm:min-h-14 sm:px-3.5 sm:py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-[#f47b0b] hover:brightness-110 active:scale-[.98]"
           >
             <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#f47b0b]/70 bg-black">
               <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-8 w-8 object-contain" />
               <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-black bg-[#86a51d]" aria-hidden="true" />
             </span>
-            <span className="pr-1 text-left leading-tight">
+            <span className="hidden pr-1 text-left leading-tight sm:block">
               <span className="block text-sm font-black">Fale com a Nutrifit</span>
               <span className="mt-0.5 block text-[10px] font-bold text-white/55">{contactMenuOpen ? "Escolha uma opção" : "WhatsApp ou assistente"}</span>
             </span>
-            {contactMenuOpen ? <X size={18} className="text-[#f47b0b]" /> : <MessageCircle size={19} className="text-[#86a51d]" />}
+            <span className="hidden sm:block">{contactMenuOpen ? <X size={18} className="text-[#f47b0b]" /> : <MessageCircle size={19} className="text-[#86a51d]" />}</span>
           </button>
         </div>
       )}
@@ -4228,15 +4223,15 @@ export default function Home() {
           </div>
           <section className="mt-8 border-t border-white/10 pt-6" aria-labelledby="nutrifit-payment-heading">
             <div className="flex items-center gap-3"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#86a51d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg><h2 id="nutrifit-payment-heading" className="text-lg font-black sm:text-xl">Formas de pagamento</h2></div>
-            <div className="mt-5 flex flex-wrap items-center gap-3" aria-label="Bandeiras e formas de pagamento">
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Pix"><svg viewBox="0 0 64 24" width="64" height="24" role="img" aria-label="Pix"><g fill="none" stroke="#32BCAD" strokeWidth="2.2"><path d="M9 1 16 8 9 15 2 8Z" transform="translate(0 3)"/><path d="M9 8 16 15 9 22 2 15Z" transform="translate(0 -3)"/></g><text x="22" y="17" fontSize="15" fontWeight="700" fill="#263238">Pix</text></svg></div>
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Visa"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Visa"><text x="4" y="23" fontSize="25" fontWeight="900" fontStyle="italic" fill="#1A1F71">VISA</text></svg></div>
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Mastercard"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Mastercard"><circle cx="29" cy="13" r="11" fill="#EB001B"/><circle cx="43" cy="13" r="11" fill="#F79E1B"/><path d="M36 4a11 11 0 0 1 0 18 11 11 0 0 1 0-18" fill="#FF5F00"/><text x="17" y="29" fontSize="6.5" fontWeight="700" fill="#222">mastercard</text></svg></div>
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Elo"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Elo"><text x="5" y="22" fontSize="23" fontWeight="900" fontStyle="italic" fill="#111">elo</text><circle cx="51" cy="7" r="3" fill="#F5C400"/><circle cx="57" cy="14" r="3" fill="#00A4E0"/><circle cx="50" cy="21" r="3" fill="#E53238"/></svg></div>
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Alelo"><img src="https://cdn.brandfetch.io/idGnRcCsdo/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1667926099056" alt="Alelo" loading="lazy" className="h-7 max-w-full object-contain" /></div>
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Ticket"><img src="https://www.edenred.com.br/wp-content/uploads/2023/06/Ticket-Edenred-Logo-Web-300x119.png" alt="Ticket" loading="lazy" className="h-7 max-w-full object-contain" /></div>
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Pluxee"><img src="https://cdn.brandfetch.io/idnMsbT5BM/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1790140413212" alt="Pluxee" loading="lazy" className="h-7 max-w-full object-contain" /></div>
-              <div className="flex h-12 w-[82px] items-center justify-center rounded-md bg-white p-2" aria-label="Sodexo"><img src="https://cdn.brandfetch.io/ideTMqb6AG/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1668750649762" alt="Sodexo" loading="lazy" className="h-7 max-w-full object-contain" /></div>
+            <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-8" aria-label="Bandeiras e formas de pagamento">
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Pix"><svg viewBox="0 0 64 24" width="64" height="24" role="img" aria-label="Pix"><g fill="none" stroke="#32BCAD" strokeWidth="2.2"><path d="M9 1 16 8 9 15 2 8Z" transform="translate(0 3)"/><path d="M9 8 16 15 9 22 2 15Z" transform="translate(0 -3)"/></g><text x="22" y="17" fontSize="15" fontWeight="700" fill="#263238">Pix</text></svg></div>
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Visa"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Visa"><text x="4" y="23" fontSize="25" fontWeight="900" fontStyle="italic" fill="#1A1F71">VISA</text></svg></div>
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Mastercard"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Mastercard"><circle cx="29" cy="13" r="11" fill="#EB001B"/><circle cx="43" cy="13" r="11" fill="#F79E1B"/><path d="M36 4a11 11 0 0 1 0 18 11 11 0 0 1 0-18" fill="#FF5F00"/><text x="17" y="29" fontSize="6.5" fontWeight="700" fill="#222">mastercard</text></svg></div>
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Elo"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Elo"><text x="5" y="22" fontSize="23" fontWeight="900" fontStyle="italic" fill="#111">elo</text><circle cx="51" cy="7" r="3" fill="#F5C400"/><circle cx="57" cy="14" r="3" fill="#00A4E0"/><circle cx="50" cy="21" r="3" fill="#E53238"/></svg></div>
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Alelo"><img src="https://cdn.brandfetch.io/idGnRcCsdo/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1667926099056" alt="Alelo" loading="lazy" className="h-7 max-w-full object-contain" /></div>
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Ticket"><img src="https://www.edenred.com.br/wp-content/uploads/2023/06/Ticket-Edenred-Logo-Web-300x119.png" alt="Ticket" loading="lazy" className="h-7 max-w-full object-contain" /></div>
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Pluxee"><img src="https://cdn.brandfetch.io/idnMsbT5BM/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1790140413212" alt="Pluxee" loading="lazy" className="h-7 max-w-full object-contain" /></div>
+              <div className="flex h-12 min-w-0 items-center justify-center overflow-hidden rounded-md bg-white p-2" aria-label="Sodexo"><img src="https://cdn.brandfetch.io/ideTMqb6AG/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1668750649762" alt="Sodexo" loading="lazy" className="h-7 max-w-full object-contain" /></div>
             </div>
             <p className="mt-4 max-w-2xl text-xs leading-5 text-white/60"><span className="font-bold text-white/80">Mais facilidade para pagar seu pedido.</span> Aceitamos Pix, cartões de crédito e débito e benefícios Alelo, Ticket, Pluxee e Sodexo. A aceitação dos benefícios depende da modalidade habilitada no cartão. <a href={whatsapp} onClick={() => trackClick("whatsapp_click", "footer_payment")} className="font-semibold text-[#f47b0b] underline-offset-2 hover:underline">Fale com nossa equipe</a> se tiver dúvidas.</p>
           </section>
