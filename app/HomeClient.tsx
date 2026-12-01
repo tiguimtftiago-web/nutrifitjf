@@ -541,7 +541,7 @@ type CatalogProductRow = {
   premium_surcharge?: number | string | null;
 };
 
-function useCatalogComboPrices(): CatalogComboPriceState {
+function useCatalogComboPrices(retry=0): CatalogComboPriceState {
   const [state, setState] = useState<CatalogComboPriceState>({ prices: {}, status: "loading" });
   useEffect(() => {
     let active = true;
@@ -568,13 +568,14 @@ function useCatalogComboPrices(): CatalogComboPriceState {
         if (active) setState({ prices: {}, status: "error" });
       }
     };
+    setState({prices:{},status:"loading"});
     void loadPrices();
     return () => { active = false; };
-  }, []);
+  }, [retry]);
   return state;
 }
 
-function useCatalogProducts(): { products: Product[]; status: CatalogLoadStatus } {
+function useCatalogProducts(retry=0): { products: Product[]; status: CatalogLoadStatus } {
   const [state, setState] = useState<{ products: Product[]; status: CatalogLoadStatus }>({ products: [], status: "loading" });
   useEffect(() => {
     let active = true;
@@ -619,9 +620,10 @@ function useCatalogProducts(): { products: Product[]; status: CatalogLoadStatus 
         if (active) setState({ products: [], status: "error" });
       }
     };
+    setState({products:[],status:"loading"});
     void loadProducts();
     return () => { active = false; };
-  }, []);
+  }, [retry]);
   return state;
 }
 
@@ -1133,6 +1135,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
         throw new Error(typeof result.error === "string" ? result.error : "Não foi possível registrar o pedido.");
       }
 
+      trackClick("order_registered","combo_"+option.line);
       const officialLines = Array.isArray(result.items) ? result.items.map((item: { name: string; line: string; weight: string; price: number; quantity: number }, index: number) =>
         `*${index + 1}. ${item.quantity}x ${item.name}*\n   ${item.line} • ${item.weight} • ${money(Number(item.price))} cada\n   Total dos itens: ${money(Number(item.price) * Number(item.quantity))}`
       ).join("\n\n") : "";
@@ -2314,6 +2317,8 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
 
 export default function Home() {
   const [bannerIndex, setBannerIndex] = useState(0);
+  const [bannerPaused,setBannerPaused]=useState(false);
+  const [catalogRetry,setCatalogRetry]=useState(0);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const [juiceShowcaseIndex, setJuiceShowcaseIndex] = useState(0);
   const [selectedJuiceSize, setSelectedJuiceSize] = useState<"500 ml" | "300 ml">("500 ml");
@@ -2328,8 +2333,8 @@ export default function Home() {
   const [snackFruit, setSnackFruit] = useState("Mamão");
 
   const [cartHydrated, setCartHydrated] = useState(false);
-  const catalogProductState = useCatalogProducts();
-  const catalogComboState = useCatalogComboPrices();
+  const catalogProductState = useCatalogProducts(catalogRetry);
+  const catalogComboState = useCatalogComboPrices(catalogRetry);
   const deliveryFeeState = useDeliveryFees();
   const catalogProductsByLine: Record<string, Product[]> = {
     FIT: catalogProductState.products.filter((product) => product.line === "FIT" && product.category === "marmita"),
@@ -2420,11 +2425,12 @@ export default function Home() {
   }, [cartHydrated, orderItems]);
 
   useEffect(() => {
+    if(bannerPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      setBannerIndex((current) => (current + 1) % bannerSlides.length);
-    }, 3500);
+      if(!document.hidden) setBannerIndex((current) => (current + 1) % bannerSlides.length);
+    }, 6500);
     return () => window.clearInterval(timer);
-  }, [bannerSlides.length]);
+  }, [bannerSlides.length,bannerPaused]);
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -2439,6 +2445,7 @@ export default function Home() {
   }, []);
 
   const addPlanToOrder = (items: OrderItem[]) => {
+    trackClick("monthly_plan_added","monthly_plan");
     setOrderItems((current) => {
       const next = [...current];
       for (const item of items) {
@@ -2886,6 +2893,7 @@ export default function Home() {
         throw new Error(typeof result.error === "string" ? result.error : "Falha ao registrar o pedido.");
       }
 
+      trackClick("order_registered","cart");
       if (couponDiscount > 0 && appliedCoupon) {
         setAppliedCoupon(null);
         setCouponCode("");
@@ -3131,7 +3139,7 @@ export default function Home() {
               <span className="hidden xl:inline xl:ml-2 xl:whitespace-nowrap xl:text-xs xl:font-black">Fale conosco</span>
             </a>
 
-            <button type="button" onClick={() => setOrderOpen(true)} aria-label="Carrinho" title="Carrinho" className="relative grid h-9 w-8 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
+            <button type="button" onClick={() => {setOrderOpen(true);trackClick("cart_open","header");}} aria-label="Carrinho" title="Carrinho" className="relative grid h-9 w-8 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
               <ShoppingCart size={21} strokeWidth={1.7} />
               {orderCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#f47b0b] px-1 text-[9px] font-black text-white">{orderCount}</span>}
             </button>
@@ -3182,7 +3190,7 @@ export default function Home() {
   <div className="relative min-h-[400px] overflow-hidden sm:min-h-[430px] md:min-h-[500px]">
     {bannerSlides.map((slide, index) => (
       <div key={slide.source} className={`absolute inset-0 transition-opacity duration-700 ${index === bannerIndex ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden={index !== bannerIndex}>
-        <Image src={slide.image} alt="" aria-hidden="true" fill sizes="100vw" quality={72} loading={index === bannerIndex ? "eager" : "lazy"} fetchPriority={index === bannerIndex ? "high" : "auto"} className="object-cover" style={{ objectPosition: index === 0 ? "72% center" : index === 1 ? "58% center" : "45% center" }} />
+        <Image src={slide.image} alt="" aria-hidden="true" fill sizes="100vw" quality={72} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} className="object-cover" style={{ objectPosition: index === 0 ? "72% center" : index === 1 ? "58% center" : "45% center" }} />
         <a
           href={slide.href}
           onClick={() => trackClick("banner_cta_click", slide.source)}
@@ -3205,6 +3213,7 @@ export default function Home() {
         </button>
       ))}
     </div>
+    <button type="button" onClick={()=>setBannerPaused(v=>!v)} aria-label={bannerPaused?"Retomar slides":"Pausar slides"} className="absolute bottom-5 right-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-black/70 text-sm font-bold text-white">{bannerPaused?"▶":"Ⅱ"}</button>
     <button type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerSlides.length) % bannerSlides.length)} aria-label="Banner anterior" className="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">‹</button>
     <button type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerSlides.length)} aria-label="Próximo banner" className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">›</button>
   </div>
@@ -3248,9 +3257,9 @@ export default function Home() {
         <div className="mt-4 grid grid-cols-3 gap-2" aria-label="Linha do combo">
           {comboOptions.map((option,index)=><button key={option.line} type="button" aria-pressed={featuredLine===index} onClick={()=>{setFeaturedLine(index);}} className={`min-h-12 rounded-xl border px-1 py-2 text-xs font-black sm:text-sm ${featuredLine===index?"border-[#86a51d] bg-[#86a51d] text-black":"border-white/15 bg-white/5 text-white"}`}>{option.line}<span className="block text-[10px] font-semibold">{option.weight}</span></button>)}
         </div>
-        {catalogComboState.status==="error"&&<p role="alert" className="mt-3 text-sm text-white/80">Preços temporariamente indisponíveis. Atualize a página ou fale com a equipe.</p>}
+        {(catalogComboState.status==="error"||catalogProductState.status==="error")&&<div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/40 p-3 text-sm text-white/80">Não foi possível carregar o catálogo oficial. <button type="button" onClick={()=>setCatalogRetry(v=>v+1)} className="ml-2 min-h-11 font-black text-[#f47b0b] underline">Tentar novamente</button></div>}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className="min-w-0 rounded-2xl border border-white/15 bg-[#11150e] p-3 text-left disabled:opacity-50 hover:border-[#86a51d]">
+          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});window.setTimeout(()=>document.getElementById("growth-combo-builder")?.scrollIntoView({behavior:"smooth",block:"start"}),80);trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className="min-w-0 rounded-2xl border border-white/15 bg-[#11150e] p-3 text-left disabled:opacity-50 hover:border-[#86a51d]">
             <span className="block text-[10px] font-bold text-[#b6d76a]">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Mais praticidade":"Frete grátis"}</span>
             <span className="mt-1 block text-lg font-black">{quantity} marmitas</span>
             <span className="mt-2 block text-xl font-black text-[#f47b0b]">{price!==undefined?money(price):"—"}</span>
@@ -3260,7 +3269,7 @@ export default function Home() {
         </div>
         <p className="mt-2 text-xs text-white/60">Valores-base. Pratos premium, personalização e entrega podem alterar o total. Frete grátis a partir de 20 itens.</p>
         <a href="#planos-mensais" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-black text-[#b6d76a]">Ver planos de 30 ou 60 refeições <ArrowRight size={16}/></a>
-        {featuredCombo&&<div className="mt-4 rounded-2xl border border-[#86a51d]/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-[#f47b0b]">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
+        {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-[#86a51d]/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-[#f47b0b]">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
       </section>
 
       <Section id="cardapio" eyebrow="Saudável, equilibrada, leve" title="Linha Fit • 350 g" subtitle="Refeições leves e saborosas para organizar sua rotina." products={catalogFit} featuredNames={["Patinho com Abóbora","Frango grelhado com mix de legumes"]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
@@ -3886,7 +3895,7 @@ export default function Home() {
                   {fullOrderSubmitting ? <><Loader2 size={18} className="animate-spin" /> Enviando pedido...</> : <>Finalizar no WhatsApp <ArrowRight size={18} /></>}
                 </button>
                 {orderHasUnverifiedPrices && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Um ou mais itens do carrinho não têm preço confirmado no catálogo atual. Atualize o cardápio ou remova e adicione novamente o item antes de finalizar.</div>}
-                {orderCaptureError && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Não conseguimos confirmar o registro automático. A mensagem foi aberta no WhatsApp; seu carrinho foi mantido. Confirme os itens e aguarde a Nutrifit antes de pagar.</div>}
+                {orderCaptureError && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Não foi possível confirmar o registro do pedido. Seu carrinho foi mantido. Tente novamente ou fale com a equipe antes de pagar.</div>}
                 {!orderCustomerReady && <button type="button" onClick={()=>document.getElementById("cart-customer-details")?.scrollIntoView({behavior:"smooth",block:"center"})} className="mt-2 w-full text-center text-xs font-bold text-[#ef9b55] underline underline-offset-4">Preencha nome e WhatsApp para finalizar</button>}
                 {orderCustomerReady && !orderDeliveryReady && <div className="mt-2 text-center text-xs text-[#ef9b55]">Calcule a entrega pelo CEP para continuar.</div>}
               </div>
