@@ -2328,6 +2328,8 @@ export default function Home() {
   const [featuredCombo, setFeaturedCombo] = useState<{line:number;quantity:number}|null>(null);
   const [featuredLine,setFeaturedLine] = useState(0);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [repeatItems,setRepeatItems]=useState<{name:string;line:string;quantity:number}[]>([]);
+  const [repeatNotice,setRepeatNotice]=useState("");
   const [snackSandwich, setSnackSandwich] = useState("Frango com Alface e Tomate");
   const [snackJuice, setSnackJuice] = useState("Suco de Laranja — 300 ml");
   const [snackFruit, setSnackFruit] = useState("Mamão");
@@ -2399,6 +2401,8 @@ export default function Home() {
 
   useEffect(() => {
     try {
+      const savedRepeat=JSON.parse(window.localStorage.getItem("nutrifit_repeat_products_v1")||"[]");
+      if(Array.isArray(savedRepeat))setRepeatItems(savedRepeat.filter((item)=>item&&typeof item.name==="string"&&typeof item.line==="string"&&Number.isInteger(item.quantity)&&item.quantity>0&&item.quantity<=100).slice(0,100));
       const savedCart = window.localStorage.getItem("nutrifit_cart");
       if (savedCart) {
         const parsed = JSON.parse(savedCart) as OrderItem[];
@@ -2653,6 +2657,20 @@ export default function Home() {
     setCouponMessage("");
   };
 
+  const repeatLastSelection=()=>{
+    if(catalogProductState.status!=="ready")return;
+    const valid:OrderItem[]=[];
+    let unavailable=0;
+    for(const item of repeatItems){
+      const product=catalogProductState.products.find(p=>p.name===item.name&&p.line.toUpperCase()===item.line.toUpperCase()&&!p.comingSoon);
+      if(!product||!Number.isFinite(parseMoney(product.price))||parseMoney(product.price)<=0){unavailable++;continue;}
+      valid.push({name:product.name,line:product.line,weight:product.weight,price:parseMoney(product.price),quantity:item.quantity});
+    }
+    if(!valid.length){setRepeatNotice("Os produtos anteriores não estão disponíveis. Escolha novas opções no cardápio.");return;}
+    if(orderItems.length){setRepeatNotice("Seu carrinho já contém produtos. Finalize ou esvazie o carrinho antes de repetir a seleção.");return;}
+    setOrderItems(valid);setRepeatNotice(unavailable?"Alguns produtos não estão mais disponíveis. Confira os itens e preços atuais.":"Confira os produtos e preços atuais antes de finalizar.");
+    trackClick("repeat_selection","local_device");setOrderOpen(true);
+  };
   const addToOrder = (product: Product) => {
     if (catalogProductState.status !== "ready" || product.comingSoon || !Number.isFinite(parseMoney(product.price)) || parseMoney(product.price)<=0) return;
     trackClick("add_to_cart",product.line);
@@ -2907,6 +2925,9 @@ export default function Home() {
         } catch {}
       }
 
+      // Save only catalog product identifiers and quantities, never customer data or prices.
+      const repeatable=orderItems.filter(item=>["FIT","PERFORMANCE","TRADICIONAL","SALADAS","SUCOS","SANDUÍCHES","FRUTAS"].includes(item.line.toUpperCase())).map(({name,line,quantity})=>({name,line,quantity}));
+      if(repeatable.length){setRepeatItems(repeatable);try{window.localStorage.setItem("nutrifit_repeat_products_v1",JSON.stringify(repeatable));}catch{}}
       setOrderItems([]);
       try { window.localStorage.removeItem(DELIVERY_STORAGE_KEY); } catch {}
       setOrderCep("");
@@ -3253,6 +3274,7 @@ export default function Home() {
           <div><p className="text-xs font-black uppercase tracking-wider text-[#86a51d]">Clube Nutrifit</p><p className="text-lg font-black">R$ 10 na primeira compra</p><p className="text-xs text-white/65">Novos membros • pedido a partir de R$ 50 em produtos, frete à parte.</p></div>
           <button type="button" onClick={()=>{trackClick("club_offer_click","growth_top");openProfile();}} className="min-h-11 rounded-full bg-[#f47b0b] px-4 py-2 text-sm font-black text-black">Quero meu benefício</button>
         </div>
+        {repeatItems.length>0&&<div className="mt-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-lg font-black">Quer repetir sua última seleção?</p><p className="text-xs text-white/65">Neste navegador • preços e disponibilidade atualizados.</p></div><button type="button" disabled={catalogProductState.status!=="ready"} onClick={repeatLastSelection} className="min-h-11 rounded-full bg-[#86a51d] px-4 py-2 text-sm font-black text-black disabled:opacity-40">Repetir seleção</button></div><button type="button" onClick={()=>{setRepeatItems([]);setRepeatNotice("");try{window.localStorage.removeItem("nutrifit_repeat_products_v1");}catch{}}} className="mt-2 text-xs text-white/65 underline">Esquecer seleção neste navegador</button>{repeatNotice&&<p role="status" className="mt-2 text-xs text-[#b6d76a]">{repeatNotice}</p>}</div>}
         <div className="mt-6"><p className="text-xs font-black uppercase tracking-widest text-[#86a51d]">Organize sua alimentação</p><h2 className="mt-1 text-2xl font-black sm:text-4xl">Monte seu combo de marmitas</h2><p className="mt-2 text-sm text-white/70">Escolha a linha, a quantidade e os sabores que você mais gosta.</p></div>
         <div className="mt-4 grid grid-cols-3 gap-2" aria-label="Linha do combo">
           {comboOptions.map((option,index)=><button key={option.line} type="button" aria-pressed={featuredLine===index} onClick={()=>{setFeaturedLine(index);}} className={`min-h-12 rounded-xl border px-1 py-2 text-xs font-black sm:text-sm ${featuredLine===index?"border-[#86a51d] bg-[#86a51d] text-black":"border-white/15 bg-white/5 text-white"}`}>{option.line}<span className="block text-[10px] font-semibold">{option.weight}</span></button>)}
@@ -3268,7 +3290,7 @@ export default function Home() {
           </button>})}
         </div>
         <p className="mt-2 text-xs text-white/60">Valores-base. Pratos premium, personalização e entrega podem alterar o total. Frete grátis a partir de 20 itens.</p>
-        <a href="#planos-mensais" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-black text-[#b6d76a]">Ver planos de 30 ou 60 refeições <ArrowRight size={16}/></a>
+        <div className="mt-4 rounded-2xl border border-[#86a51d]/30 bg-[#10140d] p-4"><p className="text-xs font-black uppercase tracking-wider text-[#b6d76a]">Planeje o mês inteiro</p><h3 className="mt-1 text-lg font-black">30 ou 60 refeições</h3><p className="mt-1 text-xs text-white/70">Escolha os sabores e organize sua alimentação com antecedência.</p>{catalogComboState.status==="ready"&&[30,60].map(q=>{const price=catalogComboState.prices["PLANO "+comboOptions[featuredLine].line]?.[q];return price!==undefined?<div key={q} className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>{q} refeições • {comboOptions[featuredLine].line}</span><strong className="text-[#b6d76a]">{money(price)} • {money(price/q)}/un.</strong></div>:null;})}<a href="#planos-mensais" onClick={()=>trackClick("monthly_plan_click","growth_top")} className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#86a51d] px-3 py-2 text-sm font-black text-black">Conhecer planos mensais <ArrowRight size={16}/></a></div>
         {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-[#86a51d]/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-[#f47b0b]">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
       </section>
 
@@ -3713,6 +3735,7 @@ export default function Home() {
                 </div>
               ) : (
                 <>
+                  {repeatNotice&&<p role="status" className="mb-3 rounded-xl border border-[#86a51d]/40 p-3 text-sm text-[#b6d76a]">{repeatNotice}</p>}
                   <div className="space-y-3">
                     {orderItems.map((item) => (
                       <article key={item.name} className="rounded-2xl border border-white/10 bg-white/[.025] p-3.5 sm:p-4">
