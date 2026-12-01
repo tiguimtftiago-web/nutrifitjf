@@ -2647,12 +2647,13 @@ export default function Home() {
   };
 
   const addToOrder = (product: Product) => {
+    if (catalogProductState.status !== "ready" || product.comingSoon || !Number.isFinite(parseMoney(product.price)) || parseMoney(product.price)<=0) return;
+    trackClick("add_to_cart",product.line);
     setOrderItems((current) => {
       const found = current.find((item) => item.name === product.name);
       if (found) return current.map((item) => item.name === product.name ? { ...item, price: parseMoney(product.price), quantity: item.quantity + 1 } : item);
       return [...current, { name: product.name, line: product.line, weight: product.weight, price: parseMoney(product.price), quantity: 1 }];
     });
-    setOrderOpen(true);
   };
   const addSnackBoxToOrder = () => {
     if (catalogProductState.status !== "ready" || !catalogSnackBox ||
@@ -2668,7 +2669,8 @@ export default function Home() {
     setOrderOpen(true);
   };
   const addComplementToOrder = (product: ComplementOption) => {
-    if (product.price === null) return;
+    if (catalogProductState.status !== "ready" || product.price === null || !Number.isFinite(product.price) || product.price<=0) return;
+    trackClick("cart_complement_added",product.category);
     const weight = product.name.includes("300 ml") ? "300 ml" : product.name.includes("500 ml") ? "500 ml" : product.category === "SANDUÍCHES" ? "1 un" : "porção";
     setOrderItems((current) => {
       const found = current.find((item) => item.name === product.name);
@@ -3084,7 +3086,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-[#080a07] text-white">
+    <main className={`min-h-screen bg-[#080a07] text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050605]/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-1.5 px-2.5 sm:h-[80px] sm:gap-2 sm:px-4 md:h-[82px] md:gap-5 md:px-7">
           <a href="#inicio" aria-label="Nutrifit — início" className="flex min-w-0 shrink-0 items-center gap-2.5">
@@ -3268,6 +3270,7 @@ export default function Home() {
       <Section id="saladas" eyebrow="Frescor, leveza e nutrição" title="Linha Saladas • 350 g" subtitle="Saladas vendidas por unidade • preços atualizados pelo catálogo." products={catalogSalads} featuredNames={[catalogSalads[0]?.name || "", catalogSalads[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
       </div>
 
+      <CustomerReviews />
       <section id="snack-box" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-9 md:px-8">
         <div className="rounded-[1.5rem] border border-[#f47b0b]/35 bg-gradient-to-br from-[#17130d] via-[#0d100c] to-[#10150b] p-4 sm:p-6">
           <div className="mb-5">
@@ -3579,7 +3582,7 @@ export default function Home() {
         </div>
       </section>
 
-      <CustomerReviews />
+
 
       <section id="como-pedir" className="border-t border-white/10 bg-[#0d100c]">
         <div className="mx-auto max-w-7xl px-3 py-6 sm:px-5 sm:py-14 md:px-8">
@@ -3678,7 +3681,7 @@ export default function Home() {
                 <h2 id="cart-title" className="mt-1 text-xl font-black sm:text-2xl">Carrinho <span className="text-white/40">• {orderCount}</span></h2>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <button type="button" onClick={() => setOrderOpen(false)} aria-label="Continuar comprando" className="hidden rounded-full border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-black text-white/75 sm:block">
+                <button type="button" onClick={() => setOrderOpen(false)} aria-label="Continuar comprando" className="rounded-full border border-white/10 bg-white/5 px-2 py-2.5 text-[10px] font-black text-white/85 sm:px-3.5 sm:text-xs">
                   Continuar comprando
                 </button>
                 <button type="button" onClick={() => setOrderOpen(false)} aria-label="Fechar carrinho" className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/5 text-white/70">
@@ -3748,6 +3751,32 @@ export default function Home() {
                     </div>
                   </section>
 
+                  {cartSuggestions.length > 0 && (
+                    <section className="mt-6" aria-label="Sugestões para completar o pedido">
+                      <div className="mb-3">
+                        <div className="text-xs font-black uppercase tracking-[.18em] text-[#f47b0b]">Aproveite e adicione</div>
+                        <h3 className="mt-1 text-lg font-black">Complete seu pedido</h3>
+                        <p className="mt-1 text-xs leading-5 text-white/45">Sucos, sanduíches e frutas para acompanhar suas marmitas.</p>
+                      </div>
+                      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-7 sm:px-7">
+                        {cartSuggestions.map((suggestion) => (
+                          <article key={suggestion.name} className="w-[154px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-white/[.035]">
+                            <div className="grid h-24 place-items-center overflow-hidden bg-white/5 text-3xl">
+                              {suggestion.image ? <img src={suggestion.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span>{suggestion.emoji}</span>}
+                            </div>
+                            <div className="p-3">
+                              <h4 className="line-clamp-2 min-h-10 text-xs font-bold leading-5">{suggestion.name}</h4>
+                              <div className="mt-1 text-sm font-black text-[#86a51d]">{money(suggestion.price as number)}</div>
+                              <button type="button" onClick={() => addComplementToOrder(suggestion)} className="mt-2 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#f47b0b] px-2 py-2 text-xs font-black text-black transition hover:bg-[#ff963b]">
+                                <Plus size={14} /> Adicionar
+                              </button>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
                   <div className="mt-6 rounded-2xl border border-white/10 bg-white/[.025] p-4">
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -3771,7 +3800,7 @@ export default function Home() {
                   </div>
 
 
-                  <div className="mt-6 grid gap-3">
+                  <div className="mt-6 grid gap-3" id="cart-customer-details">
                     <div className="text-xs font-black uppercase tracking-[.18em] text-[#86a51d]">Seus dados</div>
                     <label className="text-xs font-bold text-white/55">Nome
                       <input value={customerName} onChange={(event) => { setCustomerName(event.target.value); setCustomerNameError(""); }} onBlur={() => { if (!customerName.trim()) setCustomerNameError("Informe seu nome."); }} autoComplete="name" aria-label="Nome para o pedido" placeholder="Seu nome completo" aria-invalid={Boolean(customerNameError)} className="mt-1.5 w-full rounded-2xl border border-white/10 bg-[#141611] px-4 py-3.5 text-base text-white placeholder:text-[#bfc3b8] sm:text-sm font-semibold outline-none focus:border-[#86a51d]" />
@@ -3803,31 +3832,6 @@ export default function Home() {
                             </div>
                           </div>
                         )}
-                  {cartSuggestions.length > 0 && (
-                    <section className="mt-6" aria-label="Sugestões para completar o pedido">
-                      <div className="mb-3">
-                        <div className="text-xs font-black uppercase tracking-[.18em] text-[#f47b0b]">Aproveite e adicione</div>
-                        <h3 className="mt-1 text-lg font-black">Complete seu pedido</h3>
-                        <p className="mt-1 text-xs leading-5 text-white/45">Sucos, sanduíches e frutas para acompanhar suas marmitas.</p>
-                      </div>
-                      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-7 sm:px-7">
-                        {cartSuggestions.map((suggestion) => (
-                          <article key={suggestion.name} className="w-[154px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-white/[.035]">
-                            <div className="grid h-24 place-items-center overflow-hidden bg-white/5 text-3xl">
-                              {suggestion.image ? <img src={suggestion.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span>{suggestion.emoji}</span>}
-                            </div>
-                            <div className="p-3">
-                              <h4 className="line-clamp-2 min-h-10 text-xs font-bold leading-5">{suggestion.name}</h4>
-                              <div className="mt-1 text-sm font-black text-[#86a51d]">{money(suggestion.price as number)}</div>
-                              <button type="button" onClick={() => addComplementToOrder(suggestion)} className="mt-2 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#f47b0b] px-2 py-2 text-xs font-black text-black transition hover:bg-[#ff963b]">
-                                <Plus size={14} /> Adicionar
-                              </button>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    </section>
-                  )}
 
 <div className="mt-4 rounded-2xl border border-white/10 bg-white/[.025] p-4">
                     <button type="button" onClick={() => setCouponExpanded((value) => !value)} aria-expanded={couponExpanded} className="inline-flex items-center gap-2 text-sm font-bold text-white/85"><ChevronDown size={16} className={couponExpanded ? "rotate-180 transition" : "transition"} /> Tenho um cupom</button>
@@ -3883,7 +3887,7 @@ export default function Home() {
                 </button>
                 {orderHasUnverifiedPrices && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Um ou mais itens do carrinho não têm preço confirmado no catálogo atual. Atualize o cardápio ou remova e adicione novamente o item antes de finalizar.</div>}
                 {orderCaptureError && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Não conseguimos confirmar o registro automático. A mensagem foi aberta no WhatsApp; seu carrinho foi mantido. Confirme os itens e aguarde a Nutrifit antes de pagar.</div>}
-                {!orderCustomerReady && <div className="mt-2 text-center text-xs text-[#ef9b55]">Informe nome e WhatsApp válido para finalizar.</div>}
+                {!orderCustomerReady && <button type="button" onClick={()=>document.getElementById("cart-customer-details")?.scrollIntoView({behavior:"smooth",block:"center"})} className="mt-2 w-full text-center text-xs font-bold text-[#ef9b55] underline underline-offset-4">Preencha nome e WhatsApp para finalizar</button>}
                 {orderCustomerReady && !orderDeliveryReady && <div className="mt-2 text-center text-xs text-[#ef9b55]">Calcule a entrega pelo CEP para continuar.</div>}
               </div>
             )}
@@ -4068,8 +4072,13 @@ export default function Home() {
         </div>
       </section>
 
+      {!orderOpen && orderCount>0 && !searchOpen && (
+        <div className="fixed inset-x-0 bottom-0 z-[91] border-t border-[#86a51d]/40 bg-[#080a07]/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
+          <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} className="mx-auto flex min-h-12 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-[#86a51d] px-4 py-2 text-left text-black sm:min-w-[280px]"><ShoppingBag size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
+        </div>
+      )}
       {!orderOpen && (
-        <div className="fixed bottom-5 right-4 z-[90] flex flex-col items-end sm:bottom-6 sm:right-6">
+        <div className={`fixed right-4 z-[90] flex flex-col items-end sm:bottom-6 sm:right-6 ${orderCount>0?"bottom-24":"bottom-5"}`}>
           {contactMenuOpen && (
             <div className="mb-3 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-[#10130d]/[.98] p-2.5 shadow-[0_16px_48px_rgba(0,0,0,.6)] backdrop-blur-xl" role="dialog" aria-label="Opções de atendimento">
               <div className="flex items-center justify-between px-2 pb-2.5 pt-1">
