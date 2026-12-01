@@ -29,7 +29,7 @@ function mondayOf(date: Date) {
 }
 function blankExercise(): Exercise { return { name: "", sets: "", reps: "", load: "" }; }
 
-export default function TrainingTracker() {
+export default function TrainingTracker({onCompleted}:{onCompleted?:()=>void}={}) {
   const [rows, setRows] = useState<Training[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -122,6 +122,7 @@ export default function TrainingTracker() {
       setName(""); setDuration(""); setNotes(""); setExercises([blankExercise()]);
       setDate(isoDate(new Date()));
       await load();
+      if(date===isoDate(new Date()))onCompleted?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao salvar o treino.");
     } finally {
