@@ -99,7 +99,7 @@ const sections = [
   {
     title: "9. Cookies",
     body: [
-      "Nosso site pode usar cookies para funcionamento básico, lembrar preferências e entender como o site é usado. Você pode bloquear ou apagar cookies nas configurações do navegador, mas algumas funções podem ser afetadas. Cookies não essenciais só serão usados mediante seu consentimento, quando exigido.",
+      "Nosso site pode usar cookies para funcionamento básico, lembrar preferências e entender como o site é usado. Você pode bloquear ou apagar cookies nas configurações do navegador, mas algumas funções podem ser afetadas. Cookies não essenciais só serão usados mediante seu consentimento, quando exigido. Com sua autorização, utilizamos Google Analytics, Vercel Analytics e Metricool para medir visitas e desempenho do site. Você pode alterar sua escolha nas preferências de privacidade.",
     ],
   },
   {
@@ -155,7 +155,7 @@ export default function PrivacyPage() {
       <article className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
         <p className="text-xs font-black uppercase tracking-[.22em] text-[#a7b86a]">Transparência e proteção de dados</p>
         <h1 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">Política de Privacidade</h1>
-        <p className="mt-3 text-sm text-white/50">Nutrifit · Última atualização: 25 de outubro de 2026</p>
+        <p className="mt-3 text-sm text-white/50">Nutrifit · Última atualização: 1º de dezembro de 2026</p>
         <p className="mt-7 text-base leading-7 text-white/70">
           A Nutrifit respeita a sua privacidade e protege os dados pessoais que trata, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD). Esta política explica quais dados coletamos, para que os usamos, com quem os compartilhamos e quais são os seus direitos.
         </p>
