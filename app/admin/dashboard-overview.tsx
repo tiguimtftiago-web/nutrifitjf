@@ -116,6 +116,8 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
   const [production,setProduction]=useState<Production[]>([]);
   const [deliveries,setDeliveries]=useState<Delivery[]>([]);
   const [finance,setFinance]=useState<Finance[]>([]);
+  const [integrity,setIntegrity]=useState<{department:string;issue:string;reference:string}[]|null>(null);
+  const [integrityError,setIntegrityError]=useState(false);
   const [loading,setLoading]=useState(false);
   const [refreshing,setRefreshing]=useState(false);
   const touchStart=useRef<number|null>(null);
@@ -137,11 +139,17 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
     finally{setLoading(false)}
   },[token]);
 
+  const loadIntegrity=useCallback(async()=>{
+    if(!token)return;
+    try{const r=await fetch(URL+"/rest/v1/admin_integrity_alerts?select=department,issue,reference&order=department.asc,reference.asc",{headers:{apikey:KEY,Authorization:"Bearer "+token},cache:"no-store"});if(!r.ok)throw new Error("Falha na auditoria");const data=await r.json();if(!Array.isArray(data))throw new Error("Resposta inválida");setIntegrity(data);setIntegrityError(false)}catch{setIntegrityError(true)}
+  },[token]);
+  useEffect(()=>{void loadIntegrity();const id=window.setInterval(()=>void loadIntegrity(),30000);return()=>window.clearInterval(id)},[loadIntegrity]);
+
   const refreshAll=useCallback(async()=>{
     if(refreshing)return;
     setRefreshing(true);
-    try{await Promise.all([load(),Promise.resolve(onRefresh())])}finally{setRefreshing(false)}
-  },[refreshing,load,onRefresh]);
+    try{await Promise.all([load(),loadIntegrity(),Promise.resolve(onRefresh())])}finally{setRefreshing(false)}
+  },[refreshing,load,loadIntegrity,onRefresh]);
 
   useEffect(()=>{void load();const id=window.setInterval(()=>void load(),30000);return()=>window.clearInterval(id)},[load]);
   useEffect(()=>{
@@ -239,6 +247,19 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
           <button type="button" className="nf-refresh" onClick={()=>void refreshAll()} disabled={refreshing||loading}><RefreshCw size={16} className={refreshing||loading?"nf-spin":""}/><span>{refreshing||loading?"Atualizando":"Atualizar"}</span></button>
         </div>
       </header>
+
+      <section className="nf-actions" aria-label="Central de integridade administrativa">
+        <div className="nf-section-heading"><div><span className="nf-eyebrow">AUDITORIA OPERACIONAL</span><h2>Central de integridade</h2></div><span className="nf-updated" role="status">{integrityError?"Falha na atualização":integrity===null?"Carregando…":integrity.length+" alertas"}</span></div>
+        {integrityError&&<p role="alert">Não foi possível atualizar a auditoria. Os dados anteriores podem estar desatualizados.</p>}
+        {integrity!==null&&<div className="nf-action-grid">{[
+          {id:"pedidos",label:"Pedidos",section:"pedidos",Icon:ShoppingCart},
+          {id:"estoque",label:"Divergências de estoque",section:"estoque",Icon:Package},
+          {id:"compras",label:"Reposição necessária",section:"estoque",Icon:ShoppingBag},
+          {id:"fichas_tecnicas",label:"Fichas técnicas",section:"producao",Icon:Factory},
+          {id:"financeiro",label:"Pagamentos vencidos",section:"financeiro",Icon:Wallet},
+          {id:"custos",label:"Pedidos sem custo",section:"financeiro",Icon:Coins}
+        ].map(({id,label,section,Icon})=><button type="button" key={id} className="nf-action-card yellow" onClick={()=>onNavigate(section)}><span className="nf-action-icon"><Icon size={19}/></span><span><small>{label}</small><b>{integrity.filter(a=>a.department===id).length}</b></span><ArrowUpRight size={17}/></button>)}</div>}
+      </section>
 
       <section className="nf-actions" aria-label="Precisa de ação agora">
         <div className="nf-section-heading"><div><span className="nf-eyebrow">PRIORIDADES</span><h2>Precisa de ação agora</h2></div><span className="nf-updated">{loading?"Sincronizando dados…":"Dados do Supabase"}</span></div>
