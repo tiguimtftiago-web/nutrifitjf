@@ -116,6 +116,7 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
   const [production,setProduction]=useState<Production[]>([]);
   const [deliveries,setDeliveries]=useState<Delivery[]>([]);
   const [finance,setFinance]=useState<Finance[]>([]);
+  const [financeAvailable,setFinanceAvailable]=useState(false);
   const [integrity,setIntegrity]=useState<{department:string;issue:string;reference:string}[]|null>(null);
   const [integrityError,setIntegrityError]=useState(false);
   const [loading,setLoading]=useState(false);
@@ -134,8 +135,8 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
         req(URL+"/rest/v1/delivery_orders?select=id,order_id,meal_quantity,customer_name,delivery_date,delivery_window,status,driver_name&order=delivery_date.asc&limit=1000"),
         req(URL+"/rest/v1/financial_transactions?select=id,created_at,type,category,amount,status,paid_at&order=created_at.desc&limit=500")
       ]);
-      setDashboardOrders(o||[]);setProduction(p||[]);setDeliveries(d||[]);setFinance(f||[]);
-    }catch{setDashboardOrders(null);setProduction([]);setDeliveries([]);setFinance([])}
+      setDashboardOrders(o||[]);setProduction(p||[]);setDeliveries(d||[]);setFinance(f||[]);setFinanceAvailable(Array.isArray(f)&&f.length<500);
+    }catch{setDashboardOrders(null);setProduction([]);setDeliveries([]);setFinance([]);setFinanceAvailable(false)}
     finally{setLoading(false)}
   },[token]);
 
@@ -165,13 +166,13 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
   const today=new Date(now);today.setHours(0,0,0,0);
   const periodStart=new Date(today);periodStart.setDate(periodStart.getDate()-(period-1));
   const previousStart=new Date(periodStart);previousStart.setDate(previousStart.getDate()-period);
-  const validOrders=sourceOrders.filter(o=>!cancelled(o.status));
+  const validOrders=sourceOrders.filter(o=>!cancelled(o.status)&&!/\bteste\b/i.test(String(o.customer_name||"")));
   const currentOrders=validOrders.filter(o=>{const d=new Date(o.created_at);return d>=periodStart&&d<=now});
   const previousOrders=validOrders.filter(o=>{const d=new Date(o.created_at);return d>=previousStart&&d<periodStart});
   const sales=currentOrders.reduce((s,o)=>s+Number(o.total||0),0);
   const previousSales=previousOrders.reduce((s,o)=>s+Number(o.total||0),0);
   const avg=currentOrders.length?sales/currentOrders.length:0;
-  const customerKeys=new Set(currentOrders.map(o=>o.customer_profile_id?String(o.customer_profile_id):("name:"+String(o.customer_name||"").trim().toLocaleLowerCase("pt-BR"))).filter(x=>x!=="name:"));
+  const customerKeys=new Set(currentOrders.map(o=>o.customer_profile_id).filter(Boolean));
   const activeCustomers=customerKeys.size;
   const daily:DailyPoint[]=Array.from({length:period},(_,i)=>{const d=new Date(periodStart);d.setDate(d.getDate()+i);const key=dateKey(d);const rows=currentOrders.filter(o=>dateKey(new Date(o.created_at))===key);return {date:d,label:d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}),revenue:rows.reduce((s,o)=>s+Number(o.total||0),0),orders:rows.length}});
   const statusOrders=validOrders;
@@ -194,12 +195,12 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
   const todayBatches=production.filter(p=>dateKey(new Date(p.produced_at||p.created_at))===dateKey(today)&&!cancelled(p.status));
   const planned=todayBatches.reduce((s,p)=>s+Number(p.quantity||0),0);
   const produced=todayBatches.filter(p=>["concluida","concluido","finalizada","finalizado"].includes(String(p.status||"").toLowerCase())).reduce((s,p)=>s+Number(p.quantity||0),0);
-  const nextDeliveries=deliveries.filter(d=>d.delivery_date&&new Date(d.delivery_date+"T00:00:00")>=today&&!["entregue","cancelado","concluido"].includes(String(d.status||"").toLowerCase())).sort((a,b)=>new Date(a.delivery_date||"").getTime()-new Date(b.delivery_date||"").getTime()).slice(0,4);
+  const nextDeliveries=deliveries.filter(d=>d.delivery_date&&new Date(d.delivery_date+"T00:00:00")>=today&&!cancelled(d.status)&&!["entregue","concluido","concluida"].includes(String(d.status||"").toLowerCase())).sort((a,b)=>new Date(a.delivery_date||"").getTime()-new Date(b.delivery_date||"").getTime()).slice(0,4);
   const paidFinance=finance.filter(f=>["pago","paid","concluido"].includes(String(f.status||"").toLowerCase())&&new Date(f.paid_at||f.created_at)>=periodStart&&new Date(f.paid_at||f.created_at)<=now);
   const expenses=paidFinance.filter(f=>["despesa","expense"].includes(String(f.type||"").toLowerCase())).reduce((s,f)=>s+Number(f.amount||0),0);
   const inputExpenses=paidFinance.filter(f=>{const category=String(f.category||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return ["despesa","expense"].includes(String(f.type||"").toLowerCase())&&(category.includes("insumo")||category.includes("materia prima"));}).reduce((s,f)=>s+Number(f.amount||0),0);
-  const profit=sales-expenses;
-  const inputMargin=sales>0&&inputExpenses>0?(sales-inputExpenses)/sales*100:null;
+  const received=paidFinance.filter(f=>["receita","income","revenue"].includes(String(f.type||"").toLowerCase())).reduce((s,f)=>s+Number(f.amount||0),0);
+  const cashBalance=received-expenses;
   const actionNew=sourceOrders.filter(o=>statusOf(o.status)==="new"&&!cancelled(o.status)).length;
   const actionDelivery=sourceOrders.filter(o=>statusOf(o.status)==="delivery"&&!cancelled(o.status)).length;
   const pendingDeliveryByOrder=sourceOrders.filter(o=>!cancelled(o.status)).map(o=>({order:o,delivered:deliveries.filter(d=>d.order_id===o.id&&d.status==="entregue").reduce((sum,d)=>sum+Number(d.meal_quantity||0),0)})).map(x=>({...x,remaining:Math.max(0,Number(x.order.item_count||0)-x.delivered)})).filter(x=>x.remaining>0);
@@ -274,21 +275,21 @@ export default function DashboardOverview({orders,inventory,purchaseAlerts,token
       <section className="nf-kpis" aria-label="Indicadores do período">
         <article className="nf-kpi orange"><div className="nf-kpi-top"><span>Vendas por pedidos</span><ShoppingBag size={19}/></div><strong>{money(sales)}</strong><Variation value={pctChange(sales,previousSales)}/></article>
         <article className="nf-kpi green"><div className="nf-kpi-top"><span>Pedidos</span><ShoppingCart size={19}/></div><strong>{currentOrders.length}</strong><Variation value={pctChange(currentOrders.length,previousOrders.length)}/></article>
-        <article className="nf-kpi blue"><div className="nf-kpi-top"><span>Clientes ativos</span><Users size={19}/></div><strong>{activeCustomers}</strong><small className="nf-variation neutral">Com pedidos no período</small></article>
+        <article className="nf-kpi blue"><div className="nf-kpi-top"><span>Perfis compradores</span><Users size={19}/></div><strong>{activeCustomers}</strong><small className="nf-variation neutral">Perfis vinculados no período</small></article>
         <article className="nf-kpi yellow"><div className="nf-kpi-top"><span>Ticket médio</span><Coins size={19}/></div><strong>{money(avg)}</strong><small className="nf-variation neutral">Por pedido no período</small></article>
       </section>
 
       <section className="nf-grid nf-grid-primary">
         <article className="nf-card nf-revenue-card">
-          <div className="nf-card-heading"><div><span className="nf-eyebrow">DESEMPENHO</span><h2>Faturamento diário</h2></div><span className="nf-card-period">{periodLabel}</span></div>
+          <div className="nf-card-heading"><div><span className="nf-eyebrow">DESEMPENHO</span><h2>Valor diário dos pedidos</h2></div><span className="nf-card-period">{periodLabel}</span></div>
           <DailyChart data={daily}/>
           <div className="nf-finance-summary">
-            <div><small>Receitas de pedidos</small><b>{money(sales)}</b></div>
-            <div><small>Despesas pagas</small><b>{money(expenses)}</b></div>
-            <div><small>Lucro estimado</small><b className={profit>=0?"positive":"negative"}>{money(profit)}</b></div>
-            <div><small>Margem sobre insumos</small><b>{inputMargin===null?"—":inputMargin.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%"}</b></div>
+            <div><small>Valor dos pedidos</small><b>{money(sales)}</b></div>
+            <div><small>Receitas recebidas</small><b>{financeAvailable?money(received):"—"}</b></div>
+            <div><small>Despesas pagas</small><b>{financeAvailable?money(expenses):"—"}</b></div>
+            <div><small>Saldo de caixa no período</small><b className={financeAvailable?(cashBalance>=0?"positive":"negative"):""}>{financeAvailable?money(cashBalance):"—"}</b></div>
           </div>
-          {inputMargin===null?<p className="nf-footnote">Sem custo de insumos pago e identificado no período. A margem não foi estimada.</p>:<p className="nf-footnote">Receitas = total dos pedidos não cancelados. Margem = vendas menos despesas categorizadas como insumos.</p>}
+          <p className="nf-footnote">{financeAvailable?`Caixa = receitas recebidas menos despesas pagas. Compras de insumos pagas: ${money(inputExpenses)}. Não equivale a lucro ou CMV.`:"Dados financeiros indisponíveis ou limite de registros atingido. Não é possível calcular o caixa com segurança."} Valor dos pedidos não representa recebimento confirmado.</p>
         </article>
         <article className="nf-card nf-lines-card">
           <div className="nf-card-heading"><div><span className="nf-eyebrow">MIX DE PRODUTOS</span><h2>Vendas por linha</h2></div><span className="nf-current-label">No período</span></div>
