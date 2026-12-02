@@ -55,6 +55,7 @@ export default function NFCorePage(){
   const [lastCommand,setLastCommand]=useState("");
   const [voiceReply,setVoiceReply]=useState(true);
   const [microphonePermission,setMicrophonePermission]=useState<"unknown"|"granted"|"prompt"|"denied">("unknown");
+  const [eventReadAt,setEventReadAt]=useState<Date|null>(null);
   const [acquisitionEvents,setAcquisitionEvents]=useState<any[]>([]);
 
   function speak(text:string){
@@ -76,7 +77,7 @@ export default function NFCorePage(){
 
   async function load(t=token){
     if(!t)return;
-    setBusy(true);setError("");
+    setBusy(true);setError("");setEventReadAt(null);
     try{
       const [o,i,l,m,r,ri,cp]=await Promise.all([
         request(`${URL}/rest/v1/customer_orders?select=id,created_at,customer_name,item_count,total,status,acquisition_source,acquisition_campaign,acquisition_medium&order=created_at.desc&limit=100`,t),
@@ -88,7 +89,7 @@ export default function NFCorePage(){
         request(`${URL}/rest/v1/catalog_products?select=id,name,active,line,size_grams&active=eq.true&limit=500`,t)
       ]);
       setOrders(o||[]);setInventory(i||[]);setLeads(l||[]);setMessages(m||[]);setRecipes(r||[]);setRecipeItems(ri||[]);setCatalog(cp||[]);
-       try{const events=await request(`${URL}/rest/v1/acquisition_events?select=id,created_at,event,source,metadata&order=created_at.desc&limit=5000`,t);setAcquisitionEvents(events||[]);}catch{setAcquisitionEvents([]);}
+       try{const events=await request(`${URL}/rest/v1/acquisition_events?select=id,created_at,event,source,metadata&order=created_at.desc&limit=5000`,t);if(!Array.isArray(events)) throw new Error("Resposta de aquisição inválida"); setAcquisitionEvents(events);setEventReadAt(new Date());}catch{setAcquisitionEvents([]);}
     }catch(e){setError("Não consegui carregar os dados do painel.");}
     finally{setBusy(false);}
   }
@@ -139,10 +140,10 @@ export default function NFCorePage(){
   },[acquisitionEvents,orders]);
 
   const acquisitionSummary=useMemo<Acquisition[]>(()=>{
-    const sources=["instagram","google","facebook","tiktok","direct"];
+    const sources=[...new Set(["instagram","google","facebook","tiktok","direct",...acquisitionEvents.map(e=>e.source||"direct"),...orders.map(o=>o.acquisition_source||"direct")])];
     return sources.map(source=>{
-      const visits=acquisitionEvents.filter(e=>e.source===source&&e.event==="site_visit").length;
-      const leads=acquisitionEvents.filter(e=>e.source===source&&e.event==="lead_captured").length;
+      const visits=acquisitionEvents.filter(e=>(e.source||"direct")===source&&e.event==="site_visit").length;
+      const leads=acquisitionEvents.filter(e=>(e.source||"direct")===source&&e.event==="lead_captured").length;
       const sourceOrders=orders.filter(o=>(o.acquisition_source||"direct")===source);
       const revenue=sourceOrders.reduce((s,o)=>s+Number(o.total||0),0);
       return {source,visits,leads,orders:sourceOrders.length,revenue,avgTicket:sourceOrders.length?revenue/sourceOrders.length:0};
@@ -484,12 +485,12 @@ export default function NFCorePage(){
       <section className="mt-4 rounded-2xl border border-[#ef7d18]/20 bg-[#0d0a07] p-5">
         <div className="mt-5 rounded-2xl border border-white/10 bg-white/[.02] p-4">
           <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#a7b86a]">Campanhas</div>
-          <h3 className="mt-1 text-base font-black">Quais campanhas estão vendendo?</h3>
-          <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[680px] text-left text-xs"><thead><tr className="border-b border-white/8 text-[9px] uppercase tracking-wider text-white/25"><th className="pb-3">Campanha</th><th>Origem</th><th>Visitas</th><th>Cadastros</th><th>Pedidos</th><th>Vendas</th></tr></thead><tbody>{campaignSummary.length?campaignSummary.map(a=><tr key={a.source+"-"+a.campaign} className="border-b border-white/5"><td className="py-3 font-black">{a.campaign}</td><td className="uppercase text-white/45">{a.source}</td><td>{a.visits}</td><td>{a.leads}</td><td>{a.orders}</td><td className="font-black text-[#ef7d18]">{money(a.revenue)}</td></tr>):<tr><td colSpan={6} className="py-6 text-center text-white/30">As campanhas aparecerão aqui quando os links UTM começarem a receber acessos.</td></tr>}</tbody></table></div>
+          <h3 className="mt-1 text-base font-black">Pedidos por campanha</h3>
+          <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[680px] text-left text-xs"><thead><tr className="border-b border-white/8 text-[9px] uppercase tracking-wider text-white/25"><th className="pb-3">Campanha</th><th>Origem</th><th>Visitas</th><th>Cadastros</th><th>Pedidos</th><th>Valor dos pedidos</th></tr></thead><tbody>{campaignSummary.length?campaignSummary.map(a=><tr key={a.source+"-"+a.campaign} className="border-b border-white/5"><td className="py-3 font-black">{a.campaign}</td><td className="uppercase text-white/45">{a.source}</td><td>{eventReadAt?a.visits:"—"}</td><td>{eventReadAt?a.leads:"—"}</td><td>{a.orders}</td><td className="font-black text-[#ef7d18]">{money(a.revenue)}</td></tr>):<tr><td colSpan={6} className="py-6 text-center text-white/30">{eventReadAt?"Nenhuma campanha nos registros consultados.":"Dados de aquisição indisponíveis."}</td></tr>}</tbody></table></div>
         </div>
 
-        <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-[#ef7d18]">Aquisição</div><h2 className="mt-1 text-lg font-black">De onde estão vindo os clientes?</h2><p className="mt-1 text-xs text-white/35">Instagram, Google, Facebook, TikTok e acesso direto.</p></div>
-        <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead><tr className="border-b border-white/8 text-[9px] uppercase tracking-wider text-white/25"><th className="pb-3">Origem</th><th>Visitas</th><th>Cadastros</th><th>Pedidos</th><th>Vendas</th><th>Ticket médio</th><th>Conversão</th></tr></thead><tbody>{acquisitionSummary.map(a=>{const conversion=a.visits?((a.orders/a.visits)*100):0;return <tr key={a.source} className="border-b border-white/5"><td className="py-3 font-black uppercase">{a.source}</td><td>{a.visits}</td><td>{a.leads}</td><td>{a.orders}</td><td>{money(a.revenue)}</td><td>{money(a.avgTicket)}</td><td className="font-black text-[#a7b86a]">{conversion.toFixed(1)}%</td></tr>})}</tbody></table></div>
+        <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-[#ef7d18]">Aquisição</div><h2 className="mt-1 text-lg font-black">De onde estão vindo os clientes?</h2><p className="mt-1 text-xs text-white/35">Supabase · Até 5.000 eventos e 100 pedidos mais recentes. {eventReadAt?"Eventos consultados em "+eventReadAt.toLocaleString("pt-BR"):busy?"Consultando eventos…":"Eventos indisponíveis."}</p></div>
+        <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead><tr className="border-b border-white/8 text-[9px] uppercase tracking-wider text-white/25"><th className="pb-3">Origem</th><th>Visitas</th><th>Cadastros</th><th>Pedidos</th><th>Valor dos pedidos</th><th>Ticket médio</th><th>Conversão</th></tr></thead><tbody>{acquisitionSummary.map(a=>{const conversion=a.visits?((a.orders/a.visits)*100):0;return <tr key={a.source} className="border-b border-white/5"><td className="py-3 font-black uppercase">{a.source}</td><td>{eventReadAt?a.visits:"—"}</td><td>{eventReadAt?a.leads:"—"}</td><td>{a.orders}</td><td>{money(a.revenue)}</td><td>{money(a.avgTicket)}</td><td className="font-black text-[#a7b86a]">{eventReadAt&&a.visits?conversion.toFixed(1)+"%":"—"}</td></tr>})}</tbody></table></div>
       </section>
 
       <section className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
