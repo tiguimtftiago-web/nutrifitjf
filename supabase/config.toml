@@ -1,0 +1,8 @@
+project_id = "xdllpyqrbofszvallzxf"
+
+# Each endpoint verifies the signed GitHub OIDC token and its workflow identity.
+[functions.nutrifit-agent-queue-validation]
+verify_jwt = false
+
+[functions.nutrifit-agent-orders]
+verify_jwt = false
