@@ -1,3 +1,4 @@
+import { activeComboPrices } from "../_shared/combo-prices.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const allowedOrigins = new Set([
@@ -86,14 +87,14 @@ async function comboPriceCents(
   quantity: number,
 ): Promise<number | null> {
   const response = await fetch(
-    url + "/rest/v1/catalog_combos?select=price&active=eq.true&name=eq." +
-      encodeURIComponent(line) + "&quantity=eq." + quantity + "&limit=1",
+    url + "/rest/v1/catalog_combos?select=name,quantity,price&active=eq.true&name=eq." +
+      encodeURIComponent(line) + "&quantity=eq." + quantity + "&limit=2",
     { headers },
   );
   if (!response.ok) return null;
   const rows = await response.json();
-  const price = Number(rows?.[0]?.price);
-  if (!rows?.length || !Number.isFinite(price) || price <= 0) return null;
+  const price = activeComboPrices(rows)[line]?.[quantity];
+  if (price === undefined) return null;
   return Math.round(price * 100);
 }
 

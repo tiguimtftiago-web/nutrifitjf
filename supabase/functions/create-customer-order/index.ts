@@ -1,3 +1,4 @@
+import { activeComboPrices } from "../_shared/combo-prices.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const allowedOrigins = new Set([
@@ -168,14 +169,14 @@ const catalogNameAliases: Record<string, string> = {
       const [line, qtyText] = key.split(":");
       const planQuantity = Number(qtyText);
       const priceResponse = await fetch(
-        url + "/rest/v1/catalog_combos?select=price&active=eq.true&name=eq." +
-          encodeURIComponent("PLANO " + line) + "&quantity=eq." + planQuantity + "&limit=1",
+        url + "/rest/v1/catalog_combos?select=name,quantity,price&active=eq.true&name=eq." +
+          encodeURIComponent("PLANO " + line) + "&quantity=eq." + planQuantity + "&limit=2",
         { headers },
       );
       if (!priceResponse.ok) return respond(502, { error: "Não foi possível consultar o preço do plano mensal." });
       const priceRows = await priceResponse.json();
-      const planPrice = Number(priceRows?.[0]?.price);
-      if (!priceRows?.length || !Number.isFinite(planPrice) || planPrice <= 0)
+      const planPrice = activeComboPrices(priceRows)["PLANO " + line]?.[planQuantity];
+      if (planPrice === undefined)
         return respond(400, { error: "Preço do plano mensal indisponível. Entre em contato com a Nutrifit." });
       resolvedPlanPrices.set(key, Math.round(planPrice * 100));
     }

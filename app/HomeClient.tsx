@@ -1,5 +1,6 @@
 "use client";
 
+import { activeComboPrices } from "../supabase/functions/_shared/combo-prices";
 import Image from "next/image";
 import CustomerReviews from "./components/customer-reviews";
 import { useEffect, useRef, useState } from "react";
@@ -96,94 +97,6 @@ type Product = { id?: string;
 };
 
 const FIT_SPRITE = "/images/nutrifit-fit-350-sprite.jpg";
-
-const fit: Product[] = [
-  ["Patinho com Abóbora","FIT","350 g","R$ 23,97","Patinho moído temperado com abóbora cremosa. Legume informado no prato: abóbora."],
-  ["Patinho com Batata-Doce","FIT","350 g","R$ 23,97","Patinho moído acompanhado de batata-doce macia. Acompanhamento vegetal informado: batata-doce."],
-  ["Patinho com Legumes na Manteiga","FIT","350 g","R$ 23,97","Patinho moído com legumes preparados na manteiga."],
-  ["Frango Grelhado com Mix de Legumes","FIT","350 g","R$ 23,97","Peito de frango grelhado com mix de legumes."],
-  ["Carne Acebolada com Legumes","FIT","350 g","R$ 23,97","Carne bovina acebolada com legumes."],
-  ["Frango ao Molho de Ervas com Legumes","FIT","350 g","R$ 23,97","Frango ao molho de ervas com legumes selecionados."],
-  ["Lombo Suíno com Legumes Assados","FIT","350 g","R$ 23,97","Lombo suíno grelhado com legumes assados."],
-  ["Tilápia Fit com Arroz Branco e Legumes","FIT","350 g","R$ 27,90","Tilápia grelhada com arroz branco e os seguintes legumes: brócolis, couve-flor e cenoura."],
-].map(([name,line,weight,price,description], i) => ({
-  name,line,weight,price,description,
-  image: ["/images/page-4.jpg","/images/page-9.jpg","/images/page-10.jpg","/images/page-6.jpg","/images/page-5.jpg","/images/page-7.jpg","/images/page-8.jpg","/images/tilapia-fit-350-web.jpg"][i],
-  crop: i === 7 ? "100% center" : undefined
-}));
-
-const fitComingSoon: Product[] = [
-  { name: "Pernil Acebolado com Batata Inglesa", line: "FIT", weight: "350 g", price: "R$ 23,97", description: "Pernil suíno acebolado acompanhado de batata inglesa.", image: "/images/pernil_acebolado_batata_real.jpg", comingSoon: false },
-  { name: "Frango com Purê de Batata Inglesa", line: "FIT", weight: "350 g", price: "R$ 23,97", description: "Frango grelhado acompanhado de purê cremoso de batata inglesa.", image: "/images/nutrifit-fit-350-frango-com-pure-de-batata-inglesa.png", comingSoon: false },
-  { name: "Frango ao Molho de Mostarda com Batata", line: "FIT", weight: "350 g", price: "R$ 23,97", description: "Frango ao molho de mostarda acompanhado de batata inglesa.", image: "/images/frangomostarda.png", comingSoon: false },
-  { name: "Escondidinho de Patinho Fit", line: "FIT", weight: "350 g", price: "R$ 23,97", description: "Patinho moído com purê de batata em uma versão fit.", image: "/images/escondidinho-fit-frango-real.jpg", comingSoon: false },
-  { name: "Frango Empanado Assado com Arroz Integral", line: "FIT", weight: "350 g", price: "R$ 23,97", description: "Frango empanado e assado acompanhado de arroz integral.", image: "/images/frango-empanado-arroz-com-ervilha-e-cenoura.jpg", comingSoon: false },
-  { name: "Pernil Desfiado ao Molho com Arroz Integral", line: "FIT", weight: "350 g", price: "R$ 23,97", description: "Pernil suíno desfiado ao molho acompanhado de arroz integral.", image: "/images/pernil-desfiado-molho-arroz-integral-cenoura.jpg", comingSoon: false },
-];
-
-fit.push(...fitComingSoon);
-
-const performance: Product[] = [
-  ["Chicken Parmesão","PERFORMANCE","450 g","R$ 27,90","Frango grelhado com molho de tomate artesanal e parmesão, acompanhado de arroz integral e legumes."],
-  ["Tilápia Power","PERFORMANCE","450 g","R$ 32,90","Tilápia grelhada com arroz integral, batata-doce assada e legumes."],
-  ["Beef & Sweet Potato","PERFORMANCE","450 g","R$ 29,90","Carne bovina grelhada com batata-doce assada e arroz branco. Este prato não informa outros legumes na descrição atual."],
-  ["Chicken Sweet Potato","PERFORMANCE","450 g","R$ 27,90","Frango grelhado com batata-doce assada e arroz branco. Este prato não informa outros legumes na descrição atual."],
-  ["Chicken Potato","PERFORMANCE","450 g","R$ 27,90","Frango grelhado com purê de batata inglesa e três legumes identificados: brócolis, cenoura e couve-flor."],
-  ["Patinho Strong","PERFORMANCE","450 g","R$ 29,90","Patinho moído temperado com purê de abóbora e arroz branco. Legume informado no prato: abóbora."],
-  ["Chicken Rice","PERFORMANCE","450 g","R$ 27,90","Frango grelhado com arroz branco e legumes salteados."],
-  ["Beef Pasta","PERFORMANCE","450 g","R$ 29,90","Patinho em tiras grelhadas, macarrão integral ao molho de tomate artesanal e brócolis."]
-].map(([name,line,weight,price,description], i) => ({name,line,weight,price,description,image:`/images/page-${[12,13,14,15,16,17,18,19][i]}.jpg`}));
-
-const salads: Product[] = [
-  ["Mango Fresh","SALADAS","350 g","R$ 21,90","Mix de folhas, manga, tomate-cereja, pepino, castanhas, amêndoas, 100 g de frango e molho de maracujá."],
-  ["Green Power","SALADAS","350 g","R$ 21,90","Mix de folhas, frango grelhado, abacate, brócolis, milho, ervilha, pepino e tomate-cereja."],
-  ["Tropical Chicken","SALADAS","350 g","R$ 21,90","Mix de alface, frango grelhado, abacaxi, milho, cenoura, repolho roxo, pepino e tomate-cereja."],
-  ["Avocado Chicken","SALADAS","350 g","R$ 21,90","Mix de folhas, frango grelhado, abacate, tomate-cereja, pepino, cenoura, cebola roxa e molho."],
-  ["Caesar Chicken","SALADAS","350 g","R$ 21,90","Mix de alface americana, frango grelhado, tomate-cereja, cenoura, croutons e queijo."],
-  ["Summer Salad","SALADAS","350 g","R$ 21,90","Mix de alface, tomate-cereja, pepino, repolho roxo, cenoura, acompanhado de frango grelhado."]
-].map(([name,line,weight,price,description], i) => ({name,line,weight,price,description,image:`/images/page-${[21,22,23,24,25,26][i]}.jpg`}));
-
-
-
-const traditional: Product[] = [
-  ["Patinho com Abóbora","TRADICIONAL","500 g","R$ 29,90","Patinho moído refogado, purê de abóbora cremoso e arroz branco soltinho."],
-  ["Parmegiana Cremosa","TRADICIONAL","500 g","R$ 26,90","Arroz branco, purê de batata, filé de frango empanado e assado, molho artesanal e queijo gratinado. A descrição atual não informa outros legumes."],
-  ["Feijoada","TRADICIONAL","500 g","R$ 26,90","Feijão cremoso, calabresa, lombo suíno, arroz branco, couve e farofa crocante."],
-  ["Frango Cremoso","TRADICIONAL","500 g","R$ 26,90","Frango em molho cremoso especial, arroz branco soltinho e legumes na manteiga."],
-  ["Churrasco Mineiro","TRADICIONAL","500 g","R$ 29,90","Contra-filé grelhado, vinagrete fresco, arroz branco soltinho e farofa caseira."],
-  ["Strogonoff Leve","TRADICIONAL","500 g","R$ 26,90","Arroz branco, strogonoff leve de frango, brócolis e batata palha."],
-  ["Executivo Saudável","TRADICIONAL","500 g","R$ 26,90","Lombo suíno grelhado, macarrão alho e óleo, molho cremoso leve e brócolis."],
-  ["Carne de Panela com Batata e Cenoura","TRADICIONAL","500 g","R$ 29,90","Carne de panela cozida lentamente com batata e cenoura, acompanhada de arroz branco. Legumes identificados: batata e cenoura."],
-  ["Cupim com Mandioca","TRADICIONAL","500 g","R$ 29,90","Cupim macio ao molho, mandioca e arroz com brócolis. Vegetais identificados: mandioca e brócolis."],
-  ["Panqueca de Frango ao Molho de Tomate","TRADICIONAL","500 g","R$ 27,00","Panquecas recheadas com frango desfiado, molho de tomate artesanal e ervas."],
-  ["Sobrecoxa com Mostarda e Mel","TRADICIONAL","500 g","R$ 29,90","Sobrecoxa dourada com molho de mostarda e mel e arroz primavera."]
-].map(([name,line,weight,price,description], i) => ({name,line,weight,price,description,image:[
-  "/images/page-28.jpg","/images/page-29.jpg","/images/page-30.jpg","/images/page-31.jpg","/images/page-32.jpg","/images/page-33.jpg","/images/page-34.jpg",
-  "/images/WhatsApp%20Image%202026-09-24%20at%2022.03.02%20(1).jpeg?v=4",
-  "/images/WhatsApp%20Image%202026-09-24%20at%2022.03.03.jpeg?v=4",
-  "/images/WhatsApp%20Image%202026-09-24%20at%2022.03.02%20(2).jpeg?v=4",
-  "/images/WhatsApp%20Image%202026-09-24%20at%2022.03.02.jpeg?v=4"
-][i]}));
-
-const combos = [
-  ["Fit 350 g","5 marmitas","R$ 117,00","R$ 23,40/un"],
-  ["Fit 350 g","7 marmitas","R$ 164,00","R$ 23,43/un"],
-  ["Fit 350 g","10 marmitas","R$ 235,00","R$ 23,50/un"],
-  ["Fit 350 g","14 marmitas","R$ 328,00","R$ 23,43/un"],
-  ["Fit 350 g","20 marmitas","R$ 459,00","R$ 22,95/un"],
-  ["Performance 450 g","5 marmitas","R$ 139,90","R$ 27,98/un"],
-  ["Performance 450 g","7 marmitas","R$ 194,90","R$ 27,84/un"],
-  ["Performance 450 g","10 marmitas","R$ 274,90","R$ 27,49/un"],
-  ["Performance 450 g","14 marmitas","R$ 384,90","R$ 27,49/un"],
-  ["Performance 450 g","20 marmitas","R$ 539,90","R$ 27,00/un"],
-  ["Tradicional 500 g","5 marmitas","R$ 141,90","R$ 28,38/un"],
-  ["Tradicional 500 g","7 marmitas","R$ 196,90","R$ 28,13/un"],
-  ["Tradicional 500 g","10 marmitas","R$ 278,00","R$ 27,80/un"],
-  ["Tradicional 500 g","14 marmitas","R$ 383,90","R$ 27,42/un"],
-  ["Tradicional 500 g","20 marmitas","R$ 538,00","R$ 26,90/un"],
-  ["Tradicional 500 g","30 marmitas","R$ 792,00","R$ 26,40/un"],
-];
-
 
 const functionalJuices = [
   ["Energy","/images/page-36.jpg"],
@@ -521,9 +434,9 @@ const itemLineLabel = (line: string) => {
 
 
 const comboOptions = [
-  { line: "FIT", weight: "350 g", products: fit },
-  { line: "PERFORMANCE", weight: "450 g", products: performance },
-  { line: "TRADICIONAL", weight: "500 g", products: traditional },
+  { line: "FIT", weight: "350 g" },
+  { line: "PERFORMANCE", weight: "450 g" },
+  { line: "TRADICIONAL", weight: "500 g" },
 ] as const;
 
 type CatalogComboPriceMap = Record<string, Record<number, number>>;
@@ -554,16 +467,8 @@ function useCatalogComboPrices(retry=0): CatalogComboPriceState {
         );
         if (!response.ok) throw new Error("Não foi possível carregar os preços dos combos.");
         const rows = await response.json();
-        const next: CatalogComboPriceMap = {};
-        for (const row of rows) {
-          const name = String(row.name ?? "").trim().toUpperCase();
-          const quantity = Number(row.quantity);
-          const price = Number(row.price);
-          if (!name || !Number.isInteger(quantity) || !Number.isFinite(price) || price <= 0) continue;
-          next[name] ||= {};
-          next[name][quantity] = price;
-        }
-        if (!Object.keys(next).length) throw new Error("O catálogo de combos não retornou preços válidos.");
+        const next = activeComboPrices(rows);
+        if (!Object.values(next).some((line) => Object.keys(line).length > 0)) throw new Error("O catálogo de combos não retornou preços válidos.");
         if (active) setState({ prices: next, status: "ready" });
       } catch {
         if (active) setState({ prices: {}, status: "error" });
@@ -629,11 +534,7 @@ function useCatalogProducts(retry=0): { products: Product[]; status: CatalogLoad
   return state;
 }
 
-const monthlyPlanOptions = [
-  { line: "FIT", weight: "350 g", products: fit },
-  { line: "PERFORMANCE", weight: "450 g", products: performance },
-  { line: "TRADICIONAL", weight: "500 g", products: traditional },
-] as const;
+const monthlyPlanOptions = comboOptions;
 
 function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, catalogComboStatus, catalogStatus }: { onAddPlan: (items: OrderItem[]) => void; productsByLine: Record<string, Product[]>; catalogComboPrices: CatalogComboPriceMap; catalogComboStatus: CatalogLoadStatus; catalogStatus: CatalogLoadStatus }) {
   const [lineIndex, setLineIndex] = useState(0);
