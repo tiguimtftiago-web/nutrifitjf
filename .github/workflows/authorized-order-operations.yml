@@ -1,0 +1,41 @@
+name: Process authorized order operations
+on:
+  workflow_dispatch:
+    inputs:
+      authorization:
+        description: Private authorization record ID
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/authorized-order-operations.yml']
+permissions:
+  id-token: write
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      REQUESTED: ${{ inputs.authorization }}
+      ENDPOINT: https://xdllpyqrbofszvallzxf.supabase.co/functions/v1/nutrifit-agent-orders
+    steps:
+      - name: Preview, execute and verify replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=nutrifit-order-operations" | jq -er .value)
+          echo "::add-mask::$token"
+          initial=(5e26ca79-05f4-49e8-9e91-8ff3e7278a07 fb7c77e0-bf00-40e0-8e89-75120f6d37ba)
+          if [[ -n "$REQUESTED" ]]; then initial=("$REQUESTED"); fi
+          failures=0
+          for auth in "${initial[@]}"; do
+            call() {
+              jq -nc --arg id "$auth" --argjson preview "$1" '{authorization:$id,preview:$preview}' |
+                curl -fsS -X POST -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data-binary @- "$ENDPOINT"
+            }
+            if ! call true | jq -e '.ok' >/dev/null; then failures=1; continue; fi
+            if ! first=$(call false | jq -er .task_id); then failures=1; continue; fi
+            if ! second=$(call false | jq -er .task_id); then failures=1; continue; fi
+            if [[ "$first" != "$second" ]]; then failures=1; fi
+          done
+          exit "$failures"
