@@ -1,6 +1,7 @@
 "use client";
 
 import { activeComboPrices } from "../supabase/functions/_shared/combo-prices";
+import { ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT } from "./components/analytics-consent-keys";
 import Image from "next/image";
 import CustomerReviews from "./components/customer-reviews";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +22,7 @@ const pinterest = "https://pin.it/m42w2X7UX";
 const SUPABASE_URL = "https://xdllpyqrbofszvallzxf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_txHW3n6PyIFEw7P4uLzETA_A4wSJHSJ";
 
-const ANALYTICS_CONSENT_KEY = "nutrifit_analytics_consent";
+
 
 const hasAnalyticsConsent = () => {
   if (typeof window === "undefined") return false;
@@ -43,7 +44,7 @@ const getConsentedAcquisitionValue = (key: string) => {
 
 const trackClick = (event: string, source: string) => {
   if (!hasAnalyticsConsent()) return;
-  track(event, { source });
+  track(event);
   if (typeof window !== "undefined" && event !== "site_visit") {
     void fetch(SUPABASE_URL + "/rest/v1/acquisition_events", {
       method: "POST",
@@ -2900,7 +2901,10 @@ export default function Home() {
   };
 
   useEffect(() => {
-    if (hasAnalyticsConsent()) {
+    let recorded = false;
+    function recordVisit() {
+      if (recorded || !hasAnalyticsConsent()) return;
+      recorded = true;
       try {
         const acquisition = getAcquisitionData();
         const previousSource = window.localStorage.getItem("nutrifit_acquisition_source");
@@ -2923,7 +2927,9 @@ export default function Home() {
         }).catch(() => {});
       } catch {}
     }
-    // O convite do Clube fica disponível no banner discreto; não abre modal automaticamente.
+    recordVisit();
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, recordVisit);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, recordVisit);
   }, []);
 
   const saveProfile = async () => {
