@@ -54,7 +54,7 @@ export default function AnalyticsConsent() {
         <>
           <Analytics />
           <Script id="metricool-consented" strategy="afterInteractive">
-            {`(function(){if(!/^\\/(?:$|marmitas-fit-juiz-de-fora\\/?$|marmitas-personalizadas-juiz-de-fora\\/?$)/.test(location.pathname)||location.search)return;var s=document.createElement("script");s.src="https://tracker.metricool.com/resources/be.js";s.async=true;s.onload=function(){if(window.beTracker&&localStorage.getItem("nutrifit_analytics_consent_v2")==="accepted")window.beTracker.t({hash:"519a5e29527f643ec524595b79b235f1"});};document.head.appendChild(s);})();`}
+            {`(function(){if(!/^\\/(?:$|marmitas-fit-juiz-de-fora\\/?$|marmitas-personalizadas-juiz-de-fora\\/?$)/.test(location.pathname)||location.search)return;var s=document.createElement("script");s.src="https://tracker.metricool.com/resources/be.js";s.async=true;s.onload=function(){if(window.beTracker&&localStorage.getItem("nutrifit_analytics_consent_v2")==="accepted")window.beTracker.t({hash:"f83202a994d1230ff6877874e161d4ec"});};document.head.appendChild(s);})();`}
           </Script>
           <Script
             src="https://www.googletagmanager.com/gtag/js?id=G-40YWBD3WXW"
