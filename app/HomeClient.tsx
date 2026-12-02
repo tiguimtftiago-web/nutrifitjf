@@ -3164,9 +3164,24 @@ export default function Home() {
       <div id="combos" className="scroll-mt-24">
         <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6"><a href="/area" onClick={()=>trackClick("nutrifit360_intro","storefront")} className="flex items-center gap-3 rounded-2xl border border-[#86a51d]/40 bg-[#151a10] p-3"><HeartPulse className="shrink-0 text-[#b6d76a]" size={28}/><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-white">Nutrifit 360° • Seu aplicativo fitness</strong><span className="block text-xs text-white/70">Registre seus treinos, acompanhe a alimentação e compre suas refeições.</span></span><ChevronDown className="-rotate-90 shrink-0 text-[#b6d76a]" size={18}/></a></section>
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8" aria-label="Combos Nutrifit">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4">
-          <div><p className="text-xs font-black uppercase tracking-wider text-[#86a51d]">Clube Nutrifit</p><p className="text-lg font-black">R$ 10 na primeira compra</p><p className="text-xs text-white/65">Novos membros • pedido a partir de R$ 50 em produtos, frete à parte.</p></div>
-          <button type="button" onClick={()=>{trackClick("club_offer_click","growth_top");openProfile();}} className="min-h-11 rounded-full bg-[#f47b0b] px-4 py-2 text-sm font-black text-black">Quero meu benefício</button>
+        <div className="relative isolate overflow-hidden rounded-2xl border border-[#a4c83c] bg-[#10140d] p-4 shadow-[0_0_22px_rgba(134,165,29,0.14)] sm:p-6">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{background:"radial-gradient(ellipse at 100% 0%, #526916 0%, transparent 58%), linear-gradient(110deg,#10140d 35%,#202b0d 100%)"}} />
+          <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(76px,30%)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(140px,32%)] sm:gap-6">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#b6d76a] sm:text-sm"><span aria-hidden="true">♔</span> Clube Nutrifit</p>
+              <h3 className="mt-3 text-xl font-black leading-tight text-white sm:text-4xl">Ganhe <span className="mt-1 inline-block rounded-md bg-[#f47b0b] px-2 py-1 text-2xl font-black text-black sm:text-5xl">R$ 10 OFF</span><span className="mt-1 block">no seu primeiro pedido</span></h3>
+              <p className="mt-3 text-xs font-semibold text-white/85 sm:text-sm">Exclusivo para novos membros.</p>
+            </div>
+            <div aria-hidden="true" className="relative self-stretch min-h-[112px]">
+              <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl">
+                <Image src="/images/pernil-acebolado-batata-real.jpg" alt="" fill sizes="(max-width: 640px) 120px, 320px" className="object-cover object-center" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#10140d]/40 to-transparent" />
+              </div>
+              <div className="absolute -left-2 top-1 rotate-[-9deg] rounded-lg border-2 border-[#b6d76a] bg-[#17220c] px-2 py-1 text-center text-sm font-black text-[#d9f69a] shadow-lg sm:text-xl"><span className="block text-[9px] uppercase tracking-wide">Cupom</span>R$ 10</div>
+            </div>
+          </div>
+          <p className="mt-4 border-t border-[#86a51d]/30 pt-3 text-xs leading-relaxed text-white/80 sm:text-sm"><span className="font-bold text-[#b6d76a]">✓</span> Pedido a partir de R$ 50 em produtos. Frete à parte.</p>
+          <button type="button" onClick={()=>{trackClick("club_offer_click","growth_top");openProfile();}} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-4 py-3 text-sm font-black text-black hover:bg-[#ff922b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b6d76a] sm:w-auto sm:px-8 sm:text-base">Quero meus R$ 10 <ArrowRight size={18}/></button>
         </div>
         {repeatItems.length>0&&<div className="mt-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-lg font-black">Quer repetir sua última seleção?</p><p className="text-xs text-white/65">Neste navegador • preços e disponibilidade atualizados.</p></div><button type="button" disabled={catalogProductState.status!=="ready"} onClick={repeatLastSelection} className="min-h-11 rounded-full bg-[#86a51d] px-4 py-2 text-sm font-black text-black disabled:opacity-40">Repetir seleção</button></div><button type="button" onClick={()=>{setRepeatItems([]);setRepeatNotice("");try{window.localStorage.removeItem("nutrifit_repeat_products_v1");}catch{}}} className="mt-2 text-xs text-white/65 underline">Esquecer seleção neste navegador</button>{repeatNotice&&<p role="status" className="mt-2 text-xs text-[#b6d76a]">{repeatNotice}</p>}</div>}
         <div className="mt-6"><p className="text-xs font-black uppercase tracking-widest text-[#86a51d]">Organize sua alimentação</p><h2 className="mt-1 text-2xl font-black sm:text-4xl">Monte seu combo de marmitas</h2><p className="mt-2 text-sm text-white/70">Escolha a linha, a quantidade e os sabores que você mais gosta.</p></div>
