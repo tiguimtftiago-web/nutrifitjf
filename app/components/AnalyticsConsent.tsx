@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT } from "./analytics-consent-keys";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 
 type ConsentChoice = "accepted" | "rejected" | null;
 
-const STORAGE_KEY = "nutrifit_analytics_consent_v2";
+
 
 function clearAnalyticsCookies() {
   if (typeof document === "undefined") return;
@@ -31,7 +32,7 @@ export default function AnalyticsConsent() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
       if (saved === "accepted" || saved === "rejected") setChoice(saved);
     } catch {
       setChoice("rejected");
@@ -40,9 +41,10 @@ export default function AnalyticsConsent() {
 
   const saveChoice = (next: "accepted" | "rejected") => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, next);
+      window.localStorage.setItem(ANALYTICS_CONSENT_KEY, next);
     } catch {}
     if (next === "rejected") clearAnalyticsCookies();
+    window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
     setChoice(next);
     setSettingsOpen(false);
     if (next === "rejected" && choice === "accepted") window.location.reload();
@@ -54,7 +56,7 @@ export default function AnalyticsConsent() {
         <>
           <Analytics />
           <Script id="metricool-consented" strategy="afterInteractive">
-            {`(function(){if(!/^\\/(?:$|marmitas-fit-juiz-de-fora\\/?$|marmitas-personalizadas-juiz-de-fora\\/?$)/.test(location.pathname)||location.search)return;var s=document.createElement("script");s.src="https://tracker.metricool.com/resources/be.js";s.async=true;s.onload=function(){if(window.beTracker&&localStorage.getItem("nutrifit_analytics_consent_v2")==="accepted")window.beTracker.t({hash:"f83202a994d1230ff6877874e161d4ec"});};document.head.appendChild(s);})();`}
+            {`(function(){if(!/^\\/(?:$|marmitas-fit-juiz-de-fora\\/?$|marmitas-personalizadas-juiz-de-fora\\/?$)/.test(location.pathname)||location.search)return;var s=document.createElement("script");s.src="https://tracker.metricool.com/resources/be.js";s.async=true;s.onload=function(){if(window.beTracker&&localStorage.getItem(${JSON.stringify(ANALYTICS_CONSENT_KEY)})==="accepted")window.beTracker.t({hash:"f83202a994d1230ff6877874e161d4ec"});};document.head.appendChild(s);})();`}
           </Script>
           <Script
             src="https://www.googletagmanager.com/gtag/js?id=G-40YWBD3WXW"
