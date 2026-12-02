@@ -25,7 +25,7 @@ jobs:
           set -euo pipefail
           token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=nutrifit-order-operations" | jq -er .value)
           echo "::add-mask::$token"
-          initial=(d927fb6c-ef00-4191-b952-c48ab0d68002 8f239cc0-ec4f-4fe9-aabf-7e7a7b865e28)
+          initial=(32a366b6-5e30-4223-9649-fd7654f5cb37 9973a326-3185-4cf9-a2d2-c44c4f707af6)
           if [[ -n "$REQUESTED" ]]; then initial=("$REQUESTED"); fi
           failures=0
           for auth in "${initial[@]}"; do
