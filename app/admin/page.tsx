@@ -512,8 +512,11 @@ export default function AdminPage() {
       const result=await request(URL+"/rest/v1/rpc/create_production_from_order",token,{method:"POST",body:JSON.stringify({p_order_id:order.id})});
       const count=Number(result||0);
       if(count===0){
-        await loadOrderProduction(order.id);
-        setError("Nenhuma nova ficha foi gerada. Verifique se todas as refeições possuem ficha técnica ativa e se a produção já não foi criada.");
+        await Promise.all([loadOrderProduction(order.id),loadOrderRequirements(order.id),loadOrderMealLines(order.id)]);
+        const records=await request(URL+"/rest/v1/delivery_orders?select=meal_quantity&status=eq.entregue&order_id=eq."+order.id,token);
+        const delivered=(records||[]).reduce((sum:number,d:any)=>sum+Number(d.meal_quantity||0),0);
+        const composed=parseOrderItems(order.items).reduce((sum,item)=>sum+item.quantity,0);
+        setError(composed>0&&delivered>=composed?"A composição atual corresponde a um lote já entregue. Cadastre a composição do próximo lote antes de gerar nova produção.":"Nenhuma nova ficha foi gerada. Confira a composição e os lotes existentes.");
         return;
       }
       await loadOrderProduction(order.id);
@@ -805,6 +808,7 @@ export default function AdminPage() {
           {selectedOrder&&<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center">
             <div className="max-h-[calc(100dvh-1rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[2rem] border border-white/10 bg-[#10130d] p-5 shadow-2xl sm:p-6">
               <div className="flex items-start justify-between gap-4"><div><div className="text-xs font-black uppercase tracking-[.15em] text-[#a7b86a]">Pedido</div><h3 className="mt-1 text-2xl font-black">{selectedOrder.customer_name||"Cliente"}</h3><div className="mt-3 inline-flex flex-col rounded-xl border border-[#ef7d18]/35 bg-[#ef7d18]/[.08] px-4 py-2"><span className="text-[9px] font-black uppercase tracking-[.16em] text-[#f4a45d]">Código Nutrifit</span><strong className="mt-0.5 text-xl font-black tracking-[.12em] text-[#ffad62]">{selectedOrder.order_code||"Código não disponível"}</strong></div><div className="mt-2 text-xs text-white/40">{new Date(selectedOrder.created_at).toLocaleString("pt-BR")}</div></div><button onClick={closeOrder} className="rounded-full bg-white/5 p-2 text-white/60"><X size={18}/></button></div>
+              <button type="button" onClick={()=>void openOrder(selectedOrder)} disabled={busy||orderDetailsLoading} className="mt-3 rounded-xl border border-white/10 px-3 py-2 text-xs font-bold text-white/70 disabled:opacity-40">Atualizar dados do pedido</button>
               {error&&<div className="mt-4 rounded-xl border border-[#ef7d18]/35 bg-[#1b120a] p-3 text-sm leading-5 text-[#f1b06e]" role="alert">{error}</div>}
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-white/[.03] p-4"><div className="text-[10px] font-black uppercase tracking-[.12em] text-white/35">Contato</div><div className="mt-2 font-bold">{selectedOrder.whatsapp||"—"}</div><div className="mt-1 text-xs text-white/45">{selectedOrder.email||"Sem e-mail"}</div></div>
