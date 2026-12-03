@@ -168,12 +168,15 @@ export default function Operations({section,token,initialCategory}:{section:"est
 
   async function markOrderAsDelivered(order:CustomerOrder){
     if(["entregue","concluido","concluida"].includes(order.status))return;
-    const delivered=deliveries
-      .filter(d=>d.order_id===order.id&&d.status==="entregue")
-      .reduce((sum,d)=>sum+Number(d.meal_quantity||0),0);
-    const remaining=Math.max(0,Number(order.item_count||0)-delivered);
     setBusy(true);setError("");
     try{
+      const records:Delivery[]=await req(URL+"/rest/v1/delivery_orders?select=status,meal_quantity&order_id=eq."+order.id,token);
+      if(records.some(record=>record.status==="pendente"||record.status==="em_rota")){
+        throw new Error("Confirme as entregas agendadas ou em rota antes de finalizar o pedido.");
+      }
+      const delivered=records.filter(record=>record.status==="entregue")
+        .reduce((sum,record)=>sum+Number(record.meal_quantity||0),0);
+      const remaining=Math.max(0,Number(order.item_count||0)-delivered);
       if(remaining>0){
         const localDate=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
         await req(URL+"/rest/v1/delivery_orders",token,{
@@ -190,11 +193,12 @@ export default function Operations({section,token,initialCategory}:{section:"est
           })
         });
       }
-      await req(URL+"/rest/v1/customer_orders?id=eq."+order.id,token,{
+      const updated=await req(URL+"/rest/v1/customer_orders?id=eq."+order.id+"&status=eq."+encodeURIComponent(order.status)+"&item_count=eq."+order.item_count,token,{
         method:"PATCH",
-        headers:{Prefer:"return=minimal"},
+        headers:{Prefer:"return=representation"},
         body:JSON.stringify({status:"entregue"})
       });
+      if(updated?.length!==1)throw new Error("Atualize o painel e confira a situação do pedido.");
       await load();
     }catch(e){
       setError("Não foi possível finalizar este pedido. "+(e instanceof Error?e.message:"Tente novamente."));

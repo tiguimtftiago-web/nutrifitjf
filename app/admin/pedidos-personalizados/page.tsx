@@ -50,6 +50,7 @@ export default function PersonalizedOrdersPage(){
  const [token,setToken]=useState("");const [orders,setOrders]=useState<Order[]>([]);const [items,setItems]=useState<InventoryItem[]>([]);const [recipes,setRecipes]=useState<Recipe[]>([]);
  const [selectedOrderId,setSelectedOrderId]=useState("");const [meals,setMeals]=useState<MealDraft[]>([]);const [loading,setLoading]=useState(false);const [savingId,setSavingId]=useState("");const [error,setError]=useState("");const [message,setMessage]=useState("");
  const mealRequest = useRef(0);
+ const [printOrder,setPrintOrder]=useState("");
  const [loadedOrderId, setLoadedOrderId] = useState("");
  const sheetReady = Boolean(selectedOrderId) && loadedOrderId === selectedOrderId && !loading;
  function selectOrder(orderId: string) {
@@ -144,6 +145,11 @@ export default function PersonalizedOrdersPage(){
    if(request !== mealRequest.current)return;
    setMeals(drafts);
    setLoadedOrderId(orderId);
+   return drafts.length>0 && drafts.length===lines.length &&
+    new Set(drafts.map(meal=>meal.lineId)).size===drafts.length &&
+    drafts.every(meal=>meal.lineId && meal.validationStatus==="validada" &&
+     Number(meal.quantity)===meal.orderItem.quantity && meal.components.length>0 &&
+     meal.components.every((component:ComponentDraft)=>component.source_id && Number(component.quantity)>0));
   }catch(e){if(request === mealRequest.current)setError(e instanceof Error?e.message:"Não foi possível carregar as refeições do pedido.")}
   finally{if(request === mealRequest.current)setLoading(false)}
  },[token,orders]);
@@ -177,15 +183,41 @@ export default function PersonalizedOrdersPage(){
     p_components:meal.components.map(c=>({item_id:c.source==="item"?c.source_id:null,recipe_id:c.source==="recipe"?c.source_id:null,component_name_snapshot:c.name.trim(),quantity_per_portion:Number(c.quantity),unit:c.unit.trim(),notes:c.notes.trim()||null}))
    })});
    setMessage("Composição de "+meal.displayName+" salva no pedido "+selectedOrder.order_code+". Status "+meal.validationStatus+"; os requisitos de estoque serão recalculados e a baixa só ocorrerá ao iniciar o preparo. Nenhuma alteração comercial foi realizada.");
-   await loadOrderMeals(selectedOrder.id);
+   const complete=await loadOrderMeals(selectedOrder.id);
+   if(complete && meal.validationStatus==="validada")setPrintOrder(selectedOrder.id);
   }catch(e){setError(e instanceof Error?e.message:"Não foi possível salvar a composição.")}
   finally{setSavingId("")}
  }
+ useEffect(()=>{
+  if(!printOrder || savingId)return;
+  setPrintOrder("");
+  if(sheetReady && selectedOrderId===printOrder)window.print();
+ },[printOrder,savingId,sheetReady,selectedOrderId]);
  const input="mt-1 w-full min-w-0 rounded-xl border border-white/10 bg-[#0a0e09] px-3 py-3 text-sm text-white outline-none focus:border-[#a7b86a]";
  const formatWeight=(value:number)=>Number(value.toFixed(3)).toLocaleString("pt-BR",{maximumFractionDigits:3});
 
- return <main className="min-h-screen bg-[#090d09] px-4 py-6 text-white sm:px-8">
-  <div className="mx-auto max-w-6xl">
+ return <main className="min-h-screen bg-[#090d09] px-4 py-6 text-white sm:px-8 print:bg-white print:p-0 print:text-black">
+  {sheetReady && selectedOrder && <div className="hidden print:block">
+   <style>{"@media print { @page { size: A4 portrait; margin: 12mm } }"}</style>
+   <header className="mb-4 flex items-center gap-3 border-b pb-3">
+    <img src="/nutrifit-logo-oficial.webp" width="54" height="54" alt="NutriFit"/>
+    <div><h1 className="text-lg font-bold">Ficha de produção · {selectedOrder.order_code}</h1>
+    <p>{selectedOrder.customer_name} · {meals.reduce((sum,m)=>sum+Number(m.quantity),0)} unidades</p></div>
+   </header>
+   {meals.map((meal,index)=><section key={index} className="mb-5 break-inside-avoid">
+    <h2 className="font-bold">□ {meal.quantity} × {meal.displayName} · {meal.mealPeriod} · {meal.validationStatus}</h2>
+    <table className="w-full text-left text-sm">
+     <thead><tr><th>Componente</th><th>Por unidade</th><th>Total pronto</th></tr></thead>
+     <tbody>{meal.components.map(c=><tr key={c.key} className="border-b">
+      <td>{c.name}{c.notes && " — "+c.notes}</td>
+      <td>{formatWeight(Number(c.quantity))} {c.unit}</td>
+      <td>{formatWeight(Number(c.quantity)*Number(meal.quantity))} {c.unit}</td>
+     </tr>)}</tbody>
+    </table>
+    {meal.notes && <p className="text-sm">{meal.notes}</p>}
+   </section>)}
+  </div>}
+  <div className="mx-auto max-w-6xl print:hidden">
    <div className="mb-6">
     <Link href="/admin" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#b4c276]"><ArrowLeft size={16}/> Voltar ao painel</Link>
     <header>
