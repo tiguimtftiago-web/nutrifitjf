@@ -1,5 +1,6 @@
 "use client";
 
+import {start,end,financeTotals} from "./metrics";
 import { useEffect, useState, type ReactNode } from "react";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://xdllpyqrbofszvallzxf.supabase.co";
@@ -71,7 +72,7 @@ function inventoryImage(item:InventoryItem):InventoryVisual {
   return {column:3,row:3,label:"Ingrediente"};
 }
 
-export default function Operations({section,token,initialCategory}:{section:"estoque"|"produtos"|"financeiro"|"entregas"|"producao"|"cupons";token:string;initialCategory?:string}) {
+export default function Operations({section,token,initialCategory,shortcut}:{shortcut?:string;section:"estoque"|"produtos"|"financeiro"|"entregas"|"producao"|"cupons";token:string;initialCategory?:string}) {
   const [products,setProducts]=useState<Product[]>([]);
   const [comboPrices,setComboPrices]=useState<ComboPrice[]>([]);
   const [editingCombo,setEditingCombo]=useState<ComboPrice|null>(null);
@@ -79,7 +80,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
   const [finance,setFinance]=useState<Finance[]>([]);
   const [inventoryPurchases,setInventoryPurchases]=useState<InventoryPurchase[]>([]);
   const [financeSearch,setFinanceSearch]=useState("");
-  const [financePeriod,setFinancePeriod]=useState("month");
+  const [financePeriod,setFinancePeriod]=useState("dec26");
   const [deliveries,setDeliveries]=useState<Delivery[]>([]);
   const [production,setProduction]=useState<Production[]>([]);
   const [customerOrders,setCustomerOrders]=useState<CustomerOrder[]>([]);
@@ -90,6 +91,13 @@ export default function Operations({section,token,initialCategory}:{section:"est
   const [expandedProductionOrder,setExpandedProductionOrder]=useState<string|null>(null);
   const [coupons,setCoupons]=useState<Coupon[]>([]);
   const [inventory,setInventory]=useState<InventoryItem[]>([]);
+  const [needs,setNeeds]=useState<{item_id:string;remaining_quantity:number;consumed_quantity:number}[]|null>(null);
+  const [loaded,setLoaded]=useState(false)
+  useEffect(()=>{
+    if(!loaded||section!=="estoque"||!shortcut)return
+    const el=document.getElementById("nf360-"+shortcut)
+    el?.focus({preventScroll:true});el?.scrollIntoView({block:"start"})
+  },[loaded,section,shortcut])
   const [stockAudit,setStockAudit]=useState<StockAuditRow[]>([]);
   const [movements,setMovements]=useState<Movement[]>([]);
   const [recipes,setRecipes]=useState<Recipe[]>([]);
@@ -150,6 +158,11 @@ export default function Operations({section,token,initialCategory}:{section:"est
       }
       const customMap:Record<string,any[]>={};
       (mealLines||[]).forEach((line:any)=>{const entry={...line,components:(mealComponents||[]).filter((component:any)=>component.meal_line_id===line.id)};(customMap[line.order_id]||(customMap[line.order_id]=[])).push(entry);});
+      if(section==="estoque"){
+        const required=await req(URL+"/rest/v1/order_inventory_requirements?select=item_id,remaining_quantity,consumed_quantity,customer_orders!inner(status)&customer_orders.status=in.(confirmado,pago_recebido,em_preparo,saiu_entrega)&limit=1000",token).catch(()=>null);
+        setNeeds(Array.isArray(required)&&required.length<1000?required:null)
+      }
+      setLoaded(true)
       setPersonalizedByOrder(customMap);
       setProducts(p||[]);setFinance(f||[]);setInventoryPurchases(ip||[]);setDeliveries(d||[]);setProduction(b||[]);setCustomerOrders(orders||[]);setCoupons(c||[]);setInventory(i||[]);setMovements(m||[]);setRecipes(r||[]);setRecipeItems(ri||[]);setPurchaseAlerts(a||[]);setSuppliers(s||[]);setComboPrices(comboData||[]);setStockAudit(audit||[]);
       const personalizationConfig=Array.isArray(personalizationData)?personalizationData[0]?.setting_value:null;
@@ -480,7 +493,8 @@ export default function Operations({section,token,initialCategory}:{section:"est
     finally{setBusy(false);}
   }
   async function addMovement(){
-    if(!movementForm.item_id||!movementForm.quantity)return;
+    if(!movementForm.item_id||!Number.isFinite(Number(movementForm.quantity))||Number(movementForm.quantity)<=0){setError("Selecione um insumo e informe uma quantidade positiva.");return;}
+    if(movementForm.movement_type==="entrada"&&!confirm("Registrar entrada sem compra? Se houver nota, use Registrar compra para evitar duplicidade."))return;
     if(!movementForm.reason.trim()){setError("Informe o motivo da movimentação para manter o histórico auditável.");return;}
     setBusy(true);setError("");
     try{
@@ -781,13 +795,13 @@ export default function Operations({section,token,initialCategory}:{section:"est
     {!comboPrices.length&&<p className="mt-3 text-sm text-white/40">Nenhum preço cadastrado.</p>}
   </Panel></div>;
   if(section==="financeiro") {
-    const now=new Date();
+    const now=new Date(financePeriod==="dec26"?Math.min(Date.now(),end-1):Date.now());
     const cutoff=new Date(now);
     const businessMonth=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit"}).formatToParts(now);
     const year=businessMonth.find(p=>p.type==="year")!.value;
     const month=businessMonth.find(p=>p.type==="month")!.value;
     const monthStart=new Date(`${year}-${month}-01T00:00:00-03:00`);
-    if(financePeriod==="month")cutoff.setTime(monthStart.getTime());
+    if(financePeriod==="dec26")cutoff.setTime(start);else if(financePeriod==="month")cutoff.setTime(monthStart.getTime());
     else cutoff.setDate(cutoff.getDate()-(financePeriod==="all"?36500:Number(financePeriod)));
     const inPeriod=(date:string)=>{const time=new Date(date).getTime();return Number.isFinite(time)&&time<=now.getTime()&&(financePeriod==="all"||time>=cutoff.getTime());};
     const monthLabel=now.toLocaleDateString("pt-BR",{month:"long",year:"numeric",timeZone:"America/Sao_Paulo"});
@@ -815,7 +829,10 @@ export default function Operations({section,token,initialCategory}:{section:"est
     const paidFeeTotal=sum(paidFinance,"taxa");
     const paidRefunds=sum(paidFinance,"estorno");
     // Estornos reduzem o caixa, independentemente do sinal usado no lançamento.
-    const balance=paidRevenue-paidExpenseTotal-paidFeeTotal-Math.abs(paidRefunds);
+    const balance=financeTotals(paidFinance).cashBalance;
+    const due=sum(finance.filter(x=>inFinancePeriod(x)&&x.status==="pendente"),"receita");
+    const logistics=sum(paidFinance.filter(x=>/frete|logística|entrega/i.test(x.category)),"despesa");
+    const inputs=sum(paidFinance.filter(x=>/insumo/i.test(x.category)),"despesa");
     // Série temporal calculada com os mesmos filtros e regras de data dos indicadores.
     const chartRecords=[...customerOrders.map(x=>x.created_at),...finance.map(x=>financeDate(x))].filter(Boolean).map(x=>new Date(x).getTime()).filter(Number.isFinite);
     const chartStart=financePeriod==="all"
@@ -840,14 +857,17 @@ export default function Operations({section,token,initialCategory}:{section:"est
     return <div className="space-y-5">
       {error&&<div className="flex items-start justify-between gap-3 rounded-2xl border border-[#ef7d18]/30 bg-[#1b120a] p-4 text-sm text-[#f1b06e]" role="alert"><span>{error}</span><button onClick={()=>setError("")} className="shrink-0 rounded-full bg-white/5 px-3 py-2 text-xs font-black">Fechar</button></div>}
       <Panel title="Financeiro NutriFit">
+        {!loaded?<p role="status">Aguardando dados financeiros.</p>:<section className="nf360-panel"><h2>Fluxo de caixa</h2>
+        <dl>{[["Contratado",orderTotal],["Recebido",confirmedReceipts],["A receber lançado",due],["Despesas pagas",paidExpenses],["Saldo do período",balance],["Fretes e logística pagos",logistics],["Insumos pagos",inputs]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{money(Number(v))}</dd></div>)}</dl>
+        <small>Fretes e insumos já estão nas despesas. O saldo inclui taxas e estornos. Compras não equivalem ao custo consumido.</small><a href="/admin/custos">Consultar custos de produção e margens por pedido</a></section>}
         <div className="mb-5 flex flex-col gap-3 sm:flex-row">
           <input value={financeSearch} onChange={e=>setFinanceSearch(e.target.value)} placeholder="Buscar descrição, fornecedor ou categoria..." className={input}/>
-          <select value={financePeriod} onChange={e=>setFinancePeriod(e.target.value)} className={input+" sm:max-w-[220px]"}><option value="month">Mês atual — {monthLabel}</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="all">Todo o histórico</option></select>
+          <select aria-label="Período financeiro" value={financePeriod} onChange={e=>setFinancePeriod(e.target.value)} className={input+" sm:max-w-[220px]"}><option value="dec26">Dezembro de 2026</option><option value="month">Mês atual — {monthLabel}</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="all">Todo o histórico</option></select>
         </div>
         <section className="mb-5 overflow-hidden rounded-2xl border border-white/10 bg-[#11150e] p-4 sm:p-5" aria-label="Evolução financeira no período">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div><h3 className="text-base font-black text-white sm:text-lg">Evolução financeira</h3><p className="mt-1 text-xs text-white/45">Comparativo dos valores ao longo do período selecionado</p></div>
-            <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-semibold text-white/55">{financePeriod==="month"?monthLabel:financePeriod==="all"?"Todo o histórico":"Últimos "+financePeriod+" dias"}</span>
+            <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-semibold text-white/55">{financePeriod==="dec26"?"Dezembro de 2026":financePeriod==="month"?monthLabel:financePeriod==="all"?"Todo o histórico":"Últimos "+financePeriod+" dias"}</span>
           </div>
           <div className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-[11px] font-semibold text-white/65">
             <span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#ef7d18]"/>Pedidos registrados</span>
@@ -877,7 +897,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
           <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151711] p-5 sm:p-6"><div className="text-sm font-bold text-white/55">Recebimentos confirmados</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(confirmedReceipts)}</div><div className="mt-2 text-xs text-white/40">Lançamentos de receita com status pago</div></div>
           <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151711] p-5 sm:p-6"><div className="text-sm font-bold text-white/55">Despesas pagas</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(paidExpenses)}</div><div className="mt-2 text-xs text-white/40">Somente despesas com status pago</div></div>
           <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151711] p-5 sm:p-6"><div className="text-sm font-bold text-white/55">Despesas e taxas lançadas</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(expenses+fees)}</div><div className="mt-2 text-xs text-white/40">Todos os lançamentos não cancelados</div></div>
-          <div className={"min-w-0 rounded-2xl border p-5 sm:p-6 "+(balance<0?"border-[#ef7d18]/30 bg-[#21170f]":"border-white/10 bg-[#151711]")}><div className="text-sm font-bold text-white/55">Resultado dos lançamentos pagos</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(balance)}</div><div className="mt-2 text-xs text-white/40">Somente lançamentos financeiros com status pago; não equivale ao saldo bancário</div></div>
+          <div className={"min-w-0 rounded-2xl border p-5 sm:p-6 "+(balance<0?"border-[#ef7d18]/30 bg-[#21170f]":"border-white/10 bg-[#151711]")}><div className="text-sm font-bold text-white/55">Saldo de caixa do período</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(balance)}</div><div className="mt-2 text-xs text-white/40">Somente lançamentos financeiros com status pago; não equivale ao saldo bancário</div></div>
           <div className="min-w-0 rounded-2xl border border-[#b2bf78]/30 bg-[#1a1d12] p-5 sm:p-6"><div className="text-sm font-bold text-[#b2bf78]">Compras recebidas no estoque</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(purchasesTotal)}</div><div className="mt-2 text-xs text-white/50">{purchaseCount} compra(s) registrada(s) no período</div></div>
         </div>
         {confirmedReceipts===0&&paidExpenses>0&&<div role="status" className="rounded-2xl border border-[#ef7d18]/35 bg-[#ef7d18]/[.08] p-4 text-sm leading-6 text-[#f1b06e]"><b>Conferência necessária:</b> não há recebimentos financeiros confirmados neste período, mas há despesas pagas. O resultado dos lançamentos pagos ficará negativo até que as receitas reais sejam registradas; isso não significa, por si só, que a conta bancária esteja negativa.</div>}
@@ -899,9 +919,14 @@ export default function Operations({section,token,initialCategory}:{section:"est
     </div>;
   }
   async function updateDeliveryStatus(id:string,status:string){
+    const previous=deliveries.find(d=>d.id===id)
+    if(!previous||previous.status===status||busy)return
+    if(previous.order_id&&(previous.status==="entregue"||status==="entregue")){setError("Confirme ou reverta a entrega pelo pedido para conferir o saldo de unidades e o histórico.");return}
+    if(!confirm("Alterar entrega de "+previous.status+" para "+status+"?"))return
     setBusy(true);setError("");
     try{
-      await req(URL+"/rest/v1/delivery_orders?id=eq."+id,token,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status})});
+      const changed=await req(URL+"/rest/v1/delivery_orders?id=eq."+id+"&status=eq."+encodeURIComponent(previous.status),token,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status})});
+      if(changed?.length!==1)throw Error();
       await load();
     }catch{setError("Não foi possível atualizar o status da entrega.");}finally{setBusy(false);}
   }
@@ -923,7 +948,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
       const alert=purchaseAlerts.find(a=>a.item_id===item.id);
       const current=Number(item.current_quantity||0);
       const minimum=Number(item.minimum_quantity||0);
-      const orderRequired=Number(alert?.required_quantity||0);
+      const orderRequired=needs?needs.filter(r=>r.item_id===item.id).reduce((n,r)=>n+Number(r.remaining_quantity),0):Number(alert?.required_quantity||0);
       const plannedProduction=Number(plannedProductionByItem.get(item.id)||0);
       const availableAfterOrders=current-orderRequired;
       const availableAfterAll=availableAfterOrders-plannedProduction;
@@ -958,7 +983,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
     const filteredInventory=inventory.filter(x=>{
       const q=inventorySearch.trim().toLocaleLowerCase("pt-BR");
       const matchesSearch=!q||x.name.toLocaleLowerCase("pt-BR").includes(q)||x.category.toLocaleLowerCase("pt-BR").includes(q)||(x.supplier||"").toLocaleLowerCase("pt-BR").includes(q);
-      const matchesCategory=inventoryCategory==="Todas as categorias"||x.category===inventoryCategory;
+      const matchesCategory=inventoryCategory==="Todas as categorias"||x.category===inventoryCategory||(inventoryCategory==="Combo Five Plus"&&/five plus/i.test([x.name,x.notes].join(" ")));
       return matchesSearch&&matchesCategory;
     });
     const activeFilteredInventory=filteredInventory.filter(x=>x.active);
@@ -971,9 +996,13 @@ export default function Operations({section,token,initialCategory}:{section:"est
       </div>
       {items.length===0?<div className="rounded-xl border border-white/5 bg-black/10 p-4 text-sm text-white/45">{emptyText}</div>:<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{items.map(x=>{
         const qty=Number(x.current_quantity||0);
+        const reserved=needs?.filter(r=>r.item_id===x.id).reduce((n,r)=>n+Number(r.remaining_quantity),0)
+        const available=reserved==null?null:qty-reserved
+        const recent=movements.filter(m=>m.item_id===x.id)
+        const amount=(type:string)=>recent.filter(m=>m.movement_type===type).reduce((n,m)=>n+Math.abs(Number(m.quantity)),0).toLocaleString("pt-BR")
         const isReady=qty>0;
         const low=isReady&&qty<=Number(x.minimum_quantity||0);
-        const status=!x.active?"Desativado":qty<=0?"Sem estoque":low?"Estoque baixo":"Disponível para produção";
+        const status=!x.active?"Desativado":qty<=0?"Sem estoque":low?"Estoque baixo":"Saldo físico positivo";
         const statusClass=!x.active||qty<=0?"border-white/10 bg-white/5 text-white/50":low?"border-[#ef7d18]/30 bg-[#ef7d18]/10 text-[#f1b06e]":"border-[#a7b86a]/25 bg-[#a7b86a]/10 text-[#c4d38c]";
         return <article key={x.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#10140d]">
           <div className="relative h-36 overflow-hidden bg-[#20251a] sm:h-40">
@@ -987,9 +1016,14 @@ export default function Operations({section,token,initialCategory}:{section:"est
           </div>
           <div className="p-3.5">
             <div className="flex items-end justify-between gap-3 rounded-xl border border-white/5 bg-black/20 p-3">
-              <div><div className="text-[10px] font-bold uppercase tracking-wider text-white/40">Disponível</div><div className="mt-1 text-2xl font-black leading-none text-[#c4d38c]">{qty.toLocaleString("pt-BR")} <span className="text-sm font-bold text-white/60">{x.unit}</span></div></div>
+              <div><div className="text-[10px] font-bold uppercase tracking-wider text-white/40">Físico</div><div className="mt-1 text-2xl font-black leading-none text-[#c4d38c]">{qty.toLocaleString("pt-BR")} <span className="text-sm font-bold text-white/60">{x.unit}</span></div></div>
               <div className="text-right"><div className="text-[10px] text-white/40">Custo médio</div><div className="mt-1 text-sm font-black">{money(x.average_cost)}</div></div>
             </div>
+            <details className="nf360-history"><summary>Saldo e movimentações</summary>
+            {reserved==null||available==null?<p>Reservas indisponíveis.</p>:<p>Reservado por demanda {reserved.toLocaleString("pt-BR")} {x.unit} · Disponível {available.toLocaleString("pt-BR")} {x.unit}</p>}
+            <p>Mínimo {x.minimum_quantity} {x.unit} · Valor físico {money(qty*Number(x.average_cost))}</p>
+            <p>Últimos 100 movimentos gerais · Entradas {amount("entrada")} · Consumo {amount("consumo")} · Perdas {amount("perda")} {x.unit}</p>
+            {/five plus/i.test([x.name,x.notes].join(" "))&&<b>Combo Five Plus</b>}</details>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-white/[.035] p-2.5"><div className="text-[10px] text-white/40">Estoque mínimo</div><div className="mt-1 text-sm font-bold">{Number(x.minimum_quantity||0).toLocaleString("pt-BR")} {x.unit}</div></div>
               <div className="rounded-xl bg-white/[.035] p-2.5"><div className="text-[10px] text-white/40">Fornecedor</div><div className="mt-1 truncate text-sm font-bold">{x.supplier||"Não informado"}</div></div>
@@ -1005,6 +1039,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
     return <div>
     {error&&<div className="mb-4 flex items-start justify-between gap-3 rounded-2xl border border-[#ef7d18]/30 bg-[#1b120a] p-4 text-sm text-[#f1b06e]" role="alert"><span>{error}</span><button onClick={()=>setError("")} className="shrink-0 rounded-full bg-white/5 px-2 py-1 text-xs font-black">Fechar</button></div>}
     <Panel title="Estoque e insumos">
+    {loaded&&!needs&&<p role="alert">Reservas incompletas. Confira a necessidade de compra por pedido antes de lançar.</p>}
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Stat label="Itens cadastrados" value={inventory.length}/>
       <Stat label="Comprar agora" value={today}/>
@@ -1045,7 +1080,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
       </select>
       <button onClick={()=>void addStockItem()} disabled={busy} className="rounded-full bg-[#a7b86a] px-4 py-3 text-sm font-black text-black">Cadastrar insumo</button>
     </div>
-    <div className="mt-5 rounded-2xl border border-[#a7b86a]/25 bg-[#a7b86a]/[.05] p-4">
+    <div id="nf360-compra" tabIndex={-1} className="nf360-panel">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><div className="text-sm font-black">Registrar compra</div><div className="mt-1 text-xs text-white/45">A entrada atualiza o estoque e recalcula automaticamente o custo médio do insumo.</div></div>
         <div className="rounded-full bg-[#a7b86a]/15 px-3 py-1 text-xs font-black text-[#c4d38c]">Compra real</div>
@@ -1075,7 +1110,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
       </div>
       <div className="mt-3 text-xs text-white/45">Toda compra registrada por este formulário gera entrada de estoque, vínculo opcional com pedido e despesa pendente no financeiro. Confirme o pagamento no financeiro quando aplicável.</div>
     </div>
-    <div className="mb-2 text-xs text-white/45">Entradas de compras e notas devem ser lançadas no formulário de compra acima. Use esta movimentação para consumo, perda, devolução ou ajuste e informe sempre o motivo.</div>
+    <div id="nf360-entrada" tabIndex={-1} className="mb-2 text-sm text-white/80">Entradas de compras e notas devem ser lançadas no formulário de compra acima. Use esta movimentação para consumo, perda, devolução ou ajuste e informe sempre o motivo.</div>
     <div className="mt-4 grid gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:grid-cols-2 lg:grid-cols-3">
       <select value={movementForm.item_id} onChange={e=>setMovementForm({...movementForm,item_id:e.target.value})} className={input}><option value="">Selecionar insumo</option>{inventory.filter(x=>x.active).map(x=><option key={x.id} value={x.id}>{x.name} ({x.unit})</option>)}</select>
       <select value={movementForm.movement_type} onChange={e=>setMovementForm({...movementForm,movement_type:e.target.value})} className={input}><option value="entrada">Entrada</option><option value="consumo">Consumo</option><option value="perda">Perda</option><option value="ajuste">Ajuste</option><option value="devolucao">Devolução</option></select>
@@ -1103,8 +1138,8 @@ export default function Operations({section,token,initialCategory}:{section:"est
             />
             {inventorySearch&&<button onClick={()=>setInventorySearch("")} aria-label="Limpar busca" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full px-2 py-1 text-xs font-black text-white/55 hover:bg-white/10">×</button>}
           </div>
-          <select value={inventoryCategory} onChange={e=>setInventoryCategory(e.target.value)} className="rounded-xl border border-white/10 bg-black/20 px-3 py-3 outline-none sm:w-56">
-            <option>Todas as categorias</option>
+          <select aria-label="Categoria de estoque" value={inventoryCategory} onChange={e=>setInventoryCategory(e.target.value)} className="rounded-xl border border-white/10 bg-black/20 px-3 py-3 outline-none sm:w-56">
+            <option>Todas as categorias</option><option>Combo Five Plus</option>
             {inventoryCategories.map(category=><option key={category}>{category}</option>)}
           </select>
         </div>

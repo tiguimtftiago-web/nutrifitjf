@@ -1,0 +1,368 @@
+.nf-admin-root,
+.nf360-login,
+.nf360-dialog {
+  --leaf: #c3d78c;
+  --accent: #ff963e;
+  --line: #353a30;
+  --surface: #141711;
+  --sub: #c0c5ba;
+  --radius: 18px;
+  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+}
+:is(.nf-admin-root, .nf360-login, .nf-admin-mobile-nav, .nf360-dialog)
+  :is(button, input:not([type="checkbox"]), select, summary, textarea) {
+  min-height: 44px !important;
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-block: 90px;
+}
+:is(.nf-admin-root, .nf360-login, .nf-admin-mobile-nav, .nf360-dialog)
+  :is(button, summary) {
+  cursor: pointer;
+}
+:is(.nf-admin-root, .nf360-login, .nf-admin-mobile-nav, .nf360-dialog)
+  button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+:is(.nf-admin-root, .nf360-login, .nf-admin-mobile-nav, .nf360-dialog)
+  :focus-visible {
+  outline: 3px solid #ffd192 !important;
+  outline-offset: 2px;
+}
+:is(.nf-admin-root, .nf360-login, .nf360-dialog)
+  :is(
+    [class*="text-white/3"],
+    [class*="text-white/4"],
+    [class*="text-white/5"]
+  ) {
+  color: var(--sub);
+}
+body:has(.nf-admin-root, .nf360-login)
+  aside[aria-label="Preferências de privacidade"] {
+  z-index: 10001;
+  max-height: 85dvh;
+  overflow: auto;
+}
+body:has(.nf360-dialog[open]) {
+  overflow: hidden;
+}
+.nf360-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(94vw, 680px);
+  max-height: 95dvh;
+  color: white;
+  background: #11140e;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.nf360-dialog::backdrop {
+  background: #000b;
+}
+.nf360-center,
+.nf360-split,
+.nf360-tools,
+.nf360-form,
+.nf360-form fieldset,
+.nf360-boxes {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.nf360-tools,
+.nf360-boxes,
+.nf360-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.nf360-tools button,
+.nf360-primary,
+.nf360-choice,
+.nf360-form header button,
+.nf360-form label button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: left;
+  color: white;
+}
+.nf360-tools svg {
+  flex-shrink: 0;
+  color: var(--leaf);
+}
+.nf360-tools button:first-child,
+.nf360-primary {
+  background: var(--accent);
+  color: #181007;
+  border-color: transparent;
+  font-weight: 800;
+}
+.nf360-primary {
+  margin-bottom: 12px;
+}
+.nf360-tools button:first-child svg {
+  color: inherit;
+}
+.nf360-panel,
+.nf360-boxes article {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: #f7f8f4;
+  padding: 16px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  scroll-margin: 80px;
+  overflow-wrap: anywhere;
+}
+.nf360-dialog .nf360-panel,
+.nf360-boxes,
+.nf360-panel:has(+ div),
+#nf360-compra {
+  margin-block: 12px;
+}
+.nf360-center .nf360-panel {
+  margin: 0;
+}
+.nf360-panel h2,
+.nf360-form h2,
+.nf360-heading,
+.nf360-panel summary {
+  font-size: 17px !important;
+  letter-spacing: -0.02em;
+  font-weight: 750;
+}
+.nf360-panel summary,
+.nf360-history summary {
+  align-content: center;
+  color: var(--leaf);
+}
+details.nf360-panel {
+  padding-block: 7px;
+}
+.nf360-heading,
+.nf360-form header,
+.nf360-panel dl > div {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nf360-panel dl > div {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  color: var(--sub);
+}
+.nf360-panel dd {
+  font-weight: 750;
+  color: white;
+}
+.nf360-panel dl > div:last-child dd {
+  color: var(--leaf);
+  font-size: 18px;
+}
+.nf360-panel small,
+.nf360-form small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.nf360-stats {
+  display: grid;
+  margin-top: 12px;
+}
+.nf360-stats button {
+  background: #20241c;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: start;
+  justify-content: end;
+  padding: 12px;
+  gap: 4px;
+  text-align: left;
+}
+.nf360-stats span {
+  font-size: 13px;
+  color: #d6dbcf;
+  line-height: 1.25;
+}
+.nf360-stats b {
+  font-size: 25px;
+  line-height: 1.1;
+  color: white;
+}
+.nf360-stats button:nth-last-child(-n + 2) b {
+  color: var(--accent);
+}
+.nf360-tools button:hover,
+.nf360-stats button:hover {
+  box-shadow: inset 0 0 0 2px var(--leaf);
+}
+.nf360-history,
+.nf360-boxes,
+.nf360-path {
+  font-size: 13px;
+}
+.nf360-history button,
+.nf360-history a,
+.nf360-panel a {
+  display: block;
+  padding: 12px 0;
+  color: var(--leaf);
+  text-align: left;
+  text-decoration: underline;
+}
+.nf360-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.nf360-path li {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--sub);
+}
+.nf360-path [aria-current] {
+  color: #15160c;
+  background: var(--leaf);
+  font-weight: bold;
+}
+.nf360-form {
+  padding: 20px;
+  font-size: 14px;
+}
+.nf360-form input:not([type="checkbox"]),
+.nf360-form select {
+  width: 100%;
+  display: block;
+  background: #080a07;
+  border-radius: 10px;
+  border: 1px solid #7a8170;
+  padding: 10px;
+  color: white;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.nf360-form label {
+  min-width: 0;
+}
+.nf360-form p {
+  color: var(--sub);
+}
+.nf-admin-root .nf-dashboard .nf-refresh {
+  color: #150f08 !important;
+  background: var(--accent) !important;
+}
+.nf-admin-root .nf-dashboard .nf-heading p {
+  color: var(--sub) !important;
+  font-size: 13px !important;
+}
+.nf-admin-root .nf-dashboard .nf-header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nf-admin-root .nf-dashboard .nf-header-actions {
+  width: auto !important;
+}
+.nf-admin-root .nf-dashboard .nf-heading h1 {
+  font-size: 26px !important;
+}
+@media (min-width: 560px) {
+  .nf360-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nf360-form fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1120px) {
+  .nf360-split {
+    grid-template-columns: 1.8fr 1fr;
+  }
+  .nf360-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .nf360-stats button {
+    min-height: 95px !important;
+  }
+  .nf360-tools {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  :is(.nf-admin-root, .nf360-login, .nf360-dialog)
+    :is(input, select, textarea) {
+    font-size: 16px !important;
+  }
+  .nf-admin-root > header > div {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nf-admin-root > header > div > div {
+    flex-wrap: wrap;
+  }
+  .nf360-tools button {
+    padding: 10px;
+    font-size: 12px;
+    min-height: 50px !important;
+  }
+  .nf360-panel {
+    padding: 12px;
+  }
+  .nf360-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-admin-root *,
+  .nf-admin-mobile-nav * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.nf-admin-root .nf360-backlog {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--leaf);
+  font-weight: 700;
+  margin-top: 6px;
+  text-align: left;
+}
+.nf360-boxes article {
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.nf-admin-root :is([id="nf360-compra"], [id="nf360-entrada"]) {
+  scroll-margin-top: 80px;
+}

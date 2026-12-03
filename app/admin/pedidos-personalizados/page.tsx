@@ -105,7 +105,8 @@ export default function PersonalizedOrdersPage(){
     if(controller.signal.aborted)return;
     const visibleOrders = rows.slice(0,PAGE_SIZE);
     setOrders(visibleOrders);
-    setSelectedOrderId(current => visibleOrders.some(order => order.id === current) ? current : "");
+    const requested=new URLSearchParams(location.search).get("pedido")
+    setSelectedOrderId(current => visibleOrders.some(order => order.id === current) ? current : visibleOrders.find(order=>order.id===requested)?.id||"");
     setHasNext(rows.length > PAGE_SIZE);
    })
    .catch(()=>{if(!controller.signal.aborted){setSelectedOrderId("");setOrders([]);setHasNext(false);setListError("Não foi possível carregar os pedidos. Tente atualizar novamente.");}})
