@@ -79,7 +79,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
   const [finance,setFinance]=useState<Finance[]>([]);
   const [inventoryPurchases,setInventoryPurchases]=useState<InventoryPurchase[]>([]);
   const [financeSearch,setFinanceSearch]=useState("");
-  const [financePeriod,setFinancePeriod]=useState("30");
+  const [financePeriod,setFinancePeriod]=useState("month");
   const [deliveries,setDeliveries]=useState<Delivery[]>([]);
   const [production,setProduction]=useState<Production[]>([]);
   const [customerOrders,setCustomerOrders]=useState<CustomerOrder[]>([]);
@@ -779,8 +779,14 @@ export default function Operations({section,token,initialCategory}:{section:"est
   if(section==="financeiro") {
     const now=new Date();
     const cutoff=new Date(now);
-    cutoff.setDate(cutoff.getDate()-(financePeriod==="all"?36500:Number(financePeriod)));
-    const inPeriod=(date:string)=>financePeriod==="all"||new Date(date)>=cutoff;
+    const businessMonth=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit"}).formatToParts(now);
+    const year=businessMonth.find(p=>p.type==="year")!.value;
+    const month=businessMonth.find(p=>p.type==="month")!.value;
+    const monthStart=new Date(`${year}-${month}-01T00:00:00-03:00`);
+    if(financePeriod==="month")cutoff.setTime(monthStart.getTime());
+    else cutoff.setDate(cutoff.getDate()-(financePeriod==="all"?36500:Number(financePeriod)));
+    const inPeriod=(date:string)=>{const time=new Date(date).getTime();return Number.isFinite(time)&&time<=now.getTime()&&(financePeriod==="all"||time>=cutoff.getTime());};
+    const monthLabel=now.toLocaleDateString("pt-BR",{month:"long",year:"numeric",timeZone:"America/Sao_Paulo"});
     // Para lançamentos pagos, o período deve considerar a data efetiva do pagamento.
     // Lançamentos ainda pendentes continuam usando a data em que foram registrados.
     const financeDate=(x:Finance)=>x.status==="pago"?(x.paid_at||x.created_at):x.created_at;
@@ -789,9 +795,9 @@ export default function Operations({section,token,initialCategory}:{section:"est
     const visiblePurchases=inventoryPurchases.filter(x=>inPeriod(x.created_at)&&[x.invoice_number||"",x.notes||"",x.suppliers?.name||"",x.status].join(" ").toLowerCase().includes(financeSearch.toLowerCase()));
     const periodPurchases=inventoryPurchases.filter(x=>inPeriod(x.created_at));
     const sum=(rows:Finance[],type:string)=>rows.filter(x=>x.type===type&&x.status!=="cancelado").reduce((v,x)=>v+Number(x.amount||0),0);
-    const revenue=sum(finance.filter(x=>inPeriod(x.created_at)), "receita");
-    const expenses=sum(finance.filter(x=>inPeriod(x.created_at)), "despesa");
-    const fees=sum(finance.filter(x=>inPeriod(x.created_at)), "taxa");
+    const revenue=sum(finance.filter(inFinancePeriod), "receita");
+    const expenses=sum(finance.filter(inFinancePeriod), "despesa");
+    const fees=sum(finance.filter(inFinancePeriod), "taxa");
     const orderTotal=customerOrders.filter(x=>inPeriod(x.created_at)&&x.status!=="cancelado").reduce((v,x)=>v+Number(x.total||0),0);
     const paidOrderTotal=customerOrders.filter(x=>inPeriod(x.created_at)&&x.status==="pago_recebido").reduce((v,x)=>v+Number(x.total||0),0);
     const confirmedReceipts=finance.filter(x=>inFinancePeriod(x)&&x.type==="receita"&&x.status==="pago").reduce((v,x)=>v+Number(x.amount||0),0);
@@ -811,7 +817,7 @@ export default function Operations({section,token,initialCategory}:{section:"est
     const chartStart=financePeriod==="all"
       ? new Date(chartRecords.length?Math.min(...chartRecords):now.getTime()-6*86400000)
       : new Date(cutoff);
-    const chartSpan=Math.max(7*86400000,now.getTime()-chartStart.getTime()+1);
+    const chartSpan=Math.max(1,now.getTime()-chartStart.getTime()+1);
     const chartBucketMs=chartSpan/7;
     const chartBuckets=Array.from({length:7},(_,i)=>({label:new Date(chartStart.getTime()+Math.min(chartSpan-1,(i+1)*chartBucketMs-1)).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}),orders:0,receipts:0,expenses:0}));
     const addToChart=(date:string,value:number,key:"orders"|"receipts"|"expenses")=>{
@@ -832,12 +838,12 @@ export default function Operations({section,token,initialCategory}:{section:"est
       <Panel title="Financeiro NutriFit">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row">
           <input value={financeSearch} onChange={e=>setFinanceSearch(e.target.value)} placeholder="Buscar descrição, fornecedor ou categoria..." className={input}/>
-          <select value={financePeriod} onChange={e=>setFinancePeriod(e.target.value)} className={input+" sm:max-w-[220px]"}><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="all">Todo o histórico</option></select>
+          <select value={financePeriod} onChange={e=>setFinancePeriod(e.target.value)} className={input+" sm:max-w-[220px]"}><option value="month">Mês atual — {monthLabel}</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="all">Todo o histórico</option></select>
         </div>
         <section className="mb-5 overflow-hidden rounded-2xl border border-white/10 bg-[#11150e] p-4 sm:p-5" aria-label="Evolução financeira no período">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div><h3 className="text-base font-black text-white sm:text-lg">Evolução financeira</h3><p className="mt-1 text-xs text-white/45">Comparativo dos valores ao longo do período selecionado</p></div>
-            <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-semibold text-white/55">{financePeriod==="all"?"Todo o histórico":"Últimos "+financePeriod+" dias"}</span>
+            <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-semibold text-white/55">{financePeriod==="month"?monthLabel:financePeriod==="all"?"Todo o histórico":"Últimos "+financePeriod+" dias"}</span>
           </div>
           <div className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-[11px] font-semibold text-white/65">
             <span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#ef7d18]"/>Pedidos registrados</span>
