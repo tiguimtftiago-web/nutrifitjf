@@ -22,6 +22,10 @@ const categories = [
 function reveal(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
+  if (id === "snack-box") {
+    target.querySelector("dialog")?.showModal();
+    return;
+  }
   if (target instanceof HTMLDetailsElement) target.open = true;
   target.dispatchEvent(new Event("nf:open"));
   requestAnimationFrame(() => {
@@ -2287,6 +2291,25 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
 
 export default function Home() {
   useStorefront();
+  const [bannerIndex, setBannerIndex] = useState(0);
+  const [bannerPaused,setBannerPaused]=useState(false);
+  const bannerSlides = [
+    { image: "/images/nutrifit-banner-1-fit.png", eyebrow: "Nutrifit • Juiz de Fora", title: "Sua semana resolvida. Sua alimentação em dia.", text: "Escolha suas marmitas favoritas, organize sua rotina e receba em casa em Juiz de Fora.", cta: "Montar meu combo", href: "#combos", source: "banner_cardapio" },
+    { image: "/images/nutrifit-banner-2-tradicional.png", eyebrow: "Linha FIT • 350 g", title: "Comida de verdade para quem quer comer bem.", text: "Opções equilibradas para variar sua rotina sem abrir mão do sabor.", cta: "Conhecer a FIT", href: "#cardapio", source: "banner_fit" },
+    { image: "/images/nutrifit-banner-3-plano.png", eyebrow: "Plano alimentar personalizado", title: "Você traz o plano. A Nutrifit prepara as refeições.", text: "Marmitas personalizadas de acordo com suas metas e orientação nutricional.", cta: "Saiba como funciona", href: "#plano-alimentar", source: "banner_nutricionista", benefits: [
+      { label: "Alimentação planejada", icon: "apple" },
+      { label: "Suporte às suas metas", icon: "dumbbell" },
+      { label: "Mais saúde e resultados", icon: "clipboard" },
+    ] },
+  ] as const;
+  useEffect(() => {
+    if(bannerPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if(!document.hidden) setBannerIndex((current) => (current + 1) % bannerSlides.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [bannerSlides.length,bannerPaused]);
+
   const [checkout,setCheckout] = useState(false);
   const [catalogRetry,setCatalogRetry]=useState(0);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
@@ -2300,6 +2323,7 @@ export default function Home() {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [repeatItems,setRepeatItems]=useState<{name:string;line:string;quantity:number}[]>([]);
   const [repeatNotice,setRepeatNotice]=useState("");
+  const snackDialog = useRef<HTMLDialogElement>(null);
   const [snackSandwich, setSnackSandwich] = useState("Frango com Alface e Tomate");
   const [snackJuice, setSnackJuice] = useState("Suco de Laranja — 300 ml");
   const [snackFruit, setSnackFruit] = useState("Mamão");
@@ -2395,6 +2419,7 @@ export default function Home() {
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      setContactMenuOpen(false);
       setOrderOpen(false);
       setProfileOpen(false);
       setSearchOpen(false);
@@ -2422,6 +2447,26 @@ export default function Home() {
   };
   const [orderOpen, setOrderOpen] = useState(false);
   useEffect(() => { if(!orderOpen || !orderItems.length) setCheckout(false); },[orderOpen, orderItems.length]);
+  const fiveHandled = useRef(false);
+  useEffect(() => {
+    if (!cartHydrated || catalogProductState.status !== "ready" || fiveHandled.current) return;
+    const url = new URL(window.location.href);
+    const flavor = url.searchParams.get("five");
+    if (flavor !== "laranja" && flavor !== "abacaxi") return;
+    const name = "Combo Five Plus — " + (flavor === "laranja" ? "Laranja" : "Abacaxi com Hortelã");
+    const p = catalogProductState.products.find(p => p.name === name && p.line === "FIVE PLUS");
+    if (!p || parseMoney(p.price) <= 0) return;
+    fiveHandled.current = true;
+    url.searchParams.delete("five");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    setOrderItems(current => {
+      const found = current.find(i => i.name === p.name && i.line === p.line);
+      return found ? current.map(i => i === found ? {...i, quantity:i.quantity+1,price:parseMoney(p.price)} : i) : [...current,{name:p.name,line:p.line,weight:p.weight,price:parseMoney(p.price),quantity:1}];
+    });
+    setOrderOpen(true);
+    setCheckout(true);
+    commerce("add_to_cart", [{name:p.name,line:p.line,price:parseMoney(p.price)}],parseMoney(p.price));
+  }, [cartHydrated,catalogProductState.status,catalogProductState.products]);
   const transferHandled=useRef(false);
   useEffect(()=>{if(!cartHydrated||catalogProductState.status!=="ready"||transferHandled.current)return;try{const raw=sessionStorage.getItem("nutrifit360_cart_transfer");if(!raw)return;transferHandled.current=true;const rows=JSON.parse(raw);sessionStorage.removeItem("nutrifit360_cart_transfer");if(!Array.isArray(rows))return;const incoming:OrderItem[]=[];for(const row of rows.slice(0,100)){if(!row||typeof row.id!=="string"||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>100)continue;const p=catalogProductState.products.find(p=>p.id===row.id);if(!p||p.comingSoon||!Number.isFinite(parseMoney(p.price))||parseMoney(p.price)<=0)continue;incoming.push({name:p.name,line:p.line,weight:p.weight,price:parseMoney(p.price),quantity:row.quantity});}if(!incoming.length)return;setOrderItems(current=>{const next=current.map(x=>({...x}));for(const item of incoming){const old=next.find(x=>x.name===item.name&&x.line===item.line);if(old){old.quantity+=item.quantity;old.price=item.price;}else next.push(item);}return next;});setOrderOpen(true);trackClick("cart_open","nutrifit360");}catch{}},[cartHydrated,catalogProductState.status,catalogProductState.products]);
   const [orderCaptureError, setOrderCaptureError] = useState(false);
@@ -2647,6 +2692,7 @@ export default function Home() {
         !catalogSandwiches.some((item) => item.name === snackSandwich) ||
         !catalogJuices300.some((item) => item.name === snackJuice) ||
         !catalogFruits.some((item) => item.name === snackFruit)) return;
+    snackDialog.current?.close();
     const configuredName = "Nutrifit Snack Box — " + snackSandwich + " — " + snackJuice + " — " + snackFruit;
     commerce("add_to_cart", [{name:catalogSnackBox.name,line:"Snack Box",price:parseMoney(catalogSnackBox.price)}],parseMoney(catalogSnackBox.price));
     setOrderItems((current) => {
@@ -3091,7 +3137,7 @@ export default function Home() {
       const anchor = (e.target as Element).closest('a[href^="#"]');
       if (anchor && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
         const hash = anchor.getAttribute("href")!;
-        if (hash === location.hash) { e.preventDefault(); reveal(hash.slice(1)); }
+        if (hash === "#snack-box" || hash === location.hash) { e.preventDefault(); reveal(hash.slice(1)); }
       }
     }} className={`nf-shop min-h-screen bg-[#080a07] text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050605]/95 backdrop-blur-xl">
@@ -3138,14 +3184,20 @@ export default function Home() {
               <span className="hidden xl:inline xl:ml-2 xl:whitespace-nowrap xl:text-xs xl:font-black">Fale conosco</span>
             </a>
 
-            <button type="button" onClick={() => {setOrderOpen(true);trackClick("cart_open","header");}} aria-label="Carrinho" title="Carrinho" className="relative grid h-9 w-8 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
+            <button type="button" onClick={() => {setOrderOpen(true);trackClick("cart_open","header");}} aria-label="Carrinho" title="Carrinho" className="relative hidden sm:grid h-9 w-8 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
               <ShoppingCart size={21} strokeWidth={1.7} />
               {orderCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#f47b0b] px-1 text-[9px] font-black text-white">{orderCount}</span>}
             </button>
             <a href="/area" onClick={()=>trackClick("nutrifit360_header_click","header")} aria-label="Nutrifit 360: aplicativo de treino, nutrição e evolução" className="flex shrink-0 items-center gap-1 rounded-lg border border-[#86a51d]/70 bg-[#151a10] px-1.5 py-1 sm:px-3 sm:py-2"><HeartPulse size={18} className="text-[#a4c64a]"/><span className="leading-tight"><strong className="block text-xs text-white">360<span className="text-[#f47b0b]">°</span></strong><span className="block text-[8px] font-bold text-[#b6d76a] sm:text-xs">Treino &amp; nutrição</span></span></a>
-            <button type="button" onClick={openProfile} aria-label="Minha conta" title="Minha conta" className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-white/75 transition hover:bg-white/10 sm:h-11 sm:w-11"><UserRound size={20} strokeWidth={1.7} /></button>
+            <button type="button" aria-expanded={contactMenuOpen} aria-haspopup="dialog"
+              onClick={()=>{setMenuOpen(false);setContactMenuOpen(open=>!open)}}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white sm:hidden">
+              <MessageCircle aria-hidden size={21} className="text-[#c5df68]"/>
+              <span className="text-[10px] font-bold">Ajuda</span>
+            </button>
+            <button type="button" onClick={()=>{setContactMenuOpen(false);openProfile()}} aria-label="Minha conta" title="Minha conta" className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-white/75 transition hover:bg-white/10 sm:h-11 sm:w-11"><UserRound size={20} strokeWidth={1.7} /></button>
 
-            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu" aria-expanded={menuOpen} title="Menu" className="grid min-w-[38px] place-items-center rounded-xl px-1 py-1 text-white transition hover:bg-white/10 md:h-12 md:w-12 md:rounded-full lg:hidden">
+            <button type="button" onClick={() => {setContactMenuOpen(false);setMenuOpen((open) => !open)}} aria-label="Menu" aria-expanded={menuOpen} title="Menu" className="grid min-w-[38px] place-items-center rounded-xl px-1 py-1 text-white transition hover:bg-white/10 md:h-12 md:w-12 md:rounded-full lg:hidden">
               <Menu size={23} strokeWidth={2.2} aria-hidden="true" />
               <span className="mt-0.5 text-[9px] font-black leading-none text-white/70 sm:text-[10px]">Menu</span>
             </button>
@@ -3171,14 +3223,40 @@ export default function Home() {
         </div>}
       </header>
 
-      <section id="inicio" className="nf-hero">
-        <Image src="/images/frango-empanado-arroz-com-ervilha-e-cenoura.jpg" alt="Frango empanado assado com arroz, ervilha e cenoura" fill sizes="(max-width:639px) 100vw, 72vw" fetchPriority="high" loading="eager"/>
-        <div className="nf-intro">
-          <h1>Comida de verdade,<em>para todos os</em><em>estilos de vida.</em></h1>
-          <p>Marmitas saudáveis em Juiz de Fora</p>
-          <a href="#categorias" onClick={()=>trackClick("banner_cta_click","experience")}><ShoppingCart size={19}/>Conheça o cardápio <ArrowRight size={18}/></a>
-        </div>
-      </section>
+      <section id="inicio" aria-label="Destaques NutriFit" aria-roledescription="carrossel" className="border-b border-white/10 bg-[#080a07]">
+  <div className="relative min-h-[400px] overflow-hidden sm:min-h-[430px] md:min-h-[500px]">
+    {bannerSlides.map((slide, index) => (
+      <div key={slide.source} className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === bannerIndex ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden={index !== bannerIndex}>
+        <Image src={slide.image} alt="" aria-hidden="true" fill sizes="100vw" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} className="object-cover" style={{ objectPosition: index === 0 ? "72% center" : index === 1 ? "58% center" : "45% center" }} />
+        <a
+          href={slide.href}
+          tabIndex={index === bannerIndex ? 0 : -1}
+          onClick={() => trackClick("banner_cta_click", slide.source)}
+          className="absolute inset-0 z-10 flex items-center bg-[linear-gradient(90deg,#000_0%,#000_38%,rgba(0,0,0,.72)_54%,rgba(0,0,0,.18)_76%,transparent_100%)]"
+          aria-label={slide.title + " " + (index === 1 ? "Ver cardápio FIT" : slide.cta)}
+        >
+          <div className="nf-slide-copy max-w-xl px-5 sm:px-16 md:px-16">
+            <div className="text-xs font-black uppercase tracking-[.2em] text-[#ff5a00]">{slide.eyebrow}</div>
+            <h1 className="mt-3 text-[2rem] font-black leading-[1.05] text-[#ff5a00] sm:text-4xl md:text-5xl">{slide.title}</h1>
+            <div className="mt-4 max-w-lg rounded-xl bg-gradient-to-r from-black/85 via-black/65 to-transparent px-3 py-2"><p className="text-sm leading-6 text-white md:text-base">{slide.text}</p></div>
+            <span className={`mt-6 inline-flex rounded-full px-6 py-3.5 font-black transition ${index === 0 ? "bg-[#f47b0b] text-black" : "border border-white/75 bg-black/20 text-white"}`}>{index === 0 ? "Montar meu combo" : index === 1 ? "Ver cardápio FIT" : slide.cta} <ArrowRight className="ml-2" size={18} /></span>
+          </div>
+        </a>
+      </div>
+    ))}
+    <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
+      {bannerSlides.map((slide, index) => (
+        <button key={slide.source} type="button" onClick={() => setBannerIndex(index)} aria-label={`Ir para banner ${index + 1}`} aria-current={index === bannerIndex ? "true" : undefined} style={{ minHeight: 44, minWidth: 44 }} className="flex h-11 w-11 items-center justify-center bg-transparent p-0">
+          <span aria-hidden="true" className={`block h-2 rounded-full transition-all ${index === bannerIndex ? "w-8 bg-[#86a51d]" : "w-2 bg-white/45"}`} />
+        </button>
+      ))}
+    </div>
+    <button type="button" onClick={()=>setBannerPaused(v=>!v)} aria-label={bannerPaused?"Retomar slides":"Pausar slides"} className="absolute bottom-5 right-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-black/70 text-sm font-bold text-white">{bannerPaused?"▶":"Ⅱ"}</button>
+    <button type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerSlides.length) % bannerSlides.length)} aria-label="Banner anterior" className="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">‹</button>
+    <button type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerSlides.length)} aria-label="Próximo banner" className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">›</button>
+  </div>
+</section>
+
       <section className="nf-shelf" aria-label="Cardápio NutriFit"><div>
         <nav id="categorias" aria-label="Categorias do cardápio">
           {categories.map(([name,href,Icon,weight])=><a key={href} href={href}><Icon size={22} aria-hidden/>{name}{weight && <small>{weight}</small>}</a>)}
@@ -3204,7 +3282,7 @@ export default function Home() {
         </div>
       </div></section>
       <span role="status" className="sr-only">{orderCount} itens no carrinho</span>
-      {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav className="nf-dock" aria-label="Navegação principal">
+      {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav onClick={()=>setContactMenuOpen(false)} className="nf-dock" aria-label="Navegação principal">
         <a href="#inicio"><House/>Início</a><a href="#categorias"><LayoutGrid/>Cardápio</a>
         <button onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}}><ShoppingCart/>Carrinho {orderCount || ""}</button>
         <a href="#combos"><Boxes/>Combos</a><button onClick={openProfile}><UserRound/>Conta</button>
@@ -3271,47 +3349,45 @@ export default function Home() {
       <Section id="saladas" eyebrow="Frescor, leveza e nutrição" title="Linha Saladas • 350 g" subtitle="Saladas vendidas por unidade • preços atualizados pelo catálogo." products={catalogSalads} featuredNames={[catalogSalads[0]?.name || "", catalogSalads[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
       </div>
 
-      <CustomerReviews />
-      <section data-item="Nutrifit Snack Box" data-line="Snack Box" id="snack-box" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-9 md:px-8">
-        <div className="rounded-[1.5rem] border border-[#f47b0b]/35 bg-gradient-to-br from-[#17130d] via-[#0d100c] to-[#10150b] p-4 sm:p-6">
-          <div className="mb-5">
-            <div className="text-xs font-black uppercase tracking-[.2em] text-[#f47b0b]">Monte do seu jeito</div>
-            <h2 className="mt-1.5 text-3xl font-black text-white sm:text-4xl">Nutrifit <span className="text-[#b6d76a]">Snack Box</span></h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/60 sm:text-base">Escolha seu sanduíche natural, seu suco de 300 ml e uma fruta. O combo completo tem preço único.</p>
-          </div>
-          <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(260px,.8fr)] md:items-start">
-            <div className="space-y-4">
+      <section data-item="Nutrifit Snack Box" data-line="Snack Box" id="snack-box" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-3 sm:px-5 md:px-8">
+        <button type="button" aria-label="Montar Snack Box" aria-haspopup="dialog" aria-controls="snack-options"
+          className="nf-snack-photo" onClick={()=>snackDialog.current?.showModal()}>
+          <Image src="/images/sanduiche-frango-nutrifit.jpg" alt="" fill sizes="(max-width: 1280px) 100vw, 1216px" className="object-cover" />
+          <span aria-hidden="true"><Plus size={24}/></span>
+        </button>
+        <dialog ref={snackDialog} id="snack-options" aria-labelledby="snack-title"
+          onClick={e=>{if(e.target===e.currentTarget) e.currentTarget.close()}}>
+          <div className="space-y-4 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="snack-title" className="text-2xl font-black">Monte seu <span className="text-[#bfd967]">Snack Box</span></h2>
+              <button type="button" aria-label="Fechar" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10" onClick={()=>snackDialog.current?.close()}><X size={21}/></button>
+            </div>
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-white">1. Escolha o sanduíche</span>
+                <span className="mb-2 block text-sm font-black text-white">1. Sanduíche</span>
                 <select value={snackSandwich} disabled={catalogProductState.status !== "ready" || !catalogSandwiches.length} onChange={(event) => setSnackSandwich(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
                   {catalogSandwiches.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-white">2. Escolha o suco · 300 ml</span>
+                <span className="mb-2 block text-sm font-black text-white">2. Suco · 300 ml</span>
                 <select value={snackJuice} disabled={catalogProductState.status !== "ready" || !catalogJuices300.length} onChange={(event) => setSnackJuice(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
                   {catalogJuices300.map((item) => <option key={item.name} value={item.name}>{item.name.replace(" — 300 ml", "")}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-white">3. Escolha uma fruta</span>
+                <span className="mb-2 block text-sm font-black text-white">3. Fruta</span>
                 <select value={snackFruit} disabled={catalogProductState.status !== "ready" || !catalogFruits.length} onChange={(event) => setSnackFruit(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
                   {catalogFruits.map((fruit) => <option key={fruit.name} value={fruit.name}>{fruit.name}</option>)}
                 </select>
-                <span className="mt-1.5 block text-xs text-white/45">Opções aproveitadas do catálogo atual de frutas.</span>
               </label>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#86a51d]/25 bg-black/25 px-4 py-3">
-                <div><div className="text-xs text-white/55">Combo completo</div><div className="text-sm font-bold text-white">Sanduíche + suco + fruta</div></div>
-                <strong className="text-2xl font-black text-[#f47b0b]">{catalogSnackBox?.price || "Preço indisponível"}</strong>
-              </div>
-              <button type="button" disabled={catalogProductState.status !== "ready" || !catalogSnackBox || !catalogSandwiches.length || !catalogJuices300.length || !catalogFruits.length} onClick={addSnackBoxToOrder} className="w-full rounded-full bg-[#f47b0b] px-5 py-3.5 text-sm font-black text-black transition hover:bg-orange-400 active:scale-[.99] disabled:opacity-40">Adicionar Snack Box ao pedido</button>
+            <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-3">
+              <span className="text-sm font-bold">Total do combo</span>
+              <strong className="text-xl font-black text-[#ff932b]">{catalogSnackBox?.price || (catalogProductState.status==="loading" ? "Carregando…" : "Indisponível")}</strong>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/30">
-              <img src="/images/sanduiche-frango-nutrifit.jpg" alt="Apresentação do Snack Box Nutrifit" className="aspect-[4/3] w-full object-cover" loading="lazy" />
-              <div className="p-3 text-xs leading-5 text-white/65">A apresentação inclui sanduíche natural embalado, suco Nutrifit de 300 ml e potinho de fruta com a identidade visual da marca.</div>
-            </div>
+            {catalogProductState.status==="error" && <button type="button" className="w-full underline" onClick={()=>setCatalogRetry(n=>n+1)}>Recarregar opções</button>}
+              <button type="button" disabled={catalogProductState.status !== "ready" || !catalogSnackBox || !catalogSandwiches.length || !catalogJuices300.length || !catalogFruits.length} onClick={addSnackBoxToOrder} className="w-full rounded-full bg-[#f47b0b] px-5 py-3.5 text-sm font-black text-black transition hover:bg-orange-400 active:scale-[.99] disabled:opacity-40">Adicionar ao pedido</button>
           </div>
-        </div>
+        </dialog>
       </section>
 
       <section id="plano-alimentar" aria-label="Atalhos nutricionais" className="border-b border-white/10 bg-[#0b0e09] px-3 py-3 sm:px-5 sm:py-4">
@@ -4130,7 +4206,7 @@ export default function Home() {
             aria-label={contactMenuOpen ? "Fechar opções de atendimento" : "Abrir opções de atendimento"}
             aria-expanded={contactMenuOpen}
             aria-haspopup="dialog"
-            className="group inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-[#86a51d]/65 bg-[#080a07]/95 p-1 sm:h-auto sm:w-auto sm:min-h-14 sm:px-3.5 sm:py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-[#f47b0b] hover:brightness-110 active:scale-[.98]"
+            className="group hidden sm:inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-[#86a51d]/65 bg-[#080a07]/95 p-1 sm:h-auto sm:w-auto sm:min-h-14 sm:px-3.5 sm:py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-[#f47b0b] hover:brightness-110 active:scale-[.98]"
           >
             <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#f47b0b]/70 bg-black">
               <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-8 w-8 object-contain" />
@@ -4146,6 +4222,7 @@ export default function Home() {
       )}
 
 
+      <CustomerReviews />
       <footer className="border-t border-white/10 bg-[#171719] text-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-8 md:py-12">
           <section className="mb-7" aria-labelledby="nutrifit-categories-heading">
