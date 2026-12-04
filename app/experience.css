@@ -45,7 +45,7 @@
  .nf-shop{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
  .nf-dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:85;background:white;color:#17200c;padding:4px 0 calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 18px #0002}
  .nf-dock>*{background:white;min-height:54px;font-size:11px}
- .nf-dock button{background:#466609;color:white;border-radius:20px}
+ .nf-dock button:nth-child(3){background:#466609;color:white;border-radius:20px}
  .nf-shop .nf-help{bottom:calc(74px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){html:has(.nf-shop){scroll-behavior:auto}}
@@ -57,4 +57,18 @@
 @media(max-width:639px){
  .nf-shop .nf-combo-actions{bottom:calc(68px + env(safe-area-inset-bottom))}
  .nf-shop:has(.nf-combo-actions) .nf-help{display:none}
+}
+.nf-dock button:last-child{background:white;color:#17200c}
+@media(max-width:359px){
+ #categorias{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #categorias a:nth-last-child(-n+2){grid-column:span 2;min-height:48px}
+ .nf-shop header button[aria-label="Carrinho"]{display:none}
+}
+@media(min-width:360px) and (max-width:639px){
+ #categorias{grid-template-columns:.82fr .82fr 1.21fr 1.11fr 1.04fr}
+ #categorias a:nth-child(7){font-size:clamp(9px,2.35vw,11px);letter-spacing:-.045em}
+}
+@media(min-width:640px) and (max-width:1150px){
+ .nf-shop header nav{gap:12px}
+ .nf-shop header nav>a{font-size:12px}
 }

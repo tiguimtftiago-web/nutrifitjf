@@ -1,4 +1,5 @@
 "use client";
+import { preview } from "../storeEvents";
 
 import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
@@ -30,6 +31,7 @@ export default function CustomerReviews() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (preview) return;
     const normalizedOrderCode = orderCode.trim().toUpperCase();
     if (!/^NF-[A-F0-9]{6}$/.test(normalizedOrderCode)) {
       setStatus("Informe o código do pedido no formato NF-A3B7C9. Só aceitamos pedidos entregues.");
@@ -108,7 +110,7 @@ export default function CustomerReviews() {
             <label className="mt-5 block text-xs font-bold text-white/75">Comentário (opcional)<textarea value={comment} onChange={e=>setComment(e.target.value.slice(0,1200))} rows={3} placeholder="Conte o que mais gostou ou o que podemos melhorar…" className="mt-2 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-3 text-sm text-white" /></label>
             <div className="mt-4 space-y-2 text-xs leading-5 text-white/65"><label className="flex gap-2"><input type="checkbox" checked={publish} onChange={e=>{setPublish(e.target.checked);if(!e.target.checked)setShowName(false);}} />Autorizo a publicação do meu comentário após análise, inclusive de forma anônima.</label><label className="flex gap-2"><input type="checkbox" disabled={!publish} checked={showName} onChange={e=>setShowName(e.target.checked)} />Autorizo também a exibição do meu nome.</label></div>
             {status && <p role="status" className="mt-4 rounded-xl bg-white/5 p-3 text-sm text-white">{status}</p>}
-            <button disabled={busy} className="mt-5 w-full rounded-xl bg-[#f47b0b] px-5 py-3 text-sm font-black text-black disabled:opacity-60">{busy?"Enviando…":"Enviar minha avaliação"}</button>
+            <button disabled={preview || busy} className="mt-5 w-full rounded-xl bg-[#f47b0b] px-5 py-3 text-sm font-black text-black disabled:opacity-60">{preview?"Prévia • avaliação desativada":busy?"Enviando…":"Enviar minha avaliação"}</button>
             <p className="mt-3 text-center text-[10px] text-white/35">É obrigatório informar um código válido de pedido entregue. Todas as avaliações passam por aprovação antes da publicação.</p>
           </form>}
         </div>

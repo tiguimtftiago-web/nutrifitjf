@@ -3207,7 +3207,7 @@ export default function Home() {
       {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav className="nf-dock" aria-label="Navegação principal">
         <a href="#inicio"><House/>Início</a><a href="#categorias"><LayoutGrid/>Cardápio</a>
         <button onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}}><ShoppingCart/>Carrinho {orderCount || ""}</button>
-        <a href="#combos"><Boxes/>Combos</a><a href="/area"><UserRound/>Conta</a>
+        <a href="#combos"><Boxes/>Combos</a><button onClick={openProfile}><UserRound/>Conta</button>
       </nav>}
       <section aria-label="Consulta de entrega por CEP" className="border-b border-white/10 bg-[#10140d]">
         <div className="mx-auto grid max-w-7xl gap-3 px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6 md:px-8">
