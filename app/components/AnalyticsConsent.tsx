@@ -52,7 +52,7 @@ export default function AnalyticsConsent() {
 
   return (
     <>
-      {choice === "accepted" && (
+      {choice === "accepted" && process.env.NEXT_PUBLIC_VERCEL_ENV !== "preview" && (
         <>
           <Analytics />
           <Script id="metricool-consented" strategy="afterInteractive">

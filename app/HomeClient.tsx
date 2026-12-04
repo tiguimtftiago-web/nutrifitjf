@@ -1,5 +1,8 @@
 "use client";
 
+import "./experience.css";
+import { commerce, preview } from "./storeEvents";
+import { House, LayoutGrid, Sandwich, CupSoda, Boxes, Star, Package, CookingPot } from "lucide-react";
 import { activeComboPrices } from "../supabase/functions/_shared/combo-prices";
 import { ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT } from "./components/analytics-consent-keys";
 import Image from "next/image";
@@ -7,6 +10,64 @@ import CustomerReviews from "./components/customer-reviews";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import { ArrowRight, Check, MessageCircle, Salad, ChartPie, ShoppingBag, MapPin, Truck, Building2, HelpCircle, Plus, Minus, RotateCcw, Loader2, Search, UserRound, ShoppingCart, ChevronDown, ChevronUp, X, Apple, Dumbbell, ClipboardCheck, ChefHat, Stethoscope, Leaf, HeartPulse, FlaskConical, Menu, Share2 } from "lucide-react";
+
+const categories = [
+  ["Todos","#destaques",LayoutGrid,""], ["Fit","#cardapio",Leaf,"350 g"],
+  ["Performance","#performance",Dumbbell,"450 g"], ["Tradicional","#tradicional",CookingPot,"500 g"],
+  ["Saladas","#saladas",Salad,"350 g"], ["Sucos","#sucos",CupSoda,""],
+  ["Sanduíches","#sanduiches",Sandwich,""], ["Snack Box","#snack-box",Package,""],
+  ["Combos","#combos",Boxes,""], ["Combo Five Plus","/combo-five-plus",Star,""]
+] as const;
+
+function reveal(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (target instanceof HTMLDetailsElement) target.open = true;
+  target.dispatchEvent(new Event("nf:open"));
+  requestAnimationFrame(() => {
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
+  });
+}
+
+function useStorefront() {
+  useEffect(() => {
+    const open = () => reveal(location.hash.slice(1));
+    if(location.hash) open();
+    window.addEventListener("hashchange",open);
+    const seen = new Set<string>();
+    const observer = new IntersectionObserver(entries => {
+      for(const entry of entries) {
+        const { item, line } = (entry.target as HTMLElement).dataset;
+        if(entry.intersectionRatio < .45 || !item || !line || seen.has(line+item) || !hasAnalyticsConsent()) continue;
+        seen.add(line+item);
+        commerce("view_item", [{name:item,line}]);
+      }
+    }, {threshold:.45});
+    const watch = (root: Element) => {
+      if(root.matches("[data-item]")) observer.observe(root);
+      root.querySelectorAll("[data-item]").forEach(el=>observer.observe(el));
+    };
+    const scan = () => { observer.disconnect(); watch(document.body); };
+    scan();
+    const changes = new MutationObserver(records => records.forEach(record => {
+      if(record.type==="attributes") {observer.unobserve(record.target as Element); watch(record.target as Element);}
+      record.addedNodes.forEach(node=>{if(node instanceof Element) watch(node)});
+      record.removedNodes.forEach(node=>{if(node instanceof Element) {
+        observer.unobserve(node);
+        node.querySelectorAll("[data-item]").forEach(el=>observer.unobserve(el));
+      }});
+    }));
+    changes.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["data-item"]});
+    window.addEventListener(ANALYTICS_CONSENT_EVENT,scan);
+    return () => {
+      changes.disconnect(); observer.disconnect();
+      window.removeEventListener("hashchange",open);
+      window.removeEventListener(ANALYTICS_CONSENT_EVENT,scan);
+    };
+  },[]);
+}
 
 const whatsapp =
   "https://wa.me/5532998030038?text=Ol%C3%A1%20Nutrifit!%20Quero%20fazer%20um%20pedido.";
@@ -43,7 +104,7 @@ const getConsentedAcquisitionValue = (key: string) => {
 };
 
 const trackClick = (event: string, source: string) => {
-  if (!hasAnalyticsConsent()) return;
+  if (preview || !hasAnalyticsConsent()) return;
   track(event);
   if (typeof window !== "undefined" && event !== "site_visit") {
     void fetch(SUPABASE_URL + "/rest/v1/acquisition_events", {
@@ -709,7 +770,7 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
               {remaining > 0 && <span>Faltam {remaining}</span>}
               {remaining === 0 && <span className="text-[#86a51d]">Plano completo ✓</span>}
             </div>
-            <button type="button" onClick={addToCart} disabled={!priceReady || total !== quantity} className="sticky bottom-3 z-20 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#b5cf5f] px-5 py-4 text-base font-black text-black shadow-2xl transition hover:scale-[1.01] disabled:opacity-35 sm:static sm:shadow-none">
+            <button type="button" onClick={addToCart} disabled={!priceReady || total !== quantity} className="nf-combo-actions sticky bottom-3 z-20 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#b5cf5f] px-5 py-4 text-base font-black text-black shadow-2xl transition hover:scale-[1.01] disabled:opacity-35 sm:static sm:shadow-none">
               Adicionar plano ao pedido <ShoppingBag size={18} />
             </button>
             <div className="mt-2 text-center text-[11px] text-white/35">O plano entra no mesmo carrinho das marmitas, saladas e sucos.</div>
@@ -816,6 +877,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
 
   const addProduct = (name: string) => {
     if (!catalogProductsReady || total >= quantity) return;
+    commerce("add_to_cart", [{ name, line: option.line }]);
     setSelected((current) => ({ ...current, [name]: (current[name] || 0) + 1 }));
   };
 
@@ -908,6 +970,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   };
 
   const sendOrder = async () => {
+    if (preview) return;
     if (orderSubmitLock.current || !priceReady || total !== quantity || !deliveryReady || !customerReady) return;
     orderSubmitLock.current = true;
     trackClick("combo_order_click", `${option.line}-${quantity}`);
@@ -1039,6 +1102,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
         throw new Error(typeof result.error === "string" ? result.error : "Não foi possível registrar o pedido.");
       }
 
+    commerce("purchase", [{name: "Combo "+quantity, line: option.line}], Number(result.total), result.order_code);
       trackClick("order_registered","combo_"+option.line);
       const officialLines = Array.isArray(result.items) ? result.items.map((item: { name: string; line: string; weight: string; price: number; quantity: number }, index: number) =>
         `*${index + 1}. ${item.quantity}x ${item.name}*\n   ${item.line} • ${item.weight} • ${money(Number(item.price))} cada\n   Total dos itens: ${money(Number(item.price) * Number(item.quantity))}`
@@ -1390,9 +1454,9 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             </div>
           )}
 
-          <div className="sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2 shadow-2xl backdrop-blur-xl">
+          <div className="nf-combo-actions sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2 shadow-2xl backdrop-blur-xl">
             <button type="button" onClick={() => setStep(2)} className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-5 py-3.5 font-bold text-white/70">Voltar</button>
-            <button type="button" onClick={() => setStep(4)} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black">
+            <button type="button" onClick={() => { commerce("begin_checkout", [{name:"Combo "+quantity, line:option.line}], grandTotal); setStep(4); }} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black">
               Continuar <ArrowRight size={17} />
             </button>
           </div>
@@ -1478,7 +1542,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             </>
           )}
 
-          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#080a07]/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-xl sm:sticky sm:bottom-2 sm:mt-5 sm:rounded-2xl sm:border sm:bg-[#0b0e09]/95 sm:p-2">
+          <div className="nf-combo-actions fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#080a07]/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-xl sm:sticky sm:bottom-2 sm:mt-5 sm:rounded-2xl sm:border sm:bg-[#0b0e09]/95 sm:p-2">
             <div className="mx-auto flex w-full max-w-3xl gap-2">
               <button type="button" onClick={() => setStep(3)} className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-5 py-3.5 font-bold text-white/70">Voltar</button>
               <button type="button" onClick={() => deliveryReady && setStep(5)} disabled={!deliveryReady} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black disabled:opacity-30">
@@ -1543,10 +1607,10 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             )}
           </div>
 
-          <div className="sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2 shadow-2xl backdrop-blur-xl">
+          <div className="nf-combo-actions sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2 shadow-2xl backdrop-blur-xl">
             <button type="button" onClick={() => setStep(4)} aria-label="Voltar para os dados do pedido" className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-5 py-3.5 font-bold text-white/70">Voltar</button>
-            <button type="button" onClick={sendOrder} disabled={!canPay} aria-busy={paymentStatus === "loading"} aria-label="Finalizar pedido no WhatsApp" className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-5 py-3.5 font-black text-black disabled:cursor-not-allowed disabled:opacity-30">
-              {paymentStatus === "loading" ? <><Loader2 size={17} className="animate-spin" /> Enviando...</> : <><ShoppingBag size={17} /> Finalizar no WhatsApp</>}
+            <button type="button" onClick={sendOrder} disabled={preview || !canPay} aria-busy={paymentStatus === "loading"} aria-label="Finalizar pedido no WhatsApp" className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-5 py-3.5 font-black text-black disabled:cursor-not-allowed disabled:opacity-30">
+              {preview ? "Prévia • envio desativado" : paymentStatus === "loading" ? <><Loader2 size={17} className="animate-spin" /> Enviando...</> : <><ShoppingBag size={17} /> Finalizar no WhatsApp</>}
             </button>
           </div>
           {paymentStatus === "error" && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Não conseguimos confirmar o registro automático do pedido. A mensagem foi aberta no WhatsApp; confira os itens e aguarde a confirmação da Nutrifit antes de pagar.</div>}
@@ -1951,7 +2015,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
   const nutrition = getNutritionForProduct(product);
   return (
     <>
-    <article className="nf-mobile-meal group relative flex flex-col sm:hidden min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] shadow-[0_12px_35px_rgba(0,0,0,.22)]">
+    <article data-item={product.name} data-line={product.line} className="nf-mobile-meal group relative flex flex-col sm:hidden min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] shadow-[0_12px_35px_rgba(0,0,0,.22)]">
       <div className="relative aspect-[1.55/1] w-full overflow-hidden bg-black">
         {product.comingSoon ? (
           <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(134,165,29,.16),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)] p-4 text-center">
@@ -1969,7 +2033,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
           <span className="rounded-full border border-[#86a51d] bg-black/60 px-2 py-1 text-[10px] font-black text-[#c8dc73]">{product.line || "NUTRIFIT"} {product.weight ? product.weight : ""}</span>
           <span className="whitespace-nowrap text-[17px] font-black leading-tight text-[#f47b0b]">{product.price}</span>
         </div>
-        <button type="button" onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[#f47b0b] px-2 py-2 text-xs font-black text-black active:scale-95"><Plus size={18} strokeWidth={3} className="shrink-0" /> Adicionar</button>
+        <button type="button" disabled={product.comingSoon} onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[#f47b0b] px-2 py-2 text-xs font-black text-black active:scale-95"><Plus size={18} strokeWidth={3} className="shrink-0" /> Adicionar</button>
       </div>
       {nutrition && <div className="grid grid-cols-2 gap-x-1 gap-y-2 border-t border-white/10 bg-[#11150e] px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-[#b6d76a]">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
       <div className="grid grid-cols-1 items-start gap-1.5 border-t border-white/10 bg-[#0d100c] p-2">
@@ -1991,7 +2055,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
       </div>
       
     </article>
-    <article className="nf-desktop-meal hidden sm:flex group min-w-0 h-full flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#0d100c] shadow-[0_12px_35px_rgba(0,0,0,.18)] transition hover:-translate-y-1 hover:border-[#86a51d]/35">
+    <article data-item={product.name} data-line={product.line} className="nf-desktop-meal hidden sm:flex group min-w-0 h-full flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#0d100c] shadow-[0_12px_35px_rgba(0,0,0,.18)] transition hover:-translate-y-1 hover:border-[#86a51d]/35">
       <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-black">
         {product.comingSoon ? (
           <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(134,165,29,.16),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)] p-5 text-center">
@@ -2040,9 +2104,9 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
                             </details>;
                           })()}
                         </div>
-        <div className="mt-auto flex items-center gap-1.5 pt-2.5">
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2.5">
           <div className="shrink-0 whitespace-nowrap text-[13px] font-black leading-none text-[#f47b0b] sm:text-xl">{product.price}</div>
-          <button type="button" onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="ml-auto inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[#86a51d] px-3 py-2 text-[10px] font-black text-black sm:min-h-11 sm:px-4 sm:py-2.5 sm:text-sm">
+          <button type="button" disabled={product.comingSoon} onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="ml-auto inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[#86a51d] px-3 py-2 text-[10px] font-black text-black sm:min-h-11 sm:px-4 sm:py-2.5 sm:text-sm">
             <Plus size={15} strokeWidth={3} /> Adicionar
           </button>
         </div>
@@ -2056,6 +2120,12 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
   const [purchaseMode, setPurchaseMode] = useState<"combo" | "individual">("individual");
   const [selectedComboQuantity, setSelectedComboQuantity] = useState<number | null>(null);
   const isMealLine = id === "cardapio" || id === "performance" || id === "tradicional";
+  useEffect(() => {
+    const node = document.getElementById(id);
+    const open = () => { setExpanded(true); setPurchaseMode("individual"); };
+    node?.addEventListener("nf:open",open);
+    return () => node?.removeEventListener("nf:open",open);
+  },[id]);
   const comboLineIndex = id === "performance" ? 1 : id === "tradicional" ? 2 : 0;
   const lineCombo = comboOptions[comboLineIndex];
   const visibleProducts = expanded ? products : products.slice(0, 3);
@@ -2216,8 +2286,8 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
 }
 
 export default function Home() {
-  const [bannerIndex, setBannerIndex] = useState(0);
-  const [bannerPaused,setBannerPaused]=useState(false);
+  useStorefront();
+  const [checkout,setCheckout] = useState(false);
   const [catalogRetry,setCatalogRetry]=useState(0);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const [juiceShowcaseIndex, setJuiceShowcaseIndex] = useState(0);
@@ -2289,15 +2359,7 @@ export default function Home() {
     return Number.isFinite(price) && price > 0 ? price : null;
   };
 
-  const bannerSlides = [
-    { image: "/images/nutrifit-banner-1-fit.png", eyebrow: "Nutrifit • Juiz de Fora", title: "Sua semana resolvida. Sua alimentação em dia.", text: "Escolha suas marmitas favoritas, organize sua rotina e receba em casa em Juiz de Fora.", cta: "Montar meu combo", href: "#combos", source: "banner_cardapio" },
-    { image: "/images/nutrifit-banner-2-tradicional.png", eyebrow: "Linha FIT • 350 g", title: "Comida de verdade para quem quer comer bem.", text: "Opções equilibradas para variar sua rotina sem abrir mão do sabor.", cta: "Conhecer a FIT", href: "#cardapio", source: "banner_fit" },
-    { image: "/images/nutrifit-banner-3-plano.png", eyebrow: "Plano alimentar personalizado", title: "Você traz o plano. A Nutrifit prepara as refeições.", text: "Marmitas personalizadas de acordo com suas metas e orientação nutricional.", cta: "Saiba como funciona", href: "#plano-alimentar", source: "banner_nutricionista", benefits: [
-      { label: "Alimentação planejada", icon: "apple" },
-      { label: "Suporte às suas metas", icon: "dumbbell" },
-      { label: "Mais saúde e resultados", icon: "clipboard" },
-    ] },
-  ] as const;
+
 
   useEffect(() => {
     try {
@@ -2328,13 +2390,7 @@ export default function Home() {
     } catch {}
   }, [cartHydrated, orderItems]);
 
-  useEffect(() => {
-    if(bannerPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      if(!document.hidden) setBannerIndex((current) => (current + 1) % bannerSlides.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [bannerSlides.length,bannerPaused]);
+
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -2349,6 +2405,7 @@ export default function Home() {
   }, []);
 
   const addPlanToOrder = (items: OrderItem[]) => {
+    commerce("add_to_cart", items);
     trackClick("monthly_plan_added","monthly_plan");
     setOrderItems((current) => {
       const next = [...current];
@@ -2364,6 +2421,7 @@ export default function Home() {
     setOrderOpen(true);
   };
   const [orderOpen, setOrderOpen] = useState(false);
+  useEffect(() => { if(!orderOpen || !orderItems.length) setCheckout(false); },[orderOpen, orderItems.length]);
   const transferHandled=useRef(false);
   useEffect(()=>{if(!cartHydrated||catalogProductState.status!=="ready"||transferHandled.current)return;try{const raw=sessionStorage.getItem("nutrifit360_cart_transfer");if(!raw)return;transferHandled.current=true;const rows=JSON.parse(raw);sessionStorage.removeItem("nutrifit360_cart_transfer");if(!Array.isArray(rows))return;const incoming:OrderItem[]=[];for(const row of rows.slice(0,100)){if(!row||typeof row.id!=="string"||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>100)continue;const p=catalogProductState.products.find(p=>p.id===row.id);if(!p||p.comingSoon||!Number.isFinite(parseMoney(p.price))||parseMoney(p.price)<=0)continue;incoming.push({name:p.name,line:p.line,weight:p.weight,price:parseMoney(p.price),quantity:row.quantity});}if(!incoming.length)return;setOrderItems(current=>{const next=current.map(x=>({...x}));for(const item of incoming){const old=next.find(x=>x.name===item.name&&x.line===item.line);if(old){old.quantity+=item.quantity;old.price=item.price;}else next.push(item);}return next;});setOrderOpen(true);trackClick("cart_open","nutrifit360");}catch{}},[cartHydrated,catalogProductState.status,catalogProductState.products]);
   const [orderCaptureError, setOrderCaptureError] = useState(false);
@@ -2570,11 +2628,13 @@ export default function Home() {
     }
     if(!valid.length){setRepeatNotice("Os produtos anteriores não estão disponíveis. Escolha novas opções no cardápio.");return;}
     if(orderItems.length){setRepeatNotice("Seu carrinho já contém produtos. Finalize ou esvazie o carrinho antes de repetir a seleção.");return;}
+    commerce("add_to_cart", valid);
     setOrderItems(valid);setRepeatNotice(unavailable?"Alguns produtos não estão mais disponíveis. Confira os itens e preços atuais.":"Confira os produtos e preços atuais antes de finalizar.");
     trackClick("repeat_selection","local_device");setOrderOpen(true);
   };
   const addToOrder = (product: Product) => {
     if (catalogProductState.status !== "ready" || product.comingSoon || !Number.isFinite(parseMoney(product.price)) || parseMoney(product.price)<=0) return;
+    commerce("add_to_cart", [{name:product.name,line:product.line,price:parseMoney(product.price)}], parseMoney(product.price));
     trackClick("add_to_cart",product.line);
     setOrderItems((current) => {
       const found = current.find((item) => item.name === product.name);
@@ -2588,6 +2648,7 @@ export default function Home() {
         !catalogJuices300.some((item) => item.name === snackJuice) ||
         !catalogFruits.some((item) => item.name === snackFruit)) return;
     const configuredName = "Nutrifit Snack Box — " + snackSandwich + " — " + snackJuice + " — " + snackFruit;
+    commerce("add_to_cart", [{name:catalogSnackBox.name,line:"Snack Box",price:parseMoney(catalogSnackBox.price)}],parseMoney(catalogSnackBox.price));
     setOrderItems((current) => {
       const found = current.find((item) => item.name === configuredName);
       if (found) return current.map((item) => item.name === configuredName ? { ...item, price: parseMoney(catalogSnackBox.price), quantity: item.quantity + 1 } : item);
@@ -2597,6 +2658,7 @@ export default function Home() {
   };
   const addComplementToOrder = (product: ComplementOption) => {
     if (catalogProductState.status !== "ready" || product.price === null || !Number.isFinite(product.price) || product.price<=0) return;
+    commerce("add_to_cart", [{name:product.name,line:product.category,price:product.price}],product.price);
     trackClick("cart_complement_added",product.category);
     const weight = product.name.includes("300 ml") ? "300 ml" : product.name.includes("500 ml") ? "500 ml" : product.category === "SANDUÍCHES" ? "1 un" : "porção";
     setOrderItems((current) => {
@@ -2611,7 +2673,7 @@ export default function Home() {
     ...catalogComboComplements.filter((item) => item.category === "SANDUÍCHES").slice(0, 2),
     ...catalogComboComplements.filter((item) => item.category === "FRUTAS").slice(0, 3),
   ].filter((item) => item.price !== null && !orderItems.some((ordered) => ordered.name === item.name));
-  const changeOrderQty = (name: string, delta: number) => setOrderItems((items) => items.map((item) => item.name === name ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item));
+  const changeOrderQty = (name: string, delta: number) => { const item=orderItems.find(x=>x.name===name); if(item && delta>0) commerce("add_to_cart",[{...item,quantity:delta}],item.price*delta); setOrderItems((items) => items.map((item) => item.name === name ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item)); };
   const removeOrderItem = (name: string) => setOrderItems((items) => items.filter((item) => item.name !== name));
   const shareVisualOrder = async () => {
     const canvas = document.createElement("canvas");
@@ -2716,6 +2778,7 @@ export default function Home() {
   };
 
   const sendFullOrder = async () => {
+    if (preview) return;
     if (!customerName.trim()) { setCustomerNameError("Informe seu nome para continuar."); return; }
     if (orderPhoneDigits.length < 10) { setCustomerPhoneError("Informe um WhatsApp válido com DDD."); return; }
     setCustomerNameError(""); setCustomerPhoneError("");
@@ -2813,6 +2876,7 @@ export default function Home() {
         throw new Error(typeof result.error === "string" ? result.error : "Falha ao registrar o pedido.");
       }
 
+      commerce("purchase", orderItems, Number(result.total), result.order_code);
       trackClick("order_registered","cart");
       if (couponDiscount > 0 && appliedCoupon) {
         setAppliedCoupon(null);
@@ -2903,7 +2967,7 @@ export default function Home() {
   useEffect(() => {
     let recorded = false;
     function recordVisit() {
-      if (recorded || !hasAnalyticsConsent()) return;
+      if (preview || recorded || !hasAnalyticsConsent()) return;
       recorded = true;
       try {
         const acquisition = getAcquisitionData();
@@ -2933,6 +2997,7 @@ export default function Home() {
   }, []);
 
   const saveProfile = async () => {
+    if (preview) { window.alert("Prévia • cadastro desativado."); return; }
     const name = profileName.trim();
     const phone = profilePhone.replace(/\D/g, "");
     const email = profileEmail.trim().toLowerCase();
@@ -3004,8 +3069,8 @@ export default function Home() {
       : product.line === "PERFORMANCE" ? "performance"
       : product.line === "SALADAS" ? "saladas"
       : product.line === "TRADICIONAL" ? "tradicional"
-      : "sucos";
-    window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+      : product.line === "SANDUÍCHES" ? "sanduiches" : product.line === "SNACK BOX" ? "snack-box" : "sucos";
+    reveal(target);
   };
 
   const openComboBuilder = (line?: string) => {
@@ -3022,7 +3087,13 @@ export default function Home() {
   };
 
   return (
-    <main className={`min-h-screen bg-[#080a07] text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
+    <main onClick={e=>{
+      const anchor = (e.target as Element).closest('a[href^="#"]');
+      if (anchor && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        const hash = anchor.getAttribute("href")!;
+        if (hash === location.hash) { e.preventDefault(); reveal(hash.slice(1)); }
+      }
+    }} className={`nf-shop min-h-screen bg-[#080a07] text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050605]/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-1 px-2 sm:h-[80px] sm:gap-2 sm:px-4 md:h-[82px] md:gap-5 md:px-7">
           <a href="#inicio" aria-label="Nutrifit — início" className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2.5">
@@ -3043,7 +3114,7 @@ export default function Home() {
             </div>
             <a href="#combos" className="text-sm font-black text-white/85 hover:text-white">COMBOS</a>
             <a href="#planos-mensais" className="text-sm font-black text-white/85 hover:text-white">PLANOS</a>
-            <a href="#sanduiches" className="text-sm font-black text-white/85 hover:text-white">SANDUÍCHES</a>
+            <a href="/combo-five-plus" className="text-sm font-black text-white/85 hover:text-white">FIVE PLUS</a>
             <a href="#b2b" className="text-sm font-black text-white/85 hover:text-white">EMPRESAS</a>
           </nav>
 
@@ -3100,39 +3171,44 @@ export default function Home() {
         </div>}
       </header>
 
-      <section id="inicio" className="border-b border-white/10 bg-[#080a07]">
-  <div className="relative min-h-[400px] overflow-hidden sm:min-h-[430px] md:min-h-[500px]">
-    {bannerSlides.map((slide, index) => (
-      <div key={slide.source} className={`absolute inset-0 transition-opacity duration-700 ${index === bannerIndex ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden={index !== bannerIndex}>
-        <Image src={slide.image} alt="" aria-hidden="true" fill sizes="100vw" quality={72} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} className="object-cover" style={{ objectPosition: index === 0 ? "72% center" : index === 1 ? "58% center" : "45% center" }} />
-        <a
-          href={slide.href}
-          onClick={() => trackClick("banner_cta_click", slide.source)}
-          className="absolute inset-0 z-10 flex items-center bg-[linear-gradient(90deg,#000_0%,#000_38%,rgba(0,0,0,.72)_54%,rgba(0,0,0,.18)_76%,transparent_100%)]"
-          aria-label={slide.title}
-        >
-          <div className="max-w-xl px-5 py-9 sm:px-7 sm:py-10 md:px-14">
-            <div className="text-xs font-black uppercase tracking-[.2em] text-[#ff5a00]">{slide.eyebrow}</div>
-            <h1 className="mt-3 text-[2rem] font-black leading-[1.05] text-[#ff5a00] sm:text-4xl md:text-5xl">{slide.title}</h1>
-            <div className="mt-4 max-w-lg rounded-xl bg-gradient-to-r from-black/85 via-black/65 to-transparent px-3 py-2"><p className="text-sm leading-6 text-white md:text-base">{slide.text}</p></div>
-            <span className={`mt-6 inline-flex rounded-full px-6 py-3.5 font-black transition ${index === 0 ? "bg-[#f47b0b] text-black" : "border border-white/75 bg-black/20 text-white"}`}>{index === 0 ? "Montar meu combo" : index === 1 ? "Ver cardápio FIT" : slide.cta} <ArrowRight className="ml-2" size={18} /></span>
-          </div>
-        </a>
-      </div>
-    ))}
-    <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
-      {bannerSlides.map((slide, index) => (
-        <button key={slide.source} type="button" onClick={() => setBannerIndex(index)} aria-label={`Ir para banner ${index + 1}`} aria-current={index === bannerIndex ? "true" : undefined} style={{ minHeight: 44, minWidth: 44 }} className="flex h-11 w-11 items-center justify-center bg-transparent p-0">
-          <span aria-hidden="true" className={`block h-2 rounded-full transition-all ${index === bannerIndex ? "w-8 bg-[#86a51d]" : "w-2 bg-white/45"}`} />
-        </button>
-      ))}
-    </div>
-    <button type="button" onClick={()=>setBannerPaused(v=>!v)} aria-label={bannerPaused?"Retomar slides":"Pausar slides"} className="absolute bottom-5 right-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-black/70 text-sm font-bold text-white">{bannerPaused?"▶":"Ⅱ"}</button>
-    <button type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerSlides.length) % bannerSlides.length)} aria-label="Banner anterior" className="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">‹</button>
-    <button type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerSlides.length)} aria-label="Próximo banner" className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">›</button>
-  </div>
-</section>
-
+      <section id="inicio" className="nf-hero">
+        <Image src="/images/frango-empanado-arroz-com-ervilha-e-cenoura.jpg" alt="Frango empanado assado com arroz, ervilha e cenoura" fill sizes="(max-width:639px) 100vw, 72vw" fetchPriority="high" loading="eager"/>
+        <div className="nf-intro">
+          <h1>Comida de verdade,<em>para todos os</em><em>estilos de vida.</em></h1>
+          <p>Marmitas saudáveis em Juiz de Fora</p>
+          <a href="#categorias" onClick={()=>trackClick("banner_cta_click","experience")}><ShoppingCart size={19}/>Conheça o cardápio <ArrowRight size={18}/></a>
+        </div>
+      </section>
+      <section className="nf-shelf" aria-label="Cardápio NutriFit"><div>
+        <nav id="categorias" aria-label="Categorias do cardápio">
+          {categories.map(([name,href,Icon,weight])=><a key={href} href={href}><Icon size={22} aria-hidden/>{name}{weight && <small>{weight}</small>}</a>)}
+        </nav>
+        <div id="destaques" className="mb-4 flex scroll-mt-24 flex-wrap items-center justify-between gap-1">
+          <h2 className="text-xl font-black tracking-tight sm:text-3xl">Destaques do cardápio</h2>
+          <a href="#cardapio" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#49620c]">Ver cardápio completo <ArrowRight size={16}/></a>
+        </div>
+        {catalogProductState.status==="loading" && <p role="status" className="min-h-64">Carregando cardápio…</p>}
+        {catalogProductState.status==="error" && <button className="min-h-12 underline" onClick={()=>setCatalogRetry(n=>n+1)}>Recarregar cardápio</button>}
+        <div className="nf-grid">
+          {[catalogFit,catalogPerformance,catalogTraditional,catalogSalads].map((line,i)=>{
+            const product=line.find(p=>p.image && !p.comingSoon);
+            if(!product) return null;
+            return <article key={product.line} data-item={product.name} data-line={product.line}>
+              <a href={categories[i+1][1]} aria-label={"Ver linha "+product.line}><img src={product.image} alt="" width="340" height="200" decoding="async" className="h-auto"/></a>
+              <div><small>{product.line} · {product.weight}</small><h3>{product.name}</h3>
+              <strong className="mt-auto text-lg">{product.price}</strong>
+              <button className="nf-buy" aria-label={"Adicionar "+product.name} onClick={()=>addToOrder(product)}><Plus size={18}/> Adicionar</button></div>
+            </article>;
+          })}
+          <a href="/combo-five-plus" className="nf-five"><span className="flex items-center gap-2 text-sm font-bold"><Star size={18}/> Lançamento</span><strong>Combo Five Plus</strong><p>Duas marmitas, suco, minibaguete e frutas.</p><span className="flex items-center gap-2 font-bold">Conhecer <ArrowRight size={18}/></span></a>
+        </div>
+      </div></section>
+      <span role="status" className="sr-only">{orderCount} itens no carrinho</span>
+      {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav className="nf-dock" aria-label="Navegação principal">
+        <a href="#inicio"><House/>Início</a><a href="#categorias"><LayoutGrid/>Cardápio</a>
+        <button onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}}><ShoppingCart/>Carrinho {orderCount || ""}</button>
+        <a href="#combos"><Boxes/>Combos</a><button onClick={openProfile}><UserRound/>Conta</button>
+      </nav>}
       <section aria-label="Consulta de entrega por CEP" className="border-b border-white/10 bg-[#10140d]">
         <div className="mx-auto grid max-w-7xl gap-3 px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6 md:px-8">
           <div>
@@ -3161,7 +3237,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div id="combos" className="scroll-mt-24">
+      <div className="scroll-mt-24">
         <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6"><a href="/area" onClick={()=>trackClick("nutrifit360_intro","storefront")} className="flex items-center gap-3 rounded-2xl border border-[#86a51d]/40 bg-[#151a10] p-3"><HeartPulse className="shrink-0 text-[#b6d76a]" size={28}/><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-white">Nutrifit 360° • Seu aplicativo fitness</strong><span className="block text-xs text-white/70">Registre seus treinos, acompanhe a alimentação e compre suas refeições.</span></span><ChevronDown className="-rotate-90 shrink-0 text-[#b6d76a]" size={18}/></a></section>
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8" aria-label="Combos Nutrifit">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4">
@@ -3169,7 +3245,7 @@ export default function Home() {
           <button type="button" onClick={()=>{trackClick("club_offer_click","growth_top");openProfile();}} className="min-h-11 rounded-full bg-[#f47b0b] px-4 py-2 text-sm font-black text-black">Quero meu benefício</button>
         </div>
         {repeatItems.length>0&&<div className="mt-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-lg font-black">Quer repetir sua última seleção?</p><p className="text-xs text-white/65">Neste navegador • preços e disponibilidade atualizados.</p></div><button type="button" disabled={catalogProductState.status!=="ready"} onClick={repeatLastSelection} className="min-h-11 rounded-full bg-[#86a51d] px-4 py-2 text-sm font-black text-black disabled:opacity-40">Repetir seleção</button></div><button type="button" onClick={()=>{setRepeatItems([]);setRepeatNotice("");try{window.localStorage.removeItem("nutrifit_repeat_products_v1");}catch{}}} className="mt-2 text-xs text-white/65 underline">Esquecer seleção neste navegador</button>{repeatNotice&&<p role="status" className="mt-2 text-xs text-[#b6d76a]">{repeatNotice}</p>}</div>}
-        <div className="mt-6"><p className="text-xs font-black uppercase tracking-widest text-[#86a51d]">Organize sua alimentação</p><h2 className="mt-1 text-2xl font-black sm:text-4xl">Monte seu combo de marmitas</h2><p className="mt-2 text-sm text-white/70">Escolha a linha, a quantidade e os sabores que você mais gosta.</p></div>
+        <div id="combos" className="mt-6 scroll-mt-24"><p className="text-xs font-black uppercase tracking-widest text-[#86a51d]">Organize sua alimentação</p><h2 className="mt-1 text-2xl font-black sm:text-4xl">Monte seu combo de marmitas</h2><p className="mt-2 text-sm text-white/70">Escolha a linha, a quantidade e os sabores que você mais gosta.</p></div>
         <div className="mt-4 grid grid-cols-3 gap-2" aria-label="Linha do combo">
           {comboOptions.map((option,index)=><button key={option.line} type="button" aria-pressed={featuredLine===index} onClick={()=>{setFeaturedLine(index);}} className={`min-h-12 rounded-xl border px-1 py-2 text-xs font-black sm:text-sm ${featuredLine===index?"border-[#86a51d] bg-[#86a51d] text-black":"border-white/15 bg-white/5 text-white"}`}>{option.line}<span className="block text-[10px] font-semibold">{option.weight}</span></button>)}
         </div>
@@ -3196,7 +3272,7 @@ export default function Home() {
       </div>
 
       <CustomerReviews />
-      <section id="snack-box" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-9 md:px-8">
+      <section data-item="Nutrifit Snack Box" data-line="Snack Box" id="snack-box" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-9 md:px-8">
         <div className="rounded-[1.5rem] border border-[#f47b0b]/35 bg-gradient-to-br from-[#17130d] via-[#0d100c] to-[#10150b] p-4 sm:p-6">
           <div className="mb-5">
             <div className="text-xs font-black uppercase tracking-[.2em] text-[#f47b0b]">Monte do seu jeito</div>
@@ -3264,7 +3340,7 @@ export default function Home() {
       <section id="sucos" className="scroll-mt-[100px] overflow-hidden border-y border-white/10 bg-black">
         <div className="mx-auto max-w-[1500px] px-2 py-3 sm:px-5 sm:py-6 lg:px-7">
           <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[0_24px_90px_rgba(0,0,0,.55)]">
-          <div className="relative isolate min-h-[440px] overflow-hidden bg-black sm:min-h-[590px] lg:min-h-[720px]">
+          <div data-item={juiceFlavors[juiceShowcaseIndex]?.name} data-line="SUCOS" className="relative isolate min-h-[440px] overflow-hidden bg-black sm:min-h-[590px] lg:min-h-[720px]">
             <img key={juiceShowcaseIndex} src={juiceFlavors[juiceShowcaseIndex]?.image || "/images/page-42.jpg"} alt={`Suco Nutrifit ${juiceFlavors[juiceShowcaseIndex]?.name || "Laranja"}`} className="absolute inset-0 -z-20 h-full w-full object-cover object-center brightness-[1.12] contrast-[1.05] saturate-[1.2] transition-opacity duration-500 lg:brightness-100 lg:contrast-100 lg:saturate-100"/>
             <div className="absolute inset-0 -z-10 bg-black/5 lg:bg-black/35"/>
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/40 via-black/15 to-transparent lg:from-black/65 lg:via-black/15 lg:to-black/90"/>
@@ -3421,7 +3497,7 @@ export default function Home() {
                     <div className="border-b border-white/10 bg-[#12150f] px-4 py-2.5 text-[11px] font-bold text-white/45">200 g por porção</div>
                   )}
                   {items.map((item) => (
-                    <div key={item.name} className="flex items-center justify-between gap-3 border-b border-white/5 p-3.5 last:border-b-0">
+                    <div data-line={category} data-item={item.name} key={item.name} className="flex items-center justify-between gap-3 border-b border-white/5 p-3.5 last:border-b-0">
                       <div className="flex min-w-0 items-center gap-3">
                         {item.image ? (
                           <img src={item.image} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" loading="lazy" />
@@ -3598,7 +3674,7 @@ export default function Home() {
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[#0b0e09]/95 px-4 py-3 backdrop-blur sm:px-7 sm:py-4">
               <div className="min-w-0">
                 <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#86a51d]">Seu pedido</div>
-                <h2 id="cart-title" className="mt-1 text-xl font-black sm:text-2xl">Carrinho <span className="text-white/40">• {orderCount}</span></h2>
+                <h2 id="cart-title" className="mt-1 text-xl font-black sm:text-2xl">{checkout ? "Entrega e contato" : "Carrinho"} <span className="text-white/40">• {orderCount}</span></h2>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <button type="button" onClick={() => setOrderOpen(false)} aria-label="Continuar comprando" className="rounded-full border border-white/10 bg-white/5 px-2 py-2.5 text-[10px] font-black text-white/85 sm:px-3.5 sm:text-xs">
@@ -3617,13 +3693,14 @@ export default function Home() {
                     <ShoppingCart size={42} className="mx-auto text-[#86a51d]" />
                     <h3 className="mt-4 text-xl font-black">Seu carrinho está vazio</h3>
                     <p className="mt-2 max-w-xs text-base sm:text-sm leading-6 text-white/45">Escolha suas marmitas, saladas ou sucos e eles aparecerão aqui.</p>
-                    <button type="button" onClick={() => { setOrderOpen(false); document.getElementById("cardapio")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} aria-label="Voltar ao cardápio" className="mt-5 rounded-full bg-[#86a51d] px-5 py-3 font-black text-black">
+                    <button type="button" onClick={() => { setOrderOpen(false); reveal("cardapio"); }} aria-label="Voltar ao cardápio" className="mt-5 rounded-full bg-[#86a51d] px-5 py-3 font-black text-black">
                       Voltar ao cardápio
                     </button>
                   </div>
                 </div>
               ) : (
                 <>
+                  {checkout ? <button className="min-h-11 font-bold text-[#c5df68]" onClick={()=>setCheckout(false)}>← Revisar itens</button> : <>
                   {repeatNotice&&<p role="status" className="mb-3 rounded-xl border border-[#86a51d]/40 p-3 text-sm text-[#b6d76a]">{repeatNotice}</p>}
                   <div className="space-y-3">
                     {orderItems.map((item) => (
@@ -3673,12 +3750,8 @@ export default function Home() {
                   </section>
 
                   {cartSuggestions.length > 0 && (
-                    <section className="mt-6" aria-label="Sugestões para completar o pedido">
-                      <div className="mb-3">
-                        <div className="text-xs font-black uppercase tracking-[.18em] text-[#f47b0b]">Aproveite e adicione</div>
-                        <h3 className="mt-1 text-lg font-black">Complete seu pedido</h3>
-                        <p className="mt-1 text-xs leading-5 text-white/45">Sucos, sanduíches e frutas para acompanhar suas marmitas.</p>
-                      </div>
+                    <details className="mt-6" aria-label="Sugestões para completar o pedido">
+                      <summary className="min-h-11 cursor-pointer font-bold">Adicionar acompanhamentos</summary>
                       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-7 sm:px-7">
                         {cartSuggestions.map((suggestion) => (
                           <article key={suggestion.name} className="w-[154px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-white/[.035]">
@@ -3695,9 +3768,19 @@ export default function Home() {
                           </article>
                         ))}
                       </div>
-                    </section>
+                    </details>
                   )}
 
+                <label className="mb-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#f47b0b]/45 bg-[#171d10] p-3 text-xs shadow-[0_0_0_1px_rgba(244,123,11,.08)]">
+                  <input type="checkbox" checked={isOrderPersonalized} disabled={!orderPersonalizationEnabled} onChange={(event) => setIsOrderPersonalized(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#a7b86a] disabled:opacity-40" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2"><strong className="text-white">Quero adaptar este pedido à minha dieta</strong><strong className="rounded-full bg-[#f47b0b]/15 px-2 py-1 text-[#ffad62]">{orderPersonalizationEnabled ? `+ ${orderPersonalizationPercent}%` : "Indisponível"}</strong></span>
+                    <span className="mt-1 block leading-4 text-white/70">{orderPersonalizationEnabled ? `Adicional de ${orderPersonalizationPercent}% sobre o valor dos produtos (${money(orderPersonalizationExtra)}). O valor é exibido antes da confirmação.` : "A personalização pelo site está temporariamente desativada."}</span>
+                    <span className="mt-1 block text-[11px] font-semibold text-[#b6d76a]">Opcional — sem marcar, o pedido segue pelo preço normal.</span>
+                  </span>
+                </label>
+                  </>}
+                  {checkout && <>
                   <div className="mt-6 rounded-2xl border border-white/10 bg-white/[.025] p-4">
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -3775,20 +3858,14 @@ export default function Home() {
                   <label className="mt-4 block text-xs font-bold text-white/55">Observações do pedido
                     <textarea value={orderNotes} onChange={(event) => setOrderNotes(event.target.value)} rows={3} placeholder="Ex.: preferência de entrega ou observação para o pedido" aria-label="Observações do pedido" className="mt-1.5 w-full resize-none rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-sm outline-none focus:border-[#86a51d]" />
                   </label>
+                <button type="button" onClick={() => void shareVisualOrder()} disabled={!orderItems.length} className="mt-2 inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-white/30 disabled:opacity-30"><Share2 size={14} /> Compartilhar resumo visual</button>
+                  </>}
                 </>
               )}
             </div>
 
             {orderItems.length > 0 && (
               <div className="sticky bottom-0 z-10 border-t border-white/10 bg-[#080a07]/[.98] px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_35px_rgba(0,0,0,.35)] backdrop-blur sm:px-7 sm:pt-5 sm:pb-7">
-                <label className="mb-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#f47b0b]/45 bg-[#171d10] p-3 text-xs shadow-[0_0_0_1px_rgba(244,123,11,.08)]">
-                  <input type="checkbox" checked={isOrderPersonalized} disabled={!orderPersonalizationEnabled} onChange={(event) => setIsOrderPersonalized(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#a7b86a] disabled:opacity-40" />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2"><strong className="text-white">Quero adaptar este pedido à minha dieta</strong><strong className="rounded-full bg-[#f47b0b]/15 px-2 py-1 text-[#ffad62]">{orderPersonalizationEnabled ? `+ ${orderPersonalizationPercent}%` : "Indisponível"}</strong></span>
-                    <span className="mt-1 block leading-4 text-white/70">{orderPersonalizationEnabled ? `Adicional de ${orderPersonalizationPercent}% sobre o valor dos produtos (${money(orderPersonalizationExtra)}). O valor é exibido antes da confirmação.` : "A personalização pelo site está temporariamente desativada."}</span>
-                    <span className="mt-1 block text-[11px] font-semibold text-[#b6d76a]">Opcional — sem marcar, o pedido segue pelo preço normal.</span>
-                  </span>
-                </label>
                 <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.035] px-3 py-2 text-xs">
                   <span className="text-white/55">{orderDiscount > 0 ? (couponDiscount > 0 ? "Cupom aplicado" : "Desconto Nutrifit") : "Descontos"}</span>
                   <strong className={orderDiscount > 0 ? "text-[#86a51d]" : "text-white/65"}>{orderDiscount > 0 ? "-" + money(orderDiscount) : appliedCoupon ? "Verifique o mínimo do cupom" : "Nenhum desconto aplicado"}</strong>
@@ -3802,14 +3879,20 @@ export default function Home() {
                   <span className="text-base font-black sm:text-lg">Total</span><strong className="text-2xl font-black text-[#86a51d] sm:text-3xl">{money(orderGrandTotal)}</strong>
                 </div>
                 
-                <button type="button" onClick={() => void shareVisualOrder()} disabled={!orderItems.length} className="mt-2 inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-white/30 disabled:opacity-30"><Share2 size={14} /> Compartilhar resumo visual</button>
-                <button type="button" onClick={sendFullOrder} disabled={!canFinalizeOrder || fullOrderSubmitting} aria-busy={fullOrderSubmitting} aria-label="Finalizar pedido no WhatsApp" className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3 font-black text-black transition disabled:cursor-not-allowed disabled:opacity-30 sm:mt-3 sm:min-h-14 sm:py-4">
-                  {fullOrderSubmitting ? <><Loader2 size={18} className="animate-spin" /> Enviando pedido...</> : <>Finalizar no WhatsApp <ArrowRight size={18} /></>}
+                {!checkout ? <button type="button" className="nf-buy mt-3" disabled={orderHasUnverifiedPrices || orderSubtotal < MIN_ORDER_VALUE} onClick={e=>{
+                  commerce("begin_checkout",orderItems,orderGrandTotal);
+                  setCheckout(true);
+                  const dialog=e.currentTarget.closest("aside");
+                  requestAnimationFrame(()=>dialog?.querySelector<HTMLInputElement>('input[autocomplete="postal-code"]')?.focus());
+                }}>{orderSubtotal<MIN_ORDER_VALUE ? "Faltam "+money(MIN_ORDER_VALUE-orderSubtotal)+" para o mínimo" : "Continuar para entrega"}</button> : <>
+                <button type="button" onClick={sendFullOrder} disabled={preview || !canFinalizeOrder || fullOrderSubmitting} aria-busy={fullOrderSubmitting} aria-label="Finalizar pedido no WhatsApp" className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3 font-black text-black transition disabled:cursor-not-allowed disabled:opacity-30 sm:mt-3 sm:min-h-14 sm:py-4">
+                  {preview ? "Prévia • envio desativado" : fullOrderSubmitting ? <><Loader2 size={18} className="animate-spin" /> Enviando pedido...</> : <>Finalizar no WhatsApp <ArrowRight size={18} /></>}
                 </button>
+                </>}
                 {orderHasUnverifiedPrices && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Um ou mais itens do carrinho não têm preço confirmado no catálogo atual. Atualize o cardápio ou remova e adicione novamente o item antes de finalizar.</div>}
                 {orderCaptureError && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Não foi possível confirmar o registro do pedido. Seu carrinho foi mantido. Tente novamente ou fale com a equipe antes de pagar.</div>}
-                {!orderCustomerReady && <button type="button" onClick={()=>document.getElementById("cart-customer-details")?.scrollIntoView({behavior:"smooth",block:"center"})} className="mt-2 w-full text-center text-xs font-bold text-[#ef9b55] underline underline-offset-4">Preencha nome e WhatsApp para finalizar</button>}
-                {orderCustomerReady && !orderDeliveryReady && <div className="mt-2 text-center text-xs text-[#ef9b55]">Calcule a entrega pelo CEP para continuar.</div>}
+                {checkout && !orderCustomerReady && <button type="button" onClick={()=>document.getElementById("cart-customer-details")?.scrollIntoView({behavior:"smooth",block:"center"})} className="mt-2 w-full text-center text-xs font-bold text-[#ef9b55] underline underline-offset-4">Preencha nome e WhatsApp para finalizar</button>}
+                {checkout && orderCustomerReady && !orderDeliveryReady && <div className="mt-2 text-center text-xs text-[#ef9b55]">Calcule a entrega pelo CEP para continuar.</div>}
               </div>
             )}
           </aside>
@@ -3909,8 +3992,8 @@ export default function Home() {
               {profileStatus === "error" && <div className="mt-4 rounded-2xl border border-[#f47b0b]/30 bg-[#17120c] p-4 text-sm text-white/65">Não foi possível concluir o cadastro agora. Tente novamente.</div>}
               {profileStatus === "success" && <div className="mt-4 rounded-2xl border border-[#86a51d]/30 bg-[#86a51d]/10 p-4 text-sm text-[#b6d76a]">Cadastro concluído! Você tem R$ 10 de desconto na sua primeira compra.</div>}
 
-              <button type="button" onClick={() => void saveProfile()} disabled={profileStatus === "saving" || !profileName.trim() || (profileContactMethod === "whatsapp" ? profilePhone.replace(/\D/g, "").length < 10 : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileEmail.trim()))} aria-busy={profileStatus === "saving"} className="mt-5 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black disabled:opacity-40">
-                {profileStatus === "saving" ? <><Loader2 size={17} className="animate-spin" /> Salvando...</> : "Salvar cadastro"}
+              <button type="button" onClick={() => void saveProfile()} disabled={preview || profileStatus === "saving" || !profileName.trim() || (profileContactMethod === "whatsapp" ? profilePhone.replace(/\D/g, "").length < 10 : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileEmail.trim()))} aria-busy={profileStatus === "saving"} className="mt-5 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black disabled:opacity-40">
+                {preview ? "Prévia • cadastro desativado" : profileStatus === "saving" ? <><Loader2 size={17} className="animate-spin" /> Salvando...</> : "Salvar cadastro"}
               </button>
             </div>
           </section>
@@ -3994,12 +4077,12 @@ export default function Home() {
       </section>
 
       {!orderOpen && orderCount>0 && !searchOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-[91] border-t border-[#86a51d]/40 bg-[#080a07]/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
+        <div className="hidden sm:block fixed inset-x-0 bottom-0 z-[91] border-t border-[#86a51d]/40 bg-[#080a07]/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
           <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} className="mx-auto flex min-h-12 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-[#86a51d] px-4 py-2 text-left text-black sm:min-w-[280px]"><ShoppingBag size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
         </div>
       )}
       {!orderOpen && (
-        <div className={`fixed right-4 z-[90] flex flex-col items-end sm:bottom-6 sm:right-6 ${orderCount>0?"bottom-24":"bottom-5"}`}>
+        <div className={`nf-help fixed right-4 z-[90] flex flex-col items-end sm:bottom-6 sm:right-6 ${orderCount>0?"bottom-24":"bottom-5"}`}>
           {contactMenuOpen && (
             <div className="mb-3 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-[#10130d]/[.98] p-2.5 shadow-[0_16px_48px_rgba(0,0,0,.6)] backdrop-blur-xl" role="dialog" aria-label="Opções de atendimento">
               <div className="flex items-center justify-between px-2 pb-2.5 pt-1">
