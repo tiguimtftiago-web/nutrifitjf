@@ -140,20 +140,20 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-[#080a07] text-white">
+    <main className="nf-store min-h-screen bg-(--shop-base) text-white">
       <header className="border-b border-white/10 bg-black/70">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5">
           <Link href="/" className="flex items-center gap-3 font-black tracking-wide">
-            <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-9 w-9 object-contain" />
+            <img src="/images/nf-loja.svg" alt="" className="h-9 w-9 object-contain" />
             NUTRIFIT
           </Link>
-          <Link href="/" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-white/75 transition hover:border-[#a7b86a] hover:text-white">
+          <Link href="/" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-white/75 transition hover:border-(--shop-olive) hover:text-white">
             Voltar ao site
           </Link>
         </div>
       </header>
       <article className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
-        <p className="text-xs font-black uppercase tracking-[.22em] text-[#a7b86a]">Transparência e proteção de dados</p>
+        <p className="text-xs font-black uppercase tracking-[.22em] text-(--shop-leaf)">Transparência e proteção de dados</p>
         <h1 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">Política de Privacidade</h1>
         <p className="mt-3 text-sm text-white/50">Nutrifit · Última atualização: 1º de dezembro de 2026</p>
         <p className="mt-7 text-base leading-7 text-white/70">
@@ -162,7 +162,7 @@ export default function PrivacyPage() {
         <div className="mt-9 space-y-7">
           {sections.map((section) => (
             <section key={section.title} className="rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-7">
-              <h2 className="text-lg font-black text-[#d9e5b2]">{section.title}</h2>
+              <h2 className="text-lg font-black text-(--shop-leaf)">{section.title}</h2>
               <div className="mt-4 space-y-3 text-sm leading-6 text-white/70">
                 {section.body.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
@@ -171,11 +171,11 @@ export default function PrivacyPage() {
             </section>
           ))}
         </div>
-        <div className="mt-9 rounded-2xl border border-[#a7b86a]/25 bg-[#a7b86a]/[.06] p-5 text-sm leading-6 text-white/70">
+        <div className="mt-9 rounded-2xl border border-(--shop-olive)/25 bg-(--shop-olive)/[.06] p-5 text-sm leading-6 text-white/70">
           Para solicitações relacionadas aos seus dados pessoais, entre em contato pelo e-mail{" "}
-          <a className="font-bold text-[#d9e5b2] underline underline-offset-4" href="mailto:NutriFit.cozinhajf@gmail.com">NutriFit.cozinhajf@gmail.com</a>{" "}
+          <a className="font-bold text-(--shop-leaf) underline underline-offset-4" href="mailto:NutriFit.cozinhajf@gmail.com">NutriFit.cozinhajf@gmail.com</a>{" "}
           ou pelo WhatsApp{" "}
-          <a className="font-bold text-[#d9e5b2] underline underline-offset-4" href="https://wa.me/5532998030038">(32) 99803-0038</a>.
+          <a className="font-bold text-(--shop-leaf) underline underline-offset-4" href="https://wa.me/5532998030038">(32) 99803-0038</a>.
         </div>
       </article>
       <footer className="border-t border-white/10 px-5 py-6 text-center text-xs text-white/35">

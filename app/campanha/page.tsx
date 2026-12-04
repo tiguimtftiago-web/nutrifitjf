@@ -12,23 +12,23 @@ const lines = [
 
 export default function CampanhaNutrifitPage() {
   return (
-    <main className="campaign-page">
+    <main className="nf-store campaign-page">
       <style jsx global>{`
         * { box-sizing: border-box; }
-        .campaign-page { background: #0b0c09; color: #fff; min-height: 100vh; font-family: Arial, Helvetica, sans-serif; }
+        .campaign-page { background: var(--shop-base); color: #fff; min-height: 100vh; font-family: inherit; }
         .campaign-wrap { width: min(1180px, calc(100% - 36px)); margin: 0 auto; }
         .campaign-nav { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:18px 0; border-bottom:1px solid #292b25; }
-        .campaign-brand { font-weight:900; font-size:clamp(23px,3vw,34px); letter-spacing:-1.4px; color:#a7cc32; }
-        .campaign-brand span { color:#ff6715; }
+        .campaign-brand { font-weight:900; font-size:clamp(23px,3vw,34px); letter-spacing:-1.4px; color:var(--shop-leaf); }
+        .campaign-brand span { color:var(--shop-apricot); }
         .campaign-tag { font-size:10px; letter-spacing:3px; color:#ddd; display:block; margin-top:2px; }
         .campaign-btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:15px 20px; border-radius:999px; font-weight:800; text-decoration:none; transition:transform .15s ease, filter .15s ease; }
         .campaign-btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
-        .campaign-btn-green { background:#168d28; color:#fff; border:1px solid #5cce35; }
-        .campaign-btn-orange { background:#ff6715; color:#fff; border:1px solid #ff9b37; }
+        .campaign-btn-green { background:var(--shop-olive); color:#fff; border:1px solid var(--shop-olive); }
+        .campaign-btn-orange { background:var(--shop-orange); color:black; border:1px solid #ff9b37; }
         .campaign-hero { display:grid; grid-template-columns:.9fr 1.1fr; gap:28px; align-items:center; padding:54px 0 46px; }
-        .campaign-eyebrow { color:#a7cc32; font-weight:800; letter-spacing:2px; text-transform:uppercase; font-size:12px; }
+        .campaign-eyebrow { color:var(--shop-leaf); font-weight:800; letter-spacing:2px; text-transform:uppercase; font-size:12px; }
         .campaign-title { font-size:clamp(42px,6vw,76px); line-height:.97; letter-spacing:-3px; margin:15px 0 18px; font-weight:950; text-transform:uppercase; }
-        .campaign-title .green { color:#a7cc32; } .campaign-title .orange { color:#ff6715; }
+        .campaign-title .green { color:var(--shop-leaf); } .campaign-title .orange { color:var(--shop-apricot); }
         .campaign-lead { color:#e3e4dd; font-size:clamp(16px,2vw,19px); line-height:1.65; max-width:500px; }
         .campaign-benefits { display:flex; flex-wrap:wrap; gap:15px; margin:25px 0 28px; color:#e5e6e0; font-size:13px; }
         .campaign-benefits span { display:flex; align-items:center; gap:7px; }
@@ -36,23 +36,23 @@ export default function CampanhaNutrifitPage() {
         .campaign-hero-image img { width:100%; height:100%; min-height:390px; position:absolute; inset:0; object-fit:cover; }
         .campaign-image-overlay { position:absolute; inset:35% 0 0; background:linear-gradient(transparent,rgba(0,0,0,.78)); }
         .campaign-image-caption { position:absolute; bottom:22px; left:24px; right:24px; font-size:clamp(20px,2.7vw,31px); font-weight:800; line-height:1.15; }
-        .campaign-lines { background:#f6f4ec; color:#191b15; padding:30px 0 34px; }
+        .campaign-lines { background:var(--shop-base); color:var(--shop-cream); padding:30px 0 34px; }
         .campaign-section-title { font-size:clamp(27px,4vw,42px); line-height:1.05; font-weight:900; margin:0 0 8px; letter-spacing:-1px; }
-        .campaign-section-copy { color:#62665a; line-height:1.6; margin:0 0 22px; }
+        .campaign-section-copy { color:var(--shop-leaf); line-height:1.6; margin:0 0 22px; }
         .campaign-line-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-        .campaign-line-card { background:#fff; border-radius:18px; overflow:hidden; border:1px solid #e8e5d9; }
+        .campaign-line-card { background:var(--shop-panel); border-radius:var(--shop-radius); overflow:hidden; border:1px solid var(--shop-rule); }
         .campaign-line-card img { width:100%; height:190px; display:block; object-fit:cover; }
         .campaign-line-body { padding:18px; }
         .campaign-line-body h3 { font-size:23px; margin:0 0 7px; font-weight:900; }
-        .campaign-line-body p { margin:0 0 17px; line-height:1.5; color:#5d6056; }
-        .campaign-line-body a { display:inline-flex; gap:8px; align-items:center; color:#176f24; font-weight:800; text-decoration:none; }
+        .campaign-line-body p { margin:0 0 17px; line-height:1.5; color:var(--shop-leaf); }
+        .campaign-line-body a { display:inline-flex; gap:8px; align-items:center; color:var(--shop-apricot); font-weight:800; text-decoration:none; }
         .campaign-reasons { padding:42px 0; }
         .campaign-reasons-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:25px; }
-        .campaign-reason { border:1px solid #2d3027; background:#11130f; border-radius:16px; padding:20px; }
-        .campaign-reason svg { color:#a7cc32; }
+        .campaign-reason { border:1px solid #2d3027; background:var(--shop-base); border-radius:16px; padding:20px; }
+        .campaign-reason svg { color:var(--shop-leaf); }
         .campaign-reason h3 { margin:13px 0 7px; font-size:17px; }
         .campaign-reason p { color:#bfc2b6; font-size:14px; line-height:1.55; margin:0; }
-        .campaign-cta { background:linear-gradient(115deg,#202714,#11130f 60%,#27170e); border:1px solid #3a4228; border-radius:24px; padding:clamp(24px,5vw,48px); margin:0 auto 45px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+        .campaign-cta { background:linear-gradient(115deg,#202714,var(--shop-base) 60%,#27170e); border:1px solid #3a4228; border-radius:24px; padding:clamp(24px,5vw,48px); margin:0 auto 45px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
         .campaign-cta h2 { font-size:clamp(27px,4vw,43px); line-height:1.08; margin:0 0 12px; letter-spacing:-1px; }
         .campaign-cta p { color:#d0d2c8; line-height:1.6; margin:0; max-width:620px; }
         .campaign-footer { border-top:1px solid #292b25; padding:24px 0; color:#bfc2b6; font-size:13px; }
@@ -131,8 +131,8 @@ export default function CampanhaNutrifitPage() {
 
       <footer className="campaign-footer">
         <div className="campaign-wrap" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12 }}>
-          <span><strong style={{ color: "#a7cc32" }}>NUTRI<span style={{ color: "#ff6715" }}>FIT</span></strong> · Comida de verdade</span>
-          <span>Juiz de Fora – MG · <a href="/" style={{ color: "#a7cc32" }}>Visitar a loja</a></span>
+          <span><strong style={{ color: "var(--shop-leaf)" }}>NUTRI<span style={{ color: "var(--shop-apricot)" }}>FIT</span></strong> · Comida de verdade</span>
+          <span>Juiz de Fora – MG · <a href="/" style={{ color: "var(--shop-leaf)" }}>Visitar a loja</a></span>
         </div>
       </footer>
     </main>

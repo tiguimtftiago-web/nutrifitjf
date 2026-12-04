@@ -1,8 +1,8 @@
 "use client";
 
-import "./experience.css";
+
 import { commerce, preview } from "./storeEvents";
-import { House, LayoutGrid, Sandwich, CupSoda, Boxes, Star, Package, CookingPot } from "lucide-react";
+import { Pause, Play, ChevronLeft, ChevronRight, House, LayoutGrid, Sandwich, CupSoda, Boxes, Star, Package, CookingPot } from "lucide-react";
 import { activeComboPrices } from "../supabase/functions/_shared/combo-prices";
 import { ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT } from "./components/analytics-consent-keys";
 import Image from "next/image";
@@ -293,42 +293,42 @@ function JuiceNutritionDetails({ flavor, compact = false }: {
   ];
   const fmt = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (
-    <details className={`group rounded-xl border border-[#86a51d]/25 bg-black/30 ${compact ? "mt-2" : "mt-3"}`}>
+    <details className={`group rounded-xl border border-(--shop-olive)/25 bg-black/30 ${compact ? "mt-2" : "mt-3"}`}>
       <summary className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[.04] ${compact ? "text-[10px]" : "text-xs"}`}>
         <span className="min-w-0">
           <span className="block font-black text-white">Ingredientes e perfil nutricional</span>
-          <span className="mt-0.5 block text-[10px] font-medium text-[#86a51d]">Receita-base de {flavor.name}</span>
+          <span className="mt-0.5 block text-[10px] font-medium text-(--shop-leaf)">Receita-base de {flavor.name}</span>
         </span>
-        <span className="shrink-0 text-lg font-bold text-[#f47b0b] transition group-open:rotate-180">⌄</span>
+        <span className="shrink-0 text-lg font-bold text-(--shop-apricot) transition group-open:rotate-180">⌄</span>
       </summary>
       <div className="max-h-[46vh] touch-pan-y space-y-3 overflow-y-auto overscroll-contain border-t border-white/10 px-3 py-3 [scrollbar-color:#86a51d_#111] [scrollbar-width:thin]">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#f47b0b]">Estimativa nutricional preliminar</p>
+          <p className="text-[10px] font-black uppercase tracking-[.14em] text-(--shop-apricot)">Estimativa nutricional preliminar</p>
           <p className="mt-1 text-[10px] leading-4 text-white/65">Valores estimados a partir de composição média dos ingredientes da receita-base, por rendimento de 500 ml, sem açúcar adicionado e assumindo que a polpa não é coada. Não são laudo laboratorial nem tabela nutricional legal validada.</p>
           <div className="mt-2 overflow-hidden rounded-lg border border-white/10">
             <div className="grid grid-cols-[1fr_auto_auto] gap-2 bg-white/[.07] px-2.5 py-2 text-[9px] font-black uppercase text-white/75"><span>Nutriente</span><span className="text-right">300 ml</span><span className="text-right">500 ml</span></div>
             {nutrients.map((nutrient,index)=>(
               <div key={nutrient.label} className={`grid grid-cols-[1fr_auto_auto] gap-2 px-2.5 py-2 text-[10px] ${index % 2 === 0 ? "bg-white/[.04]" : "bg-transparent"}`}>
                 <span className="text-white/85">{nutrient.label}</span>
-                <span className="text-right font-bold text-[#86a51d]">{fmt(nutrient.value*0.6)} {nutrient.unit}</span>
-                <span className="text-right font-bold text-[#86a51d]">{fmt(nutrient.value)} {nutrient.unit}</span>
+                <span className="text-right font-bold text-(--shop-leaf)">{fmt(nutrient.value*0.6)} {nutrient.unit}</span>
+                <span className="text-right font-bold text-(--shop-leaf)">{fmt(nutrient.value)} {nutrient.unit}</span>
               </div>
             ))}
           </div>
           <p className="mt-2 text-[10px] leading-4 text-white/60">{data?.waterNote || "Formulação-base a validar."} Açúcares totais, sódio, micronutrientes e valores finais devem ser confirmados com a receita efetivamente produzida antes de uso em rotulagem oficial.</p>
         </div>
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#86a51d]">Ingredientes por receita-base de 500 ml</p>
+          <p className="text-[10px] font-black uppercase tracking-[.14em] text-(--shop-leaf)">Ingredientes por receita-base de 500 ml</p>
           <div className="mt-2 overflow-hidden rounded-lg border border-white/10">
             {(data?.recipe || flavor.ingredients.map(ingredient => ({ingredient,quantity:"Quantidade a confirmar"}))).map((line,index)=>(
               <div key={line.ingredient} className={`grid grid-cols-[1fr_auto] gap-3 px-2.5 py-2 text-[10px] ${index % 2 === 0 ? "bg-white/[.04]" : "bg-transparent"}`}>
-                <span className="text-white/85">{line.ingredient}</span><span className="text-right font-bold text-[#86a51d]">{line.quantity}</span>
+                <span className="text-white/85">{line.ingredient}</span><span className="text-right font-bold text-(--shop-leaf)">{line.quantity}</span>
               </div>
             ))}
           </div>
         </div>
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#86a51d]">Características dos ingredientes</p>
+          <p className="text-[10px] font-black uppercase tracking-[.14em] text-(--shop-leaf)">Características dos ingredientes</p>
           <div className="mt-2 divide-y divide-white/10">
             {flavor.ingredients.map((ingredient) => (
               <div key={ingredient} className="grid grid-cols-[minmax(84px,.7fr)_1.3fr] gap-3 py-2 text-[11px] leading-4">
@@ -339,9 +339,9 @@ function JuiceNutritionDetails({ flavor, compact = false }: {
           </div>
         </div>
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#f47b0b]">Perfil do sabor</p>
+          <p className="text-[10px] font-black uppercase tracking-[.14em] text-(--shop-apricot)">Perfil do sabor</p>
           <p className="mt-1 text-[11px] leading-4 text-white/80">{data?.profile || flavor.description}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">{(data?.highlights || flavor.highlights).map(highlight=><span key={highlight} className="rounded-full border border-[#86a51d]/30 bg-[#86a51d]/10 px-2 py-1 text-[9px] font-semibold text-white/90">{highlight}</span>)}</div>
+          <div className="mt-2 flex flex-wrap gap-1.5">{(data?.highlights || flavor.highlights).map(highlight=><span key={highlight} className="rounded-full border border-(--shop-olive)/30 bg-(--shop-olive)/10 px-2 py-1 text-[9px] font-semibold text-white/90">{highlight}</span>)}</div>
         </div>
         <p className="text-[10px] leading-4 text-white/50">Estas informações descrevem ingredientes e composição alimentar; não prometem prevenção, tratamento ou cura de doenças. Os dados variam conforme a matéria-prima e o preparo. Fonte de referência para estimativas: TBCA/USP; validar a receita e a rotulagem com profissional responsável antes de divulgar como informação oficial.</p>
       </div>
@@ -383,15 +383,15 @@ function JuiceFlavorCard({
                 disabled={!catalogReady || !catalogProduct}
                 aria-pressed={size === value}
                 onClick={() => setSize(value)}
-                className={`rounded-xl border px-3 py-3 text-left transition disabled:opacity-40 ${size === value ? "border-[#f47b0b] bg-[#f47b0b]/15" : "border-white/10 bg-white/[.03]"}`}
+                className={`rounded-xl border px-3 py-3 text-left transition disabled:opacity-40 ${size === value ? "border-(--shop-orange) bg-(--shop-orange)/15" : "border-white/10 bg-white/[.03]"}`}
               >
                 <span className="block text-sm font-black">{value}</span>
-                <span className={`mt-1 block text-sm font-black ${size === value ? "text-[#f47b0b]" : "text-white/70"}`}>{catalogProduct?.price || "Indisponível"}</span>
+                <span className={`mt-1 block text-sm font-black ${size === value ? "text-(--shop-apricot)" : "text-white/70"}`}>{catalogProduct?.price || "Indisponível"}</span>
               </button>
             );
           })}
         </div>
-        <button type="button" disabled={!catalogReady || !product} onClick={() => { if (product) onAdd(product); }} className="mt-3 w-full rounded-full bg-[#f47b0b] px-4 py-3 font-black text-black transition hover:bg-orange-400 disabled:opacity-40">
+        <button type="button" disabled={!catalogReady || !product} onClick={() => { if (product) onAdd(product); }} className="mt-3 w-full rounded-full bg-(--shop-orange) px-4 py-3 font-black text-black transition hover:bg-orange-400 disabled:opacity-40">
           Adicionar {size} ao carrinho
         </button>
       </div>
@@ -663,30 +663,30 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
   };
 
   return (
-    <div className="mt-5 overflow-hidden rounded-[1.5rem] border border-[#86a51d]/25 bg-[#0d110c]">
+    <div className="mt-5 overflow-hidden rounded-[1.5rem] border border-(--shop-olive)/25 bg-(--shop-panel)">
       <div className="p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#f47b0b]/12 text-lg">📦</span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-(--shop-orange)/12 text-lg">📦</span>
           <div className="min-w-0 flex-1">
-            <span className="block text-[10px] font-black uppercase tracking-[.2em] text-[#86a51d]">Plano mensal</span>
+            <span className="block text-[10px] font-black uppercase tracking-[.2em] text-(--shop-leaf)">Plano mensal</span>
             <span className="mt-1 block text-base font-black sm:text-lg">{quantity} marmitas • {itemLineLabel(option.line)}</span>
             <span className="mt-0.5 block text-xs text-white/45">{priceReady ? money(unitPrice) : "Preço indisponível" } por marmita</span>
-            {totalSavings !== null && totalSavings > 0 && <span className="mt-1 block text-xs font-black text-[#b6d76a]">Economize {money(totalSavings)} vs. compra avulsa de R$ 23,97/un.</span>}
+            {totalSavings !== null && totalSavings > 0 && <span className="mt-1 block text-xs font-black text-(--shop-leaf)">Economize {money(totalSavings)} vs. compra avulsa de R$ 23,97/un.</span>}
           </div>
           <div className="shrink-0 text-right">
-            <span className="block text-lg font-black text-[#f47b0b]">{priceReady ? money(totalPrice) : "Preço indisponível"}</span>
+            <span className="block text-lg font-black text-(--shop-apricot)">{priceReady ? money(totalPrice) : "Preço indisponível"}</span>
             <span className="mt-0.5 block text-[10px] text-white/45">total do plano</span>
           </div>
         </div>
         <div className="mt-4">
           <div className="flex items-center justify-between gap-3 text-xs">
             <span className="font-black text-white">{total} de {quantity} refeições escolhidas</span>
-            <span className="font-bold tabular-nums text-[#b6d76a]">{Math.round((total / quantity) * 100)}%</span>
+            <span className="font-bold tabular-nums text-(--shop-leaf)">{Math.round((total / quantity) * 100)}%</span>
           </div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Progresso de seleção do plano" aria-valuemin={0} aria-valuemax={quantity} aria-valuenow={total}>
-            <div className="h-full rounded-full bg-[#86a51d] transition-all duration-300" style={{ width: (total / quantity) * 100 + "%" }} />
+            <div className="h-full rounded-full bg-(--shop-leaf) transition-all duration-300" style={{ width: (total / quantity) * 100 + "%" }} />
           </div>
-          <button type="button" onClick={() => setPlanOpen((open) => !open)} aria-expanded={planOpen} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-5 py-3 text-sm font-black text-black transition hover:brightness-110">
+          <button type="button" onClick={() => setPlanOpen((open) => !open)} aria-expanded={planOpen} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-5 py-3 text-sm font-black text-black transition hover:brightness-110">
             {planOpen ? "Fechar plano" : "Montar meu plano"} <ArrowRight size={16} />
           </button>
           <p className="mt-2 text-center text-[11px] leading-4 text-white/45">Pacote de 30 ou 60 refeições. Sem cobrança recorrente: você paga somente o plano escolhido.</p>
@@ -696,44 +696,44 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
       {planOpen && (
         <div className="border-t border-white/10 p-4 sm:p-6">
           <div className="mb-5 rounded-2xl border border-white/10 bg-white/[.02] p-4">
-            <div className="text-[10px] font-black uppercase tracking-[.18em] text-[#86a51d]">Seu plano</div>
+            <div className="text-[10px] font-black uppercase tracking-[.18em] text-(--shop-leaf)">Seu plano</div>
             <div className="mt-1 flex items-end justify-between gap-3">
               <div>
                 <div className="text-base font-black">{quantity} marmitas • {itemLineLabel(option.line)}</div>
                 <div className="mt-1 text-xs text-white/45">{money(unitPrice)} por marmita</div>
-                {totalSavings !== null && totalSavings > 0 && <div className="mt-1 text-xs font-black text-[#b6d76a]">Economize {money(totalSavings)} vs. compra avulsa</div>}
+                {totalSavings !== null && totalSavings > 0 && <div className="mt-1 text-xs font-black text-(--shop-leaf)">Economize {money(totalSavings)} vs. compra avulsa</div>}
               </div>
-              <div className="text-right text-lg font-black text-[#f47b0b]">{money(totalPrice)}</div>
+              <div className="text-right text-lg font-black text-(--shop-apricot)">{money(totalPrice)}</div>
             </div>
           </div>
 
-          <div className="text-xs font-black uppercase tracking-[.2em] text-[#86a51d]">Quantidade</div>
+          <div className="text-xs font-black uppercase tracking-[.2em] text-(--shop-leaf)">Quantidade</div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             {[30, 60].map((value) => (
-              <button key={value} type="button" onClick={() => changeQuantity(value as 30 | 60)} className={`rounded-2xl border px-4 py-3 text-left transition ${quantity === value ? "border-[#86a51d] bg-[#86a51d]/15" : "border-white/10 bg-white/[.025]"}`}>
-                <span className={`block text-base font-black ${quantity === value ? "text-[#b6d76a]" : "text-white/75"}`}>{value} marmitas</span>
+              <button key={value} type="button" onClick={() => changeQuantity(value as 30 | 60)} className={`rounded-2xl border px-4 py-3 text-left transition ${quantity === value ? "border-(--shop-olive) bg-(--shop-olive)/15" : "border-white/10 bg-white/[.025]"}`}>
+                <span className={`block text-base font-black ${quantity === value ? "text-(--shop-leaf)" : "text-white/75"}`}>{value} marmitas</span>
                 <span className="mt-1 block text-xs text-white/45">{value === 30 ? "1 refeição/dia" : "almoço + jantar"}</span>
               </button>
             ))}
           </div>
 
-          <div className="mt-5 text-xs font-black uppercase tracking-[.2em] text-[#86a51d]">Linha</div>
+          <div className="mt-5 text-xs font-black uppercase tracking-[.2em] text-(--shop-leaf)">Linha</div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {monthlyPlanOptions.map((item, index) => (
-              <button key={item.line} type="button" onClick={() => changeLine(index)} className={`min-w-0 rounded-2xl border px-2 py-3 text-center transition ${lineIndex === index ? "border-[#86a51d] bg-[#86a51d]/15 text-[#b6d76a]" : "border-white/10 bg-white/[.025] text-white/65"}`}>
+              <button key={item.line} type="button" onClick={() => changeLine(index)} className={`min-w-0 rounded-2xl border px-2 py-3 text-center transition ${lineIndex === index ? "border-(--shop-olive) bg-(--shop-olive)/15 text-(--shop-leaf)" : "border-white/10 bg-white/[.025] text-white/65"}`}>
                 <span className="block whitespace-nowrap text-[10px] font-black sm:text-xs">{item.line}</span>
                 <span className="mt-1 block text-[10px] text-white/40">{item.weight}</span>
               </button>
             ))}
           </div>
 
-          <button type="button" onClick={() => setFlavorsOpen((open) => !open)} aria-expanded={flavorsOpen} className="mt-5 flex w-full items-center gap-3 rounded-2xl border border-[#86a51d]/35 bg-[#11160e] p-4 text-left transition hover:border-[#86a51d]/60">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f47b0b]/15 text-lg">🍱</span>
+          <button type="button" onClick={() => setFlavorsOpen((open) => !open)} aria-expanded={flavorsOpen} className="mt-5 flex w-full items-center gap-3 rounded-2xl border border-(--shop-olive)/35 bg-(--shop-panel) p-4 text-left transition hover:border-(--shop-olive)/60">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-(--shop-orange)/15 text-lg">🍱</span>
             <span className="min-w-0 flex-1">
               <span className="block text-base font-black">Escolher meus sabores</span>
               <span className="mt-1 block text-xs text-white/45">{flavorsOpen ? "Escolha quantas unidades quiser de cada sabor." : `Selecione as ${quantity} marmitas do seu plano.`}</span>
             </span>
-            <span className="text-2xl text-[#f47b0b]">{flavorsOpen ? "⌃" : "›"}</span>
+            <span className="text-2xl text-(--shop-apricot)">{flavorsOpen ? "⌃" : "›"}</span>
           </button>
 
           {flavorsOpen && (
@@ -746,7 +746,7 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
                   <div className="mt-2 flex items-center justify-between gap-2 sm:mt-3">
                     <button type="button" onClick={() => removeProduct(product.name)} className="rounded-full border border-white/15 p-2 text-white/70 disabled:opacity-30" disabled={!selected[product.name]} aria-label={`Remover ${product.name}`}><Minus size={14} /></button>
                     <span className="min-w-5 text-center font-black">{selected[product.name] || 0}</span>
-                    <button type="button" onClick={() => addProduct(product.name)} className="rounded-full bg-[#86a51d] p-2 text-black disabled:opacity-30" disabled={total >= quantity} aria-label={`Adicionar ${product.name}`}><Plus size={14} /></button>
+                    <button type="button" onClick={() => addProduct(product.name)} className="rounded-full bg-(--shop-leaf) p-2 text-black disabled:opacity-30" disabled={total >= quantity} aria-label={`Adicionar ${product.name}`}><Plus size={14} /></button>
                   </div>
                 </div>
               ))}
@@ -756,9 +756,9 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
           <div className="mt-6 grid gap-5 border-t border-white/10 pt-5 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
               <div className="text-lg font-black">{quantity} marmitas</div>
-              <div className="mt-1 text-3xl font-black tracking-tight text-[#f47b0b]">{money(totalPrice)}</div>
+              <div className="mt-1 text-3xl font-black tracking-tight text-(--shop-apricot)">{money(totalPrice)}</div>
               <div className="mt-1 text-xs text-white/50">{money(unitPrice)} por marmita</div>
-              <div className="mt-1 text-sm font-bold text-[#86a51d]">✓ Frete grátis</div>
+              <div className="mt-1 text-sm font-bold text-(--shop-leaf)">✓ Frete grátis</div>
             </div>
             <div className="space-y-1 text-xs text-white/60">
               <div>✓ Mais praticidade</div>
@@ -772,9 +772,9 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
             <div className="mb-2 flex items-center justify-between text-xs text-white/45">
               <span>{total}/{quantity} selecionadas</span>
               {remaining > 0 && <span>Faltam {remaining}</span>}
-              {remaining === 0 && <span className="text-[#86a51d]">Plano completo ✓</span>}
+              {remaining === 0 && <span className="text-(--shop-leaf)">Plano completo ✓</span>}
             </div>
-            <button type="button" onClick={addToCart} disabled={!priceReady || total !== quantity} className="nf-combo-actions sticky bottom-3 z-20 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#b5cf5f] px-5 py-4 text-base font-black text-black shadow-2xl transition hover:scale-[1.01] disabled:opacity-35 sm:static sm:shadow-none">
+            <button type="button" onClick={addToCart} disabled={!priceReady || total !== quantity} className="nf-combo-actions sticky bottom-3 z-20 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-4 text-base font-black text-black shadow-2xl transition hover:scale-[1.01] disabled:opacity-35 sm:static sm:shadow-none">
               Adicionar plano ao pedido <ShoppingBag size={18} />
             </button>
             <div className="mt-2 text-center text-[11px] text-white/35">O plano entra no mesmo carrinho das marmitas, saladas e sucos.</div>
@@ -1164,17 +1164,17 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   }, [step, autoScroll]);
 
   return (
-    <div ref={comboRootRef} className="mt-4 rounded-[1.5rem] border border-[#86a51d]/30 bg-[#0b0e09] p-3 sm:mt-8 sm:rounded-[2rem] sm:p-4 md:p-8">
+    <div ref={comboRootRef} className="mt-4 rounded-[1.5rem] border border-(--shop-olive)/30 bg-(--shop-panel) p-3 sm:mt-8 sm:rounded-[2rem] sm:p-4 md:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="text-xs font-black uppercase tracking-[.18em] text-[#86a51d]">Montador Nutrifit</div>
+          <div className="text-xs font-black uppercase tracking-[.18em] text-(--shop-leaf)">Montador Nutrifit</div>
           <h3 className="mt-1 text-xl font-black leading-tight sm:mt-1.5 sm:text-2xl md:text-4xl">Monte seu combo</h3>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-white/50 sm:mt-1.5 sm:text-sm sm:leading-6">Você só precisa seguir os 5 passos. No celular, avance quando terminar cada etapa.</p>
         </div>
         <button type="button" onClick={reset} className="shrink-0 rounded-full border border-white/10 bg-white/5 p-2.5 text-white/55" aria-label="Limpar combo"><RotateCcw size={16} /></button>
       </div>
 
-      <div className="sticky top-[64px] z-30 mt-3 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2.5 shadow-xl backdrop-blur-xl sm:static sm:mt-5 sm:bg-white/[.025] sm:p-3.5 sm:shadow-none">
+      <div className="sticky top-[64px] z-30 mt-3 rounded-2xl border border-white/10 bg-(--shop-panel)/95 p-2.5 shadow-xl backdrop-blur-xl sm:static sm:mt-5 sm:bg-white/[.025] sm:p-3.5 sm:shadow-none">
         <div className="grid grid-cols-5 gap-1.5">
           {[["1","Escolha"],["2","Sabores"],["3","Complete"],["4","Entrega"],["5","Finalizar"]].map(([number,label]) => {
             const n = Number(number) as 1 | 2 | 3 | 4 | 5;
@@ -1182,29 +1182,29 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             const active = step === n;
             return (
               <button key={number} type="button" onClick={() => n <= step && setStep(n)} className="min-w-0 text-center" disabled={n > step}>
-                <div className={`mx-auto grid h-8 w-8 place-items-center rounded-full text-xs font-black ${done || active ? "bg-[#86a51d] text-black" : "bg-white/10 text-white/35"}`}>
+                <div className={`mx-auto grid h-8 w-8 place-items-center rounded-full text-xs font-black ${done || active ? "bg-(--shop-leaf) text-black" : "bg-white/10 text-white/35"}`}>
                   {done ? <Check size={14} strokeWidth={3} /> : number}
                 </div>
-                <div className={`mt-1 truncate text-[9px] font-black uppercase tracking-wider sm:text-[10px] ${active ? "text-white" : done ? "text-[#b6d76a]" : "text-white/35"}`}>{label}</div>
+                <div className={`mt-1 truncate text-[9px] font-black uppercase tracking-wider sm:text-[10px] ${active ? "text-white" : done ? "text-(--shop-leaf)" : "text-white/35"}`}>{label}</div>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="mt-3 rounded-2xl border border-[#86a51d]/20 bg-[#171d10] p-3 sm:mt-5 sm:p-4">
+      <div className="mt-3 rounded-2xl border border-(--shop-olive)/20 bg-(--shop-panel) p-3 sm:mt-5 sm:p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="text-[10px] font-black uppercase tracking-[.16em] text-[#86a51d]">Seu combo</div>
+            <div className="text-[10px] font-black uppercase tracking-[.16em] text-(--shop-leaf)">Seu combo</div>
             <div className="mt-1 text-lg font-black">{total}/{quantity} marmitas</div>
           </div>
           <div className="text-right">
             <div className="text-xs text-white/45">{total === quantity ? "Combo completo ✓" : `Faltam ${quantity - total}`}</div>
-            <div className="mt-1 text-lg font-black text-[#f47b0b]">{priceReady ? money(grandTotal) : "Preço indisponível"}</div>
+            <div className="mt-1 text-lg font-black text-(--shop-apricot)">{priceReady ? money(grandTotal) : "Preço indisponível"}</div>
           </div>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-[#86a51d] transition-all" style={{ width: `${Math.min((total / quantity) * 100, 100)}%` }} />
+          <div className="h-full rounded-full bg-(--shop-leaf) transition-all" style={{ width: `${Math.min((total / quantity) * 100, 100)}%` }} />
         </div>
       </div>
 
@@ -1224,11 +1224,11 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                   : "/images/pernil-acebolado-batata-real.jpg";
               const description = index === 0 ? "Leve e equilibrada" : index === 1 ? "Mais proteína e energia" : "Sabor caseiro";
               return (
-                <button key={item.line} type="button" onClick={() => changeLine(index)} aria-pressed={lineIndex === index} className={`touch-manipulation relative z-10 w-full min-w-0 overflow-hidden rounded-2xl border text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f47b0b] ${lineIndex === index ? "border-[#86a51d] bg-[#86a51d]/10 ring-1 ring-[#86a51d]/35" : "border-white/10 bg-white/[.025]"}`}>
-                  <div className="relative h-44 overflow-hidden bg-[#171a14] sm:h-36">
+                <button key={item.line} type="button" onClick={() => changeLine(index)} aria-pressed={lineIndex === index} className={`touch-manipulation relative z-10 w-full min-w-0 overflow-hidden rounded-2xl border text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f47b0b] ${lineIndex === index ? "border-(--shop-olive) bg-(--shop-olive)/10 ring-1 ring-[#86a51d]/35" : "border-white/10 bg-white/[.025]"}`}>
+                  <div className="relative h-44 overflow-hidden bg-(--shop-panel) sm:h-36">
                     <img src={image} alt={`Sugestão de refeição da linha ${item.line.toLowerCase()}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                    <span className={`absolute left-3 top-3 rounded-full px-3 py-1.5 text-[10px] font-black tracking-wider ${index === 2 ? "bg-[#f47b0b] text-black" : "bg-[#86a51d] text-black"}`}>{item.line}</span>
-                    {lineIndex === index && <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#86a51d] text-black"><Check size={16} strokeWidth={3}/></span>}
+                    <span className={`absolute left-3 top-3 rounded-full px-3 py-1.5 text-[10px] font-black tracking-wider ${index === 2 ? "bg-(--shop-orange) text-black" : "bg-(--shop-leaf) text-black"}`}>{item.line}</span>
+                    {lineIndex === index && <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-(--shop-leaf) text-black"><Check size={16} strokeWidth={3}/></span>}
                   </div>
                   <div className="p-4">
                     <div className="flex items-baseline justify-between gap-2">
@@ -1238,9 +1238,9 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                     <p className="mt-1 text-sm text-white/65">{description}</p>
                     <div className="mt-3 border-t border-white/10 pt-3">
                       <div className="text-xs text-white/50">Combos a partir de</div>
-                      <div className="mt-0.5 text-xl font-black text-[#f47b0b]">{catalogComboPrices[item.line]?.[5] !== undefined ? money(catalogComboPrices[item.line][5]) : (catalogComboReady ? "Indisponível" : "Carregando...")}</div>
+                      <div className="mt-0.5 text-xl font-black text-(--shop-apricot)">{catalogComboPrices[item.line]?.[5] !== undefined ? money(catalogComboPrices[item.line][5]) : (catalogComboReady ? "Indisponível" : "Carregando...")}</div>
                     </div>
-                    <div className={`mt-3 flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-black ${lineIndex === index ? "bg-[#86a51d] text-black" : "border border-white/15 text-white"}`}>
+                    <div className={`mt-3 flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-black ${lineIndex === index ? "bg-(--shop-leaf) text-black" : "border border-white/15 text-white"}`}>
                       {lineIndex === index ? "Linha selecionada" : "Escolher esta linha"} <ArrowRight size={16}/>
                     </div>
                   </div>
@@ -1253,7 +1253,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             <div className="text-sm font-black text-white/75">Quantas marmitas?</div>
             <div className="mt-2.5 grid grid-cols-5 gap-1.5 sm:gap-2">
               {([...([5, 7, 10, 14, 20] as const), ...(option.line === "TRADICIONAL" ? [30] : [])]).map((value) => (
-                <button key={value} type="button" onClick={() => changeQuantity(value)} className={`touch-manipulation relative z-10 min-w-0 rounded-2xl border px-1.5 py-3.5 text-center text-sm font-black transition ${quantity === value ? "border-[#86a51d] bg-[#86a51d] text-black" : "border-white/10 bg-white/5 text-white/70"}`}>
+                <button key={value} type="button" onClick={() => changeQuantity(value)} className={`touch-manipulation relative z-10 min-w-0 rounded-2xl border px-1.5 py-3.5 text-center text-sm font-black transition ${quantity === value ? "border-(--shop-olive) bg-(--shop-leaf) text-black" : "border-white/10 bg-white/5 text-white/70"}`}>
                   <span className="block text-base sm:text-sm">{value}</span>
                   <span className={`mt-0.5 block truncate text-[8px] font-normal ${quantity === value ? "text-black/60" : "text-white/35"}`}>marmitas</span>
                 </button>
@@ -1263,15 +1263,15 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
               <div className="mt-3 rounded-2xl border border-white/10 bg-white/[.025] p-3">
                 <label className="block text-xs font-bold text-white/55">Mais de 30 marmitas (preço conforme tabela oficial)
                   <div className="mt-2 flex gap-2">
-                    <input type="number" min={31} max={100} value={customQuantity} onChange={(event) => setCustomQuantity(event.target.value)} aria-label="Quantidade personalizada de marmitas Tradicional" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-[#86a51d]" />
-                    <button type="button" onClick={() => { const value = Math.floor(Number(customQuantity)); if (value >= 31 && value <= 100) changeQuantity(value); }} className="rounded-xl bg-[#86a51d] px-4 py-2.5 text-xs font-black text-black">Confirmar quantidade</button>
+                    <input type="number" min={31} max={100} value={customQuantity} onChange={(event) => setCustomQuantity(event.target.value)} aria-label="Quantidade personalizada de marmitas Tradicional" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-(--shop-olive)" />
+                    <button type="button" onClick={() => { const value = Math.floor(Number(customQuantity)); if (value >= 31 && value <= 100) changeQuantity(value); }} className="rounded-xl bg-(--shop-leaf) px-4 py-2.5 text-xs font-black text-black">Confirmar quantidade</button>
                   </div>
                 </label>
               </div>
             )}
           </div>
 
-          <button type="button" onClick={() => setStep(2)} disabled={!priceReady} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] disabled:opacity-40 px-5 py-3 font-black text-black shadow-[0_10px_30px_rgba(134,165,29,.16)] active:scale-[.99] sm:mt-6 sm:min-h-14 sm:px-6 sm:py-4">
+          <button type="button" onClick={() => setStep(2)} disabled={!priceReady} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-(--shop-leaf) disabled:opacity-40 px-5 py-3 font-black text-black shadow-[0_10px_30px_rgba(108,114,45,.16)] active:scale-[.99] sm:mt-6 sm:min-h-14 sm:px-6 sm:py-4">
             Escolher sabores <ArrowRight size={18} />
           </button>
           <div className="mt-2 text-center text-[10px] font-bold text-white/30">Você poderá alterar a linha e a quantidade antes de confirmar.</div>
@@ -1288,24 +1288,24 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
           {total !== quantity ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {products.map((product) => (
-              <button key={product.name} type="button" onClick={() => { setDetailProduct(product); setDetailQuantity(1); }} className="nf-mobile-meal group relative min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] transition hover:border-[#86a51d]/45">
+              <button key={product.name} type="button" onClick={() => { setDetailProduct(product); setDetailQuantity(1); }} className="nf-mobile-meal group relative min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-(--shop-panel) text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] transition hover:border-(--shop-olive)/45">
                 <div className="relative flex w-full flex-col bg-black pt-[78%]">
                   {product.crop ? (
-                    <div role="img" aria-label={product.name} className="absolute inset-0 bg-cover bg-no-repeat brightness-[1.08] contrast-[1.06] saturate-[1.06]" style={{ backgroundImage: `url(${product.image})`, backgroundSize: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "contain" : "400% 200%", backgroundPosition: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "center" : product.crop, backgroundRepeat: "no-repeat" }} />
+                    <div role="img" aria-label={product.name} className="absolute inset-0 bg-cover bg-no-repeat" style={{ backgroundImage: `url(${product.image})`, backgroundSize: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "contain" : "400% 200%", backgroundPosition: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "center" : product.crop, backgroundRepeat: "no-repeat" }} />
                   ) : (
-                    <img src={product.image} alt={product.name} className="absolute inset-x-0 top-0 h-auto aspect-[1.28/1] w-full object-cover brightness-[1.08] contrast-[1.06] saturate-[1.06]" loading="lazy" />
+                    <img src={product.image} alt={product.name} className="absolute inset-x-0 top-0 h-auto aspect-[1.28/1] w-full object-cover" loading="lazy" />
                   )}
-                  <div className="relative bg-[#0d100c] px-2.5 py-3">
+                  <div className="relative bg-(--shop-panel) px-2.5 py-3">
                     <div className="flex flex-col gap-2">
                       <div className="min-w-0 flex-1">
                         <h3 className="text-sm font-black leading-tight text-white">{product.name}</h3>
                         <p className="mt-1 line-clamp-1 text-[12px] leading-tight text-white/80">{product.description}</p>
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                          <span className="rounded-full border border-[#86a51d] bg-black/60 px-2.5 py-1 text-[10px] font-black text-[#c8dc73]">{product.line || "FIT"} {product.weight}</span>
-                          <span className="text-[19px] font-black leading-none text-[#f47b0b]">{product.price}</span>
+                          <span className="rounded-full border border-(--shop-olive) bg-black/60 px-2.5 py-1 text-[10px] font-black text-(--shop-leaf)">{product.line || "FIT"} {product.weight}</span>
+                          <span className="text-[19px] font-black leading-none text-(--shop-apricot)">{product.price}</span>
                         </div>
                       </div>
-                      <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#f47b0b] px-3.5 py-2.5 text-xs font-black text-black shadow-lg"><Plus size={18} strokeWidth={3} /> Adicionar</span>
+                      <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-(--shop-orange) px-3.5 py-2.5 text-xs font-black text-black shadow-lg"><Plus size={18} strokeWidth={3} /> Adicionar</span>
                     </div>
                   </div>
                 </div>
@@ -1313,18 +1313,18 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             ))}
           </div>
           ) : (
-            <div className="rounded-2xl border border-[#86a51d]/30 bg-[#171d10] p-4">
-              <div className="font-black text-[#b6d76a]">✓ {quantity} marmitas escolhidas</div>
+            <div className="rounded-2xl border border-(--shop-olive)/30 bg-(--shop-panel) p-4">
+              <div className="font-black text-(--shop-leaf)">✓ {quantity} marmitas escolhidas</div>
               <div className="mt-1 text-sm text-white/55">{Object.entries(selected).filter(([, qty]) => qty > 0).map(([name, qty]) => `${qty}x ${name}`).join(" • ")}</div>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                <button type="button" onClick={() => setSelected({})} className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-4 py-2.5 text-xs font-bold text-[#ef9b55] underline-offset-4 hover:bg-white/5">Alterar seleção</button>
-                <button type="button" onClick={() => setStep(3)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-5 py-2.5 text-xs font-black text-black transition hover:brightness-110">Continuar para complementos <ArrowRight size={15} /></button>
+                <button type="button" onClick={() => setSelected({})} className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-4 py-2.5 text-xs font-bold text-(--shop-apricot) underline-offset-4 hover:bg-white/5">Alterar seleção</button>
+                <button type="button" onClick={() => setStep(3)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-5 py-2.5 text-xs font-black text-black transition hover:brightness-110">Continuar para complementos <ArrowRight size={15} /></button>
               </div>
             </div>
           )}
           {detailProduct && total !== quantity && (
             <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/85 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label={detailProduct.name}>
-              <div className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-[1.6rem] border border-white/10 bg-[#080a07] sm:rounded-[1.6rem]">
+              <div className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-[1.6rem] border border-white/10 bg-(--shop-base) sm:rounded-[1.6rem]">
                 <button type="button" onClick={() => setDetailProduct(null)} aria-label="Fechar detalhes do prato" className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-2xl text-white">×</button>
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
                   {detailProduct.crop ? (
@@ -1335,17 +1335,17 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                 </div>
                 <div className="p-5">
                   <h3 className="text-2xl font-black leading-tight">{detailProduct.name}</h3>
-                  <div className="mt-3 flex flex-wrap items-center gap-3"><span className="rounded-full border border-[#86a51d] px-3 py-1.5 text-sm font-black text-[#c8dc73]">{detailProduct.line || "FIT"} {detailProduct.weight}</span><span className="text-2xl font-black text-[#f47b0b]">{detailProduct.price}</span></div>
+                  <div className="mt-3 flex flex-wrap items-center gap-3"><span className="rounded-full border border-(--shop-olive) px-3 py-1.5 text-sm font-black text-(--shop-leaf)">{detailProduct.line || "FIT"} {detailProduct.weight}</span><span className="text-2xl font-black text-(--shop-apricot)">{detailProduct.price}</span></div>
                   <p className="mt-3 text-sm leading-6 text-white/70">{detailProduct.description}</p>
                   <div className="mt-5 flex items-center justify-center gap-6 rounded-full border border-white/15 bg-white/[.03] p-2">
                     <button type="button" onClick={() => setDetailQuantity(v => Math.max(1,v-1))} disabled={detailQuantity<=1} className="grid h-12 w-12 place-items-center rounded-full border border-white/15 disabled:opacity-30" aria-label="Diminuir quantidade"><Minus size={18}/></button>
                     <span className="min-w-6 text-center text-xl font-black">{detailQuantity}</span>
-                    <button type="button" onClick={() => setDetailQuantity(v => Math.min(quantity-total,v+1))} disabled={detailQuantity >= quantity-total} className="grid h-12 w-12 place-items-center rounded-full bg-[#f47b0b] text-black disabled:opacity-30" aria-label="Aumentar quantidade"><Plus size={18}/></button>
+                    <button type="button" onClick={() => setDetailQuantity(v => Math.min(quantity-total,v+1))} disabled={detailQuantity >= quantity-total} className="grid h-12 w-12 place-items-center rounded-full bg-(--shop-orange) text-black disabled:opacity-30" aria-label="Aumentar quantidade"><Plus size={18}/></button>
                   </div>
-                  <button type="button" onClick={() => { setSelected(prev => ({...prev, [detailProduct.name]: (prev[detailProduct.name] || 0) + detailQuantity})); setDetailProduct(null); }} className="mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#f47b0b] px-5 py-4 text-base font-black text-black"><ShoppingBag size={19}/> Adicionar ao combo</button>
+                  <button type="button" onClick={() => { setSelected(prev => ({...prev, [detailProduct.name]: (prev[detailProduct.name] || 0) + detailQuantity})); setDetailProduct(null); }} className="mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-(--shop-orange) px-5 py-4 text-base font-black text-black"><ShoppingBag size={19}/> Adicionar ao combo</button>
                   <p className="mt-3 text-center text-xs text-white/40">Escolha a quantidade e adicione este prato ao seu combo.</p>
-                  {getNutritionForProduct(detailProduct) && (() => { const n = getNutritionForProduct(detailProduct)!; return <section className="mt-5 rounded-2xl border border-[#86a51d]/30 bg-[#10140d] p-4 text-white" aria-label="Ficha nutricional">
-                    <div className="flex items-center justify-between gap-3"><h4 className="text-base font-black text-[#b6d76a]">Informação nutricional</h4><span className="rounded-full bg-[#86a51d]/15 px-2.5 py-1 text-xs font-black text-[#b6d76a]">{n.kcal} kcal</span></div>
+                  {getNutritionForProduct(detailProduct) && (() => { const n = getNutritionForProduct(detailProduct)!; return <section className="mt-5 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-panel) p-4 text-white" aria-label="Ficha nutricional">
+                    <div className="flex items-center justify-between gap-3"><h4 className="text-base font-black text-(--shop-leaf)">Informação nutricional</h4><span className="rounded-full bg-(--shop-olive)/15 px-2.5 py-1 text-xs font-black text-(--shop-leaf)">{n.kcal} kcal</span></div>
                     <p className="mt-1 text-xs text-white/60">Porção de {detailProduct.weight || (detailProduct.line === "SALADAS" ? "350 g" : detailProduct.line === "FIT" ? "350 g" : "450 g")}</p>
                     <div className="mt-3">{nutritionRows(n).map(([label,value]) => <p key={label} className="flex justify-between gap-4 border-b border-white/10 py-2 text-sm"><span className="text-white/75">{label}</span><b className="text-right">{value}</b></p>)}</div>
                     <div className="mt-3 rounded-xl bg-white/[.04] p-3 text-xs leading-5"><p className="font-bold">Distribuição calórica</p><p className="mt-1">Proteínas: {n.pctProtein} · Carboidratos: {n.pctCarbs} · Gorduras: {n.pctFat}</p><p className="mt-2"><b>Alergênicos:</b> {allergenDisclosure(n.allergens)}</p></div>
@@ -1357,9 +1357,9 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             </div>
           )}
 
-          <div className="sticky top-[138px] z-20 mt-4 flex gap-2 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2 shadow-2xl backdrop-blur-xl">
+          <div className="sticky top-[138px] z-20 mt-4 flex gap-2 rounded-2xl border border-white/10 bg-(--shop-panel)/95 p-2 shadow-2xl backdrop-blur-xl">
             <button type="button" onClick={() => setStep(1)} className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-5 py-3.5 font-bold text-white/70">Voltar</button>
-            <button type="button" onClick={() => total === quantity && setStep(3)} disabled={total !== quantity} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black disabled:opacity-30">
+            <button type="button" onClick={() => total === quantity && setStep(3)} disabled={total !== quantity} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-3.5 font-black text-black disabled:opacity-30">
               Continuar <ArrowRight size={17} />
             </button>
           </div>
@@ -1387,13 +1387,13 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                   key={category}
                   type="button"
                   onClick={() => setComplementCategory((current) => current === category ? null : category)}
-                  className={`touch-manipulation rounded-2xl border p-3 text-left transition ${active ? "border-[#f47b0b] bg-[#f47b0b]/10" : "border-white/10 bg-white/[.025]"}`}
+                  className={`touch-manipulation rounded-2xl border p-3 text-left transition ${active ? "border-(--shop-orange) bg-(--shop-orange)/10" : "border-white/10 bg-white/[.025]"}`}
                   aria-expanded={active}
                 >
                   <div className="text-xl">{labels[category].icon}</div>
                   <div className="mt-1 text-sm font-black">{labels[category].title}</div>
                   <div className="mt-0.5 text-[9px] font-bold leading-4 text-white/40 sm:text-[10px]">{labels[category].text}</div>
-                  <div className={`mt-2 text-[9px] font-black uppercase tracking-wider ${active ? "text-[#f47b0b]" : "text-white/30"}`}>
+                  <div className={`mt-2 text-[9px] font-black uppercase tracking-wider ${active ? "text-(--shop-apricot)" : "text-white/30"}`}>
                     {active ? "Aberto" : "Ver opções"}
                   </div>
                 </button>
@@ -1419,27 +1419,27 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                       {category === "FRUTAS" ? "Frescas, práticas e ideais para o seu dia." : category === "SANDUÍCHES" ? "Leves, simples e nutritivos." : "Naturais, funcionais e refrescantes."}
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#86a51d]/10 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#b6d76a]">Opcional</span>
+                  <span className="rounded-full bg-(--shop-olive)/10 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-(--shop-leaf)">Opcional</span>
                 </div>
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   {items.map((item) => {
                     const qty = selectedComplements[item.name] || 0;
                     return (
-                      <div key={item.name} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0d100c] p-3">
+                      <div key={item.name} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-(--shop-panel) p-3">
                         {item.image ? (
                           <img src={item.image} alt={item.name} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
                         ) : (
-                          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#171d10] text-2xl">{item.emoji}</div>
+                          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-(--shop-panel) text-2xl">{item.emoji}</div>
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="break-words text-sm font-black leading-tight">{item.name}</div>
                           <div className="mt-1 text-[11px] leading-4 text-white/40">{item.description}</div>
-                          <div className="mt-1 text-xs font-black text-[#f47b0b]">{item.price === null ? "Preço a confirmar" : money(item.price)}</div>
+                          <div className="mt-1 text-xs font-black text-(--shop-apricot)">{item.price === null ? "Preço a confirmar" : money(item.price)}</div>
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
                           {qty > 0 && <button type="button" onClick={() => removeComplement(item.name)} aria-label={`Remover ${item.name}`} className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/5"><Minus size={14} /></button>}
                           {qty > 0 && <span className="w-4 text-center text-sm font-black">{qty}</span>}
-                          <button type="button" onClick={() => addComplement(item.name)} aria-label={`Adicionar ${item.name}`} className="grid h-9 w-9 place-items-center rounded-full bg-[#86a51d] text-black"><Plus size={15} /></button>
+                          <button type="button" onClick={() => addComplement(item.name)} aria-label={`Adicionar ${item.name}`} className="grid h-9 w-9 place-items-center rounded-full bg-(--shop-leaf) text-black"><Plus size={15} /></button>
                         </div>
                       </div>
                     );
@@ -1450,7 +1450,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
           })()}
 
           {complementItems.length > 0 && (
-            <div className="mt-4 rounded-2xl border border-[#86a51d]/25 bg-[#171d10] p-4">
+            <div className="mt-4 rounded-2xl border border-(--shop-olive)/25 bg-(--shop-panel) p-4">
               <div className="font-black">Seu pedido está ficando completo ✓</div>
               <div className="mt-1 text-xs leading-5 text-white/50">
                 {complementItems.map((item) => `${selectedComplements[item.name]}x ${item.name}`).join(" • ")}
@@ -1458,9 +1458,9 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             </div>
           )}
 
-          <div className="nf-combo-actions sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2 shadow-2xl backdrop-blur-xl">
+          <div className="nf-combo-actions sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-(--shop-panel)/95 p-2 shadow-2xl backdrop-blur-xl">
             <button type="button" onClick={() => setStep(2)} className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-5 py-3.5 font-bold text-white/70">Voltar</button>
-            <button type="button" onClick={() => { commerce("begin_checkout", [{name:"Combo "+quantity, line:option.line}], grandTotal); setStep(4); }} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black">
+            <button type="button" onClick={() => { commerce("begin_checkout", [{name:"Combo "+quantity, line:option.line}], grandTotal); setStep(4); }} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-3.5 font-black text-black">
               Continuar <ArrowRight size={17} />
             </button>
           </div>
@@ -1475,70 +1475,70 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
           </div>
 
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <button type="button" onClick={() => chooseDeliveryMode("delivery")} className={`touch-manipulation rounded-3xl border-2 p-5 text-left transition ${deliveryMode === "delivery" ? "border-[#86a51d] bg-[#86a51d]/10" : "border-white/10 bg-white/[.025]"}`}>
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#86a51d]/15 text-[#b6d76a]"><Truck size={23} /></div>
+            <button type="button" onClick={() => chooseDeliveryMode("delivery")} className={`touch-manipulation rounded-3xl border-2 p-5 text-left transition ${deliveryMode === "delivery" ? "border-(--shop-olive) bg-(--shop-olive)/10" : "border-white/10 bg-white/[.025]"}`}>
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-(--shop-olive)/15 text-(--shop-leaf)"><Truck size={23} /></div>
               <div className="mt-3 text-lg font-black">Receber em casa</div>
               <div className="mt-1 text-sm text-white/50">Digite seu CEP para calcular a entrega.</div>
             </button>
-            <button type="button" onClick={() => chooseDeliveryMode("pickup")} className={`touch-manipulation rounded-3xl border-2 p-5 text-left transition ${deliveryMode === "pickup" ? "border-[#f47b0b] bg-[#f47b0b]/10" : "border-white/10 bg-white/[.025]"}`}>
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#f47b0b]/15 text-[#ef9b55]"><MapPin size={23} /></div>
+            <button type="button" onClick={() => chooseDeliveryMode("pickup")} className={`touch-manipulation rounded-3xl border-2 p-5 text-left transition ${deliveryMode === "pickup" ? "border-(--shop-orange) bg-(--shop-orange)/10" : "border-white/10 bg-white/[.025]"}`}>
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-(--shop-orange)/15 text-(--shop-apricot)"><MapPin size={23} /></div>
               <div className="mt-3 text-lg font-black">Retirar na Nutrifit</div>
               <div className="mt-1 text-sm text-white/50">Sem taxa de entrega.</div>
             </button>
           </div>
 
           {deliveryMode === "pickup" ? (
-            <div className="mt-4 rounded-2xl border border-[#f47b0b]/30 bg-[#17120c] p-4">
+            <div className="mt-4 rounded-2xl border border-(--shop-orange)/30 bg-(--shop-panel) p-4">
               <div className="font-black">📍 Retirada na Nutrifit</div>
               <div className="mt-1 text-sm leading-6 text-white/55">Rua Enéas Mascarenhas, 94/304 • Monte Castelo • Juiz de Fora/MG</div>
             </div>
           ) : (
             <>
               <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-                <input value={cep} onChange={(event) => { setCep(formatCepInput(event.target.value)); setDelivery(null); setDeliveryStatus("idle"); }} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" aria-label="CEP para calcular a entrega" className="w-full rounded-full border border-white/10 bg-white/5 px-5 py-3.5 text-sm font-bold outline-none focus:border-[#86a51d]" />
-                <button type="button" onClick={() => void calculateDelivery()} disabled={deliveryStatus === "loading" || deliveryFeeStatus !== "ready"} aria-busy={deliveryStatus === "loading" || deliveryFeeStatus !== "ready"} aria-label="Calcular taxa de entrega pelo CEP" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#86a51d] px-6 py-3.5 text-sm font-black text-black disabled:opacity-60">
+                <input value={cep} onChange={(event) => { setCep(formatCepInput(event.target.value)); setDelivery(null); setDeliveryStatus("idle"); }} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" aria-label="CEP para calcular a entrega" className="w-full rounded-full border border-white/10 bg-white/5 px-5 py-3.5 text-sm font-bold outline-none focus:border-(--shop-olive)" />
+                <button type="button" onClick={() => void calculateDelivery()} disabled={deliveryStatus === "loading" || deliveryFeeStatus !== "ready"} aria-busy={deliveryStatus === "loading" || deliveryFeeStatus !== "ready"} aria-label="Calcular taxa de entrega pelo CEP" className="inline-flex items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-6 py-3.5 text-sm font-black text-black disabled:opacity-60">
                   {deliveryStatus === "loading" ? <><Loader2 size={16} className="animate-spin" /> Calculando...</> : "Calcular entrega"}
                 </button>
               </div>
               {deliveryFeeStatus === "loading" && <p className="mt-3 text-xs text-white/55">Carregando a tabela oficial de bairros e taxas...</p>}
               {deliveryFeeStatus === "error" && <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">Não foi possível carregar as taxas oficiais de entrega. O pedido com entrega está temporariamente indisponível.</p>}
               {quantity >= DELIVERY_FREE_FROM ? (
-                <div className="mt-4 rounded-2xl border border-[#86a51d]/30 bg-[#86a51d]/10 p-4 text-sm">
-                  <div className="font-black text-[#b6d76a]">🚚 Frete grátis</div>
+                <div className="mt-4 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-olive)/10 p-4 text-sm">
+                  <div className="font-black text-(--shop-leaf)">🚚 Frete grátis</div>
                   <div className="mt-1 text-white/55">Seu combo tem 20 marmitas ou mais.</div>
                 </div>
               ) : delivery ? (
-                <div className="mt-4 rounded-2xl border border-[#86a51d]/30 bg-[#86a51d]/10 p-4">
-                  <div className="font-black text-[#b6d76a]">📍 {delivery.neighborhood}</div>
-                  <div className="mt-1 text-sm text-white/55">{delivery.zone} • Entrega <span className="font-black text-[#f47b0b]">{money(delivery.fee)}</span></div>
+                <div className="mt-4 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-olive)/10 p-4">
+                  <div className="font-black text-(--shop-leaf)">📍 {delivery.neighborhood}</div>
+                  <div className="mt-1 text-sm text-white/55">{delivery.zone} • Entrega <span className="font-black text-(--shop-apricot)">{money(delivery.fee)}</span></div>
                 </div>
               ) : deliveryStatus === "error" ? (
-                <div className="mt-4 rounded-2xl border border-[#f47b0b]/30 bg-[#17120c] p-4 text-sm text-white/65">Não conseguimos identificar a área de entrega. Confira o CEP ou fale com a Nutrifit.</div>
+                <div className="mt-4 rounded-2xl border border-(--shop-orange)/30 bg-(--shop-panel) p-4 text-sm text-white/65">Não conseguimos identificar a área de entrega. Confira o CEP ou fale com a Nutrifit.</div>
               ) : null}
               {delivery && (
                 <div className="mt-4 rounded-2xl border border-white/10 bg-white/[.025] p-4">
-                  <div className="mb-3 font-black text-[#b6d76a]">📍 Confirme o endereço de entrega</div>
+                  <div className="mb-3 font-black text-(--shop-leaf)">📍 Confirme o endereço de entrega</div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="text-xs text-white/60">Rua / avenida
-                      <input value={deliveryStreet} onChange={(e) => setDeliveryStreet(e.target.value)} autoComplete="street-address" placeholder="Nome da rua" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" />
+                      <input value={deliveryStreet} onChange={(e) => setDeliveryStreet(e.target.value)} autoComplete="street-address" placeholder="Nome da rua" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" />
                     </label>
                     <label className="text-xs text-white/60">Número
-                      <input value={deliveryNumber} onChange={(e) => setDeliveryNumber(e.target.value)} autoComplete="address-line2" placeholder="Número" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" />
+                      <input value={deliveryNumber} onChange={(e) => setDeliveryNumber(e.target.value)} autoComplete="address-line2" placeholder="Número" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" />
                     </label>
                     <label className="text-xs text-white/60">Complemento (opcional)
-                      <input value={deliveryComplement} onChange={(e) => setDeliveryComplement(e.target.value)} placeholder="Apto, bloco, casa..." className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" />
+                      <input value={deliveryComplement} onChange={(e) => setDeliveryComplement(e.target.value)} placeholder="Apto, bloco, casa..." className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" />
                     </label>
                     <label className="text-xs text-white/60">Bairro
-                      <input value={deliveryNeighborhood} onChange={(e) => setDeliveryNeighborhood(e.target.value)} autoComplete="address-level3" placeholder="Bairro" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" />
+                      <input value={deliveryNeighborhood} onChange={(e) => setDeliveryNeighborhood(e.target.value)} autoComplete="address-level3" placeholder="Bairro" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" />
                     </label>
                     <label className="text-xs text-white/60">Cidade
-                      <input value={deliveryCity} onChange={(e) => setDeliveryCity(e.target.value)} autoComplete="address-level2" placeholder="Cidade" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" />
+                      <input value={deliveryCity} onChange={(e) => setDeliveryCity(e.target.value)} autoComplete="address-level2" placeholder="Cidade" className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" />
                     </label>
                     <label className="text-xs text-white/60">UF
-                      <input value={deliveryState} onChange={(e) => setDeliveryState(e.target.value.toUpperCase().slice(0, 2))} autoComplete="address-level1" placeholder="MG" maxLength={2} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" />
+                      <input value={deliveryState} onChange={(e) => setDeliveryState(e.target.value.toUpperCase().slice(0, 2))} autoComplete="address-level1" placeholder="MG" maxLength={2} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" />
                     </label>
                     <label className="text-xs text-white/60 sm:col-span-2">Ponto de referência (opcional)
-                      <input value={deliveryReference} onChange={(e) => setDeliveryReference(e.target.value)} placeholder="Próximo a..." className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" />
+                      <input value={deliveryReference} onChange={(e) => setDeliveryReference(e.target.value)} placeholder="Próximo a..." className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" />
                     </label>
                   </div>
                 </div>
@@ -1546,10 +1546,10 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             </>
           )}
 
-          <div className="nf-combo-actions fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#080a07]/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-xl sm:sticky sm:bottom-2 sm:mt-5 sm:rounded-2xl sm:border sm:bg-[#0b0e09]/95 sm:p-2">
+          <div className="nf-combo-actions fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-(--shop-base)/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-xl sm:sticky sm:bottom-2 sm:mt-5 sm:rounded-2xl sm:border sm:bg-(--shop-panel)/95 sm:p-2">
             <div className="mx-auto flex w-full max-w-3xl gap-2">
               <button type="button" onClick={() => setStep(3)} className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-5 py-3.5 font-bold text-white/70">Voltar</button>
-              <button type="button" onClick={() => deliveryReady && setStep(5)} disabled={!deliveryReady} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black disabled:opacity-30">
+              <button type="button" onClick={() => deliveryReady && setStep(5)} disabled={!deliveryReady} className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-3.5 font-black text-black disabled:opacity-30">
                 Continuar <ArrowRight size={17} />
               </button>
             </div>
@@ -1565,26 +1565,26 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
             <div className="mt-1 text-sm text-white/45">Só falta seu nome e WhatsApp. Depois o pedido abre no WhatsApp para você concluir o pagamento.</div>
           </div>
 
-          <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-[#f47b0b]/45 bg-[#171d10] p-4 shadow-[0_0_0_1px_rgba(244,123,11,.08)]">
+          <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-(--shop-orange)/45 bg-(--shop-panel) p-4 shadow-[0_0_0_1px_rgba(250,90,13,.08)]">
             <input type="checkbox" checked={isPersonalized} disabled={!personalizationEnabled} onChange={(event) => setIsPersonalized(event.target.checked)} className="mt-1 h-4 w-4 accent-[#a7b86a] disabled:opacity-40" />
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-black text-white">Quero personalizar este pedido conforme minha dieta</span>
-                <span className="rounded-full bg-[#f47b0b]/15 px-2.5 py-1 text-xs font-black text-[#ffad62]">{personalizationEnabled ? `+ ${personalizationPercent}%` : "Indisponível"}</span>
+                <span className="rounded-full bg-(--shop-orange)/15 px-2.5 py-1 text-xs font-black text-(--shop-apricot)">{personalizationEnabled ? `+ ${personalizationPercent}%` : "Indisponível"}</span>
               </span>
               <span className="mt-2 block text-xs leading-5 text-white/70">{personalizationEnabled ? `A personalização tem adicional de ${personalizationPercent}% sobre o valor do combo. Você verá o valor em reais antes de confirmar.` : "A personalização pelo site está temporariamente desativada. Fale com a equipe Nutrifit."}</span>
-              <span className="mt-1 block text-[11px] font-semibold text-[#b6d76a]">Opcional — se não marcar, o pedido permanece com o preço normal.</span>
+              <span className="mt-1 block text-[11px] font-semibold text-(--shop-leaf)">Opcional — se não marcar, o pedido permanece com o preço normal.</span>
             </span>
           </label>
-          {isPersonalized && <div className="mb-4 rounded-2xl border border-white/10 bg-white/[.025] p-3"><label className="block text-xs font-bold text-white/65">Observações da dieta (opcional)<textarea value={personalizationNotes} onChange={(event) => setPersonalizationNotes(event.target.value)} rows={3} maxLength={1200} placeholder="Descreva as adaptações necessárias ou informe que enviará seu plano alimentar pelo WhatsApp." className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-[#86a51d]" /></label></div>}
+          {isPersonalized && <div className="mb-4 rounded-2xl border border-white/10 bg-white/[.025] p-3"><label className="block text-xs font-bold text-white/65">Observações da dieta (opcional)<textarea value={personalizationNotes} onChange={(event) => setPersonalizationNotes(event.target.value)} rows={3} maxLength={1200} placeholder="Descreva as adaptações necessárias ou informe que enviará seu plano alimentar pelo WhatsApp." className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-(--shop-olive)" /></label></div>}
 
           <div className="rounded-2xl border border-white/10 bg-white/[.025] p-4">
             <div className="grid grid-cols-2 gap-x-5 gap-y-2 text-sm">
               <span className="text-white/45">Linha</span><strong>{option.line} • {option.weight}</strong>
               <span className="text-white/45">Marmitas</span><strong>{quantity}</strong>
               <span className="text-white/45">Subtotal do combo</span><strong>{money(subtotal)}</strong>
-              {premiumExtra > 0 && <><span className="text-[#efb06d]">Adicionais por proteínas especiais</span><strong className="text-[#efb06d]">{money(premiumExtra)}</strong></>}
-              {isPersonalized && <><span className="text-[#b6d76a]">Personalização ({personalizationPercent}%)</span><strong className="text-[#b6d76a]">{money(personalizationExtra)}</strong></>}
+              {premiumExtra > 0 && <><span className="text-(--shop-apricot)">Adicionais por proteínas especiais</span><strong className="text-(--shop-apricot)">{money(premiumExtra)}</strong></>}
+              {isPersonalized && <><span className="text-(--shop-leaf)">Personalização ({personalizationPercent}%)</span><strong className="text-(--shop-leaf)">{money(personalizationExtra)}</strong></>}
               {complementItems.length > 0 && (
                 <>
                   <span className="text-white/45">Complementos</span>
@@ -1592,33 +1592,33 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                 </>
               )}
               <span className="text-white/45">Entrega</span><strong>{deliveryFee === 0 ? "Grátis" : money(deliveryFee)}</strong>
-              <span className="border-t border-white/10 pt-2 font-black">{complementItems.some((item) => item.price === null) ? "Total parcial" : "Total"}</span><strong className="border-t border-white/10 pt-2 text-[#f47b0b]">{money(grandTotal)}</strong>
+              <span className="border-t border-white/10 pt-2 font-black">{complementItems.some((item) => item.price === null) ? "Total parcial" : "Total"}</span><strong className="border-t border-white/10 pt-2 text-(--shop-apricot)">{money(grandTotal)}</strong>
             </div>
           </div>
 
           <div className="mt-4 grid gap-3">
-            <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} autoComplete="name" placeholder="Seu nome completo" aria-label="Nome para o pedido" className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-semibold outline-none focus:border-[#86a51d]" />
-            <input value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value.replace(/[^0-9+()\- ]/g, ""))} inputMode="tel" autoComplete="tel" placeholder="Seu WhatsApp / telefone" aria-label="WhatsApp para o pedido" className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-semibold outline-none focus:border-[#86a51d]" />
+            <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} autoComplete="name" placeholder="Seu nome completo" aria-label="Nome para o pedido" className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-semibold outline-none focus:border-(--shop-olive)" />
+            <input value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value.replace(/[^0-9+()\- ]/g, ""))} inputMode="tel" autoComplete="tel" placeholder="Seu WhatsApp / telefone" aria-label="WhatsApp para o pedido" className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-semibold outline-none focus:border-(--shop-olive)" />
           </div>
 
-          <div className="mt-4 rounded-2xl border border-[#86a51d]/20 bg-[#171d10] p-4 text-sm text-white/55">
+          <div className="mt-4 rounded-2xl border border-(--shop-olive)/20 bg-(--shop-panel) p-4 text-sm text-white/55">
             <div className="font-black text-white">Pagamento pelo WhatsApp</div>
             <div className="mt-1">Ao tocar no botão, o pedido será preparado com seus sabores, valor e entrega. Você envia o comprovante do Pix pelo WhatsApp.</div>
             {hasPendingComplementPrice && (
-              <div className="mt-3 rounded-xl bg-[#f47b0b]/10 px-3 py-2 text-xs font-bold text-[#efb06d]">
+              <div className="mt-3 rounded-xl bg-(--shop-orange)/10 px-3 py-2 text-xs font-bold text-(--shop-apricot)">
                 Sanduíches e frutas estão selecionados para o pedido, mas o preço será confirmado pelo WhatsApp.
               </div>
             )}
           </div>
 
-          <div className="nf-combo-actions sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-[#0b0e09]/95 p-2 shadow-2xl backdrop-blur-xl">
+          <div className="nf-combo-actions sticky bottom-2 z-20 mt-5 flex gap-2 rounded-2xl border border-white/10 bg-(--shop-panel)/95 p-2 shadow-2xl backdrop-blur-xl">
             <button type="button" onClick={() => setStep(4)} aria-label="Voltar para os dados do pedido" className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-5 py-3.5 font-bold text-white/70">Voltar</button>
-            <button type="button" onClick={sendOrder} disabled={preview || !canPay} aria-busy={paymentStatus === "loading"} aria-label="Finalizar pedido no WhatsApp" className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-5 py-3.5 font-black text-black disabled:cursor-not-allowed disabled:opacity-30">
+            <button type="button" onClick={sendOrder} disabled={preview || !canPay} aria-busy={paymentStatus === "loading"} aria-label="Finalizar pedido no WhatsApp" className="inline-flex flex-[2] items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-5 py-3.5 font-black text-black disabled:cursor-not-allowed disabled:opacity-30">
               {preview ? "Prévia • envio desativado" : paymentStatus === "loading" ? <><Loader2 size={17} className="animate-spin" /> Enviando...</> : <><ShoppingBag size={17} /> Finalizar no WhatsApp</>}
             </button>
           </div>
-          {paymentStatus === "error" && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Não conseguimos confirmar o registro automático do pedido. A mensagem foi aberta no WhatsApp; confira os itens e aguarde a confirmação da Nutrifit antes de pagar.</div>}
-          {!customerReady && <div className="mt-3 text-center text-xs text-[#ef9b55]">Informe seu nome e um WhatsApp válido para liberar o botão.</div>}
+          {paymentStatus === "error" && <div role="alert" className="mt-3 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/10 p-3 text-center text-xs leading-5 text-(--shop-apricot)">Não conseguimos confirmar o registro automático do pedido. A mensagem foi aberta no WhatsApp; confira os itens e aguarde a confirmação da Nutrifit antes de pagar.</div>}
+          {!customerReady && <div className="mt-3 text-center text-xs text-(--shop-apricot)">Informe seu nome e um WhatsApp válido para liberar o botão.</div>}
         </div>
       )}
 
@@ -2019,35 +2019,35 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
   const nutrition = getNutritionForProduct(product);
   return (
     <>
-    <article data-item={product.name} data-line={product.line} className="nf-mobile-meal group relative flex flex-col sm:hidden min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] shadow-[0_12px_35px_rgba(0,0,0,.22)]">
+    <article data-item={product.name} data-line={product.line} className="nf-mobile-meal group relative flex flex-col sm:hidden min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-(--shop-panel) shadow-[0_12px_35px_rgba(0,0,0,.22)]">
       <div className="relative aspect-[1.55/1] w-full overflow-hidden bg-black">
         {product.comingSoon ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(134,165,29,.16),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)] p-4 text-center">
-            <div><div className="text-[10px] font-black uppercase tracking-[.18em] text-[#86a51d]">Novidade</div><div className="mt-2 text-2xl font-black text-white">EM BREVE</div></div>
+          <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(108,114,45,.16),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)] p-4 text-center">
+            <div><div className="text-[10px] font-black uppercase tracking-[.18em] text-(--shop-leaf)">Novidade</div><div className="mt-2 text-2xl font-black text-white">EM BREVE</div></div>
           </div>
         ) : product.crop ? (
-          <div aria-label={product.name} role="img" className="absolute inset-0 bg-cover bg-no-repeat brightness-[1.08] contrast-[1.06] saturate-[1.06]" style={{ backgroundImage: `url(${product.image})`, backgroundSize: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "contain" : "400% 200%", backgroundPosition: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "center" : product.crop, backgroundRepeat: "no-repeat" }} />
+          <div aria-label={product.name} role="img" className="absolute inset-0 bg-cover bg-no-repeat" style={{ backgroundImage: `url(${product.image})`, backgroundSize: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "contain" : "400% 200%", backgroundPosition: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "center" : product.crop, backgroundRepeat: "no-repeat" }} />
         ) : (
-          <img src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-cover brightness-[1.08] contrast-[1.06] saturate-[1.06]" loading="lazy" />
+          <img src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-2.5">
         <h3 className="break-words text-[13px] font-black leading-snug text-white">{product.name}</h3>
         <div className="mt-auto flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full border border-[#86a51d] bg-black/60 px-2 py-1 text-[10px] font-black text-[#c8dc73]">{product.line || "NUTRIFIT"} {product.weight ? product.weight : ""}</span>
-          <span className="whitespace-nowrap text-[17px] font-black leading-tight text-[#f47b0b]">{product.price}</span>
+          <span className="rounded-full border border-(--shop-olive) bg-black/60 px-2 py-1 text-[10px] font-black text-(--shop-leaf)">{product.line || "NUTRIFIT"} {product.weight ? product.weight : ""}</span>
+          <span className="whitespace-nowrap text-[17px] font-black leading-tight text-(--shop-apricot)">{product.price}</span>
         </div>
-        <button type="button" disabled={product.comingSoon} onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[#f47b0b] px-2 py-2 text-xs font-black text-black active:scale-95"><Plus size={18} strokeWidth={3} className="shrink-0" /> Adicionar</button>
+        <button type="button" disabled={product.comingSoon} onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-(--shop-orange) px-2 py-2 text-xs font-black text-black active:scale-95"><Plus size={18} strokeWidth={3} className="shrink-0" /> Adicionar</button>
       </div>
-      {nutrition && <div className="grid grid-cols-2 gap-x-1 gap-y-2 border-t border-white/10 bg-[#11150e] px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-[#b6d76a]">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
-      <div className="grid grid-cols-1 items-start gap-1.5 border-t border-white/10 bg-[#0d100c] p-2">
-        <details className="min-w-0 overflow-hidden rounded-xl border border-[#86a51d]/80 bg-[#11150e] text-left">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 px-2 py-3 text-center text-[12px] font-black text-[#b6d76a] [&::-webkit-details-marker]:hidden"><Salad size={19} className="shrink-0"/><span>Ingredientes</span></summary>
-          <div className="border-t border-[#86a51d]/35 p-3 text-xs leading-relaxed text-white/85">{product.description || "Consulte a equipe Nutrifit para confirmar a composição deste prato."}</div>
+      {nutrition && <div className="grid grid-cols-2 gap-x-1 gap-y-2 border-t border-white/10 bg-(--shop-panel) px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-(--shop-leaf)">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
+      <div className="grid grid-cols-1 items-start gap-1.5 border-t border-white/10 bg-(--shop-panel) p-2">
+        <details className="min-w-0 overflow-hidden rounded-xl border border-(--shop-olive)/80 bg-(--shop-panel) text-left">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 px-2 py-3 text-center text-[12px] font-black text-(--shop-leaf) [&::-webkit-details-marker]:hidden"><Salad size={19} className="shrink-0"/><span>Ingredientes</span></summary>
+          <div className="border-t border-(--shop-olive)/35 p-3 text-xs leading-relaxed text-white/85">{product.description || "Consulte a equipe Nutrifit para confirmar a composição deste prato."}</div>
         </details>
-        {(product.line === "FIT" || product.line === "PERFORMANCE" || product.line === "SALADAS") && <details className="min-w-0 overflow-hidden rounded-xl border border-[#f47b0b]/85 bg-[#11150e] text-left">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 px-2 py-3 text-center text-[12px] font-black text-[#ff9a32] [&::-webkit-details-marker]:hidden"><ChartPie size={19} className="shrink-0"/><span>Estimativa nutricional</span></summary>
-          <div className="border-t border-[#f47b0b]/35 p-3 text-xs text-white/85">
+        {(product.line === "FIT" || product.line === "PERFORMANCE" || product.line === "SALADAS") && <details className="min-w-0 overflow-hidden rounded-xl border border-(--shop-orange)/85 bg-(--shop-panel) text-left">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 px-2 py-3 text-center text-[12px] font-black text-(--shop-apricot) [&::-webkit-details-marker]:hidden"><ChartPie size={19} className="shrink-0"/><span>Estimativa nutricional</span></summary>
+          <div className="border-t border-(--shop-orange)/35 p-3 text-xs text-white/85">
             {nutrition ? <>
               <p className="mb-2 font-bold text-white">Nutrifit · porção de {product.weight || (product.line === "FIT" || product.line === "SALADAS" ? "350 g" : "450 g")}</p>
               {nutritionRows(nutrition).map(([label, value]) => <p key={label} className="flex justify-between gap-3 border-b border-white/10 py-2"><span>{label}</span><b className="text-right">{value}</b></p>)}
@@ -2059,14 +2059,14 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
       </div>
       
     </article>
-    <article data-item={product.name} data-line={product.line} className="nf-desktop-meal hidden sm:flex group min-w-0 h-full flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#0d100c] shadow-[0_12px_35px_rgba(0,0,0,.18)] transition hover:-translate-y-1 hover:border-[#86a51d]/35">
+    <article data-item={product.name} data-line={product.line} className="nf-desktop-meal hidden sm:flex group min-w-0 h-full flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-(--shop-panel) shadow-[0_12px_35px_rgba(0,0,0,.18)] transition hover:-translate-y-1 hover:border-(--shop-olive)/35">
       <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-black">
         {product.comingSoon ? (
-          <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(134,165,29,.16),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)] p-5 text-center">
+          <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(108,114,45,.16),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)] p-5 text-center">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[.24em] text-[#86a51d] sm:text-xs">Novidade</div>
+              <div className="text-[10px] font-black uppercase tracking-[.24em] text-(--shop-leaf) sm:text-xs">Novidade</div>
               <div className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">EM BREVE</div>
-              <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-[#f47b0b]" />
+              <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-(--shop-orange)" />
               <div className="mt-3 text-[10px] font-semibold text-white/45 sm:text-xs">Novo prato Nutrifit</div>
             </div>
           </div>
@@ -2074,30 +2074,30 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
           <div
             aria-label={product.name}
             role="img"
-            className="h-full w-full bg-cover bg-no-repeat brightness-[1.1] contrast-[1.08] saturate-[1.08] transition duration-500 group-hover:scale-105"
+            className="h-full w-full bg-cover bg-no-repeat transition duration-500 group-hover:scale-105"
             style={{ backgroundImage: `url(${product.image})`, backgroundSize: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "contain" : "400% 200%", backgroundPosition: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "center" : product.crop, backgroundRepeat: "no-repeat" }}
           />
         ) : (
-          <img src={product.image} alt={product.name} className="h-full w-full object-cover brightness-[1.1] contrast-[1.08] saturate-[1.08] transition duration-500 group-hover:scale-105" loading="lazy" />
+          <img src={product.image} alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="min-w-0 break-words text-[12px] font-black leading-[1.15] text-[#f47b0b] sm:text-lg">{product.name}</h3>
+          <h3 className="min-w-0 break-words text-[12px] font-black leading-[1.15] text-(--shop-apricot) sm:text-lg">{product.name}</h3>
           <span className="shrink-0 text-[9px] font-black text-white/45">{product.weight}</span>
         </div>
         <p className="mt-1 text-[11px] leading-5 text-white/75 sm:text-sm sm:leading-6">{product.description}</p>
-        {nutrition && <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl border border-white/10 bg-[#11150e] px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-[#b6d76a]">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
+        {nutrition && <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl border border-white/10 bg-(--shop-panel) px-2 py-2 text-center">{[[`${nutrition.kcal} kcal`,"Energia"],[`${nutrition.protein} g`,"Proteína"],[`${nutrition.carbs} g`,"Carboidrato"],[`${nutrition.fat} g`,"Gordura"]].map(([value,label])=><div key={label}><div className="text-[11px] font-black text-(--shop-leaf)">{value}</div><div className="text-[9px] text-white/45">{label}</div></div>)}</div>}
                         <div className="mt-2 grid grid-cols-2 items-start gap-2">
-                          <details className="min-w-0 overflow-hidden rounded-xl border border-[#86a51d]/80 bg-[#11150e] text-left">
-                            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-1.5 px-2 py-2.5 text-center text-[11px] font-black text-[#b6d76a] [&::-webkit-details-marker]:hidden"><Salad size={17}/><span>Ingredientes</span></summary>
-                            <div className="border-t border-[#86a51d]/35 p-3 text-xs leading-relaxed text-white/85">{product.description || "Consulte a equipe Nutrifit para confirmar a composição deste prato."}</div>
+                          <details className="min-w-0 overflow-hidden rounded-xl border border-(--shop-olive)/80 bg-(--shop-panel) text-left">
+                            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-1.5 px-2 py-2.5 text-center text-[11px] font-black text-(--shop-leaf) [&::-webkit-details-marker]:hidden"><Salad size={17}/><span>Ingredientes</span></summary>
+                            <div className="border-t border-(--shop-olive)/35 p-3 text-xs leading-relaxed text-white/85">{product.description || "Consulte a equipe Nutrifit para confirmar a composição deste prato."}</div>
                           </details>
                           {(product.line === "FIT" || product.line === "PERFORMANCE" || product.line === "SALADAS") && (() => {
                             const n = getNutritionForProduct(product);
-                            return <details className="min-w-0 overflow-hidden rounded-xl border border-[#f47b0b]/85 bg-[#11150e] text-left">
-                              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-1.5 px-2 py-2.5 text-center text-[11px] font-black text-[#ff9a32] [&::-webkit-details-marker]:hidden"><ChartPie size={17}/><span>Estimativa nutricional</span></summary>
-                              <div className="border-t border-[#f47b0b]/35 p-2.5 text-[11px] text-white/80">
+                            return <details className="min-w-0 overflow-hidden rounded-xl border border-(--shop-orange)/85 bg-(--shop-panel) text-left">
+                              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-1.5 px-2 py-2.5 text-center text-[11px] font-black text-(--shop-apricot) [&::-webkit-details-marker]:hidden"><ChartPie size={17}/><span>Estimativa nutricional</span></summary>
+                              <div className="border-t border-(--shop-orange)/35 p-2.5 text-[11px] text-white/80">
                                 {n ? <>
                                   <p className="mb-1 font-bold text-white">Nutrifit · porção de {product.weight || (product.line === "SALADAS" || product.line === "FIT" ? "350 g" : "450 g")}</p>
                                   {nutritionRows(n).map(([label, value]) => <p key={label} className="flex justify-between gap-3 border-b border-white/5 py-1"><span>{label}</span><b className="text-right">{value}</b></p>)}
@@ -2109,8 +2109,8 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
                           })()}
                         </div>
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2.5">
-          <div className="shrink-0 whitespace-nowrap text-[13px] font-black leading-none text-[#f47b0b] sm:text-xl">{product.price}</div>
-          <button type="button" disabled={product.comingSoon} onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="ml-auto inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[#86a51d] px-3 py-2 text-[10px] font-black text-black sm:min-h-11 sm:px-4 sm:py-2.5 sm:text-sm">
+          <div className="shrink-0 whitespace-nowrap text-[13px] font-black leading-none text-(--shop-apricot) sm:text-xl">{product.price}</div>
+          <button type="button" disabled={product.comingSoon} onClick={() => onAdd(product)} aria-label={`Adicionar ${product.name}`} className="ml-auto inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-(--shop-leaf) px-3 py-2 text-[10px] font-black text-black sm:min-h-11 sm:px-4 sm:py-2.5 sm:text-sm">
             <Plus size={15} strokeWidth={3} /> Adicionar
           </button>
         </div>
@@ -2140,9 +2140,9 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
     <section id={id} className="scroll-mt-24 mx-auto max-w-7xl px-4 py-3 sm:px-5 sm:py-9 md:px-8">
       <div className="hidden items-end justify-between gap-3 sm:flex">
         <div className="min-w-0">
-          <div className="text-xs font-black uppercase tracking-[.2em] text-[#f47b0b]">{eyebrow}</div>
+          <div className="text-xs font-black uppercase tracking-[.2em] text-(--shop-apricot)">{eyebrow}</div>
           <h2 className="mt-1.5 text-3xl font-black sm:text-4xl md:text-5xl">
-            {id === "cardapio" ? <><span className="text-[#86a51d]">LINHA FIT</span> <span className="text-[#86a51d]">• 350 G</span></> : <span className="text-[#86a51d]">{title}</span>}
+            {id === "cardapio" ? <><span className="text-(--shop-leaf)">LINHA FIT</span> <span className="text-(--shop-leaf)">• 350 G</span></> : <span className="text-(--shop-leaf)">{title}</span>}
           </h2>
           <p className="mt-1.5 text-sm text-white/50 sm:text-base">{subtitle}</p>
         </div>
@@ -2154,12 +2154,12 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
         onClick={() => { setExpanded((current) => { const next = !current; if (next) { setPurchaseMode("individual"); setSelectedComboQuantity(null); } return next; }); }}
         aria-expanded={expanded}
         aria-controls={`nf-line-options-${id}`}
-        className="nf-line-banner group relative mt-1 flex min-h-[126px] w-full items-stretch overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#0d100c] text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] sm:hidden"
+        className="nf-line-banner group relative mt-1 flex min-h-[126px] w-full items-stretch overflow-hidden rounded-[1.25rem] border border-white/15 bg-(--shop-panel) text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] sm:hidden"
       >
         <div className="relative z-10 flex w-[58%] flex-col justify-center p-4 pr-2">
-          <div className="text-[10px] font-black uppercase tracking-[.18em] text-[#86a51d]">{id === "cardapio" ? "MARMITAS" : id === "performance" ? "MARMITAS" : id === "tradicional" ? "MARMITAS" : eyebrow}</div>
-          <div className="mt-1 text-xl font-black leading-tight text-[#f47b0b]">{id === "cardapio" ? "FIT" : id === "performance" ? "PERFORMANCE" : id === "tradicional" ? "TRADICIONAL" : title.replace("Linha ", "")}</div>
-          <div className="mt-0.5 text-lg font-semibold leading-tight text-[#f47b0b]">{id === "cardapio" ? "350 g" : id === "performance" ? "450 g" : id === "tradicional" ? "500 g" : ""}</div>
+          <div className="text-[10px] font-black uppercase tracking-[.18em] text-(--shop-leaf)">{id === "cardapio" ? "MARMITAS" : id === "performance" ? "MARMITAS" : id === "tradicional" ? "MARMITAS" : eyebrow}</div>
+          <div className="mt-1 text-xl font-black leading-tight text-(--shop-apricot)">{id === "cardapio" ? "FIT" : id === "performance" ? "PERFORMANCE" : id === "tradicional" ? "TRADICIONAL" : title.replace("Linha ", "")}</div>
+          <div className="mt-0.5 text-lg font-semibold leading-tight text-(--shop-apricot)">{id === "cardapio" ? "350 g" : id === "performance" ? "450 g" : id === "tradicional" ? "500 g" : ""}</div>
           <div className="mt-1 line-clamp-2 text-[11px] leading-4 text-white/70">{id === "cardapio" ? "Leve, equilibrada e saborosa." : id === "performance" ? "Mais proteína para o seu resultado." : id === "tradicional" ? "O sabor de sempre, com mais equilíbrio." : subtitle}</div>
         </div>
         <div className="absolute inset-y-0 right-0 w-[53%]">
@@ -2170,30 +2170,30 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
               <img src={coverProduct.image} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-active:scale-[1.02]" loading="lazy" />
             )
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(134,165,29,.18),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)]"><ChefHat size={54} className="text-[#86a51d]" /></div>
+            <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(108,114,45,.18),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)]"><ChefHat size={54} className="text-(--shop-leaf)" /></div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0d100c] via-[#0d100c]/25 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-(--shop-panel) via-(--shop-panel)/25 to-transparent" />
         </div>
-        <div className="absolute bottom-3 right-3 z-20 grid h-9 w-9 place-items-center rounded-full bg-[#f47b0b] text-black shadow-lg">
+        <div className="absolute bottom-3 right-3 z-20 grid h-9 w-9 place-items-center rounded-full bg-(--shop-orange) text-black shadow-lg">
           {expanded ? <ChevronUp size={21} strokeWidth={2.8} /> : <ArrowRight size={21} strokeWidth={2.8} />}
         </div>
       </button>
 
       {expanded && isMealLine && (
         <div className="mt-4 space-y-3 sm:hidden">
-          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#11140e] p-1.5">
-            <button type="button" onClick={() => { setPurchaseMode("combo"); setSelectedComboQuantity(null); }} className={`rounded-xl px-2 py-3 text-center transition ${purchaseMode === "combo" ? "bg-[#f47b0b] text-black" : "bg-white/[.04] text-white/65"}`}>
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-(--shop-panel) p-1.5">
+            <button type="button" onClick={() => { setPurchaseMode("combo"); setSelectedComboQuantity(null); }} className={`rounded-xl px-2 py-3 text-center transition ${purchaseMode === "combo" ? "bg-(--shop-orange) text-black" : "bg-white/[.04] text-white/65"}`}>
               <span className="block text-sm font-black">Montar combo</span>
               <span className="mt-0.5 block text-[10px] font-medium">(escolha seus sabores)</span>
             </button>
-            <button type="button" onClick={() => { setPurchaseMode("individual"); setSelectedComboQuantity(null); }} className={`rounded-xl px-2 py-3 text-center transition ${purchaseMode === "individual" ? "bg-[#f47b0b] text-black" : "bg-white/[.04] text-white/65"}`}>
+            <button type="button" onClick={() => { setPurchaseMode("individual"); setSelectedComboQuantity(null); }} className={`rounded-xl px-2 py-3 text-center transition ${purchaseMode === "individual" ? "bg-(--shop-orange) text-black" : "bg-white/[.04] text-white/65"}`}>
               <span className="block text-sm font-black">Compra individual</span>
               <span className="mt-0.5 block text-[10px] font-medium">(preço por unidade)</span>
             </button>
           </div>
 
           {purchaseMode === "combo" && selectedComboQuantity === null && (
-            <div className="rounded-2xl border border-white/10 bg-[#0c0e0b] p-3">
+            <div className="rounded-2xl border border-white/10 bg-(--shop-panel) p-3">
               <h3 className="text-base font-black">Escolha a quantidade do combo</h3>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {([5, 7, 10, 14, 20] as const).map((quantity) => {
@@ -2201,9 +2201,9 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
                   const price = priceValue !== undefined ? money(priceValue) : null;
                   const unitPrice = priceValue !== undefined ? priceValue / quantity : 0;
                   return (
-                    <button key={quantity} type="button" disabled={priceValue === undefined || catalogComboStatus !== "ready"} onClick={() => setSelectedComboQuantity(quantity)} className="rounded-2xl border border-white/15 bg-[#11140e] p-3 text-left transition active:scale-[.99] hover:border-[#f47b0b]">
+                    <button key={quantity} type="button" disabled={priceValue === undefined || catalogComboStatus !== "ready"} onClick={() => setSelectedComboQuantity(quantity)} className="rounded-2xl border border-white/15 bg-(--shop-panel) p-3 text-left transition active:scale-[.99] hover:border-(--shop-orange)">
                       <span className="block text-sm font-black">{quantity} marmitas</span>
-                      <span className="mt-1 block text-xl font-black text-[#c8dc36]">{price}</span>
+                      <span className="mt-1 block text-xl font-black text-(--shop-leaf)">{price}</span>
                       <span className="mt-0.5 block text-xs text-white/60">{money(unitPrice)} cada</span>
                     </button>
                   );
@@ -2213,13 +2213,13 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
           )}
 
           {purchaseMode === "combo" && selectedComboQuantity !== null && (
-            <div className="rounded-2xl border border-[#86a51d]/25 bg-[#0c0e0b] p-3">
+            <div className="rounded-2xl border border-(--shop-olive)/25 bg-(--shop-panel) p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-black uppercase tracking-wider text-[#86a51d]">Combo selecionado</div>
+                  <div className="text-xs font-black uppercase tracking-wider text-(--shop-leaf)">Combo selecionado</div>
                   <div className="mt-0.5 text-sm font-black">{selectedComboQuantity} marmitas • {catalogComboPrices[lineCombo.line]?.[selectedComboQuantity] !== undefined ? money(catalogComboPrices[lineCombo.line][selectedComboQuantity]) : "Preço indisponível"}</div>
                 </div>
-                <button type="button" onClick={() => setSelectedComboQuantity(null)} className="text-xs font-black text-[#f47b0b] underline underline-offset-4">Alterar</button>
+                <button type="button" onClick={() => setSelectedComboQuantity(null)} className="text-xs font-black text-(--shop-apricot) underline underline-offset-4">Alterar</button>
               </div>
               <ComboBuilder key={`${id}-${selectedComboQuantity}`} initialLine={comboLineIndex} initialQuantity={selectedComboQuantity} initialStep={2} autoScroll={false} productsOverride={products} complementsOverride={comboComplements} catalogProductsReady={catalogStatus === "ready"} catalogComboPrices={catalogComboPrices} catalogComboReady={catalogComboStatus === "ready"} deliveryFees={deliveryFees} deliveryFeeStatus={deliveryFeeStatus} />
             </div>
@@ -2240,33 +2240,33 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
         </div>
       </div>
       {expanded && id === "tradicional" && (
-        <div className="mt-5 overflow-hidden rounded-[1.35rem] border border-[#86a51d]/25 bg-gradient-to-br from-[#171d10] via-[#11150d] to-[#0b0e09]">
+        <div className="mt-5 overflow-hidden rounded-[1.35rem] border border-(--shop-olive)/25 bg-gradient-to-br from-(--shop-panel) via-(--shop-panel) to-(--shop-panel)">
           <div className="border-b border-white/10 px-4 py-4 sm:px-5 sm:py-5">
-            <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#f47b0b]">Linha Tradicional • complementos</div>
-            <h3 className="mt-1 text-2xl font-black sm:text-3xl">COMPLEMENTE <span className="text-[#f47b0b]">SUA REFEIÇÃO</span></h3>
+            <div className="text-[10px] font-black uppercase tracking-[.2em] text-(--shop-apricot)">Linha Tradicional • complementos</div>
+            <h3 className="mt-1 text-2xl font-black sm:text-3xl">COMPLEMENTE <span className="text-(--shop-apricot)">SUA REFEIÇÃO</span></h3>
             <p className="mt-1.5 text-sm text-white/45">Adicione um acompanhamento ou uma porção extra sem sair da Linha Tradicional.</p>
           </div>
           <div className="grid grid-cols-2 gap-px bg-white/5 sm:grid-cols-2 md:grid-cols-4">
             {traditionalComplements.map((item) => (
-              <article key={item.name} className="bg-[#0d100c] p-3.5 sm:p-4">
+              <article key={item.name} className="bg-(--shop-panel) p-3.5 sm:p-4">
                 <div className="grid min-h-[118px] content-between">
                   <div>
-                    <div className="grid h-10 w-10 place-items-center rounded-xl border border-[#f47b0b]/25 bg-[#f47b0b]/10 text-xl">
+                    <div className="grid h-10 w-10 place-items-center rounded-xl border border-(--shop-orange)/25 bg-(--shop-orange)/10 text-xl">
                       {item.name === "Arroz Branco" ? "🍚" : item.name === "Feijão" ? "🫘" : item.name === "Farofa" ? "🥘" : item.name === "Purê de Batata" ? "🥔" : item.name === "Macarrão" ? "🍝" : item.name === "Couve Refogada" ? "🥬" : "🥩"}
                     </div>
                     <h4 className="mt-2.5 text-sm font-black leading-tight sm:text-base">{item.name}</h4>
                     <div className="mt-1 text-[10px] font-bold uppercase tracking-[.12em] text-white/30">{item.weight}</div>
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="text-base font-black text-[#f47b0b]">{item.price}</span>
-                    <button type="button" onClick={() => onAdd(item)} aria-label={"Adicionar " + item.name} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#86a51d] text-black transition hover:scale-105"><Plus size={17} strokeWidth={3} /></button>
+                    <span className="text-base font-black text-(--shop-apricot)">{item.price}</span>
+                    <button type="button" onClick={() => onAdd(item)} aria-label={"Adicionar " + item.name} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-(--shop-leaf) text-black transition hover:scale-105"><Plus size={17} strokeWidth={3} /></button>
                   </div>
                 </div>
               </article>
             ))}
           </div>
           <div className="flex items-center gap-2 border-t border-white/10 bg-black/15 px-4 py-3 text-[11px] font-bold text-white/35 sm:px-5">
-            <ChefHat size={15} className="shrink-0 text-[#f47b0b]" />
+            <ChefHat size={15} className="shrink-0 text-(--shop-apricot)" />
             <span>A porção de carne acompanha a opção disponível na produção do dia.</span>
           </div>
         </div>
@@ -2276,7 +2276,7 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
           type="button"
           onClick={() => {setPurchaseMode("individual");setSelectedComboQuantity(null);setExpanded((current) => !current);}}
           aria-expanded={expanded}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-[1.15rem] border border-[#86a51d]/45 bg-[#86a51d]/[.07] px-4 py-3.5 text-xs font-black text-[#d5e19e] transition hover:border-[#86a51d]/70 hover:bg-[#86a51d]/[.12] active:scale-[.99] sm:mt-4 sm:py-4 sm:text-sm"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-[1.15rem] border border-(--shop-olive)/45 bg-(--shop-olive)/[.07] px-4 py-3.5 text-xs font-black text-(--shop-leaf) transition hover:border-(--shop-olive)/70 hover:bg-(--shop-olive)/[.12] active:scale-[.99] sm:mt-4 sm:py-4 sm:text-sm"
         >
           <span>{expanded ? "Mostrar menos" : "Ver todos os pratos da linha"}</span>
           <ArrowRight size={16} className={expanded ? "rotate-[-90deg]" : ""} />
@@ -3139,22 +3139,22 @@ export default function Home() {
         const hash = anchor.getAttribute("href")!;
         if (hash === "#snack-box" || hash === location.hash) { e.preventDefault(); reveal(hash.slice(1)); }
       }
-    }} className={`nf-shop min-h-screen bg-[#080a07] text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050605]/95 backdrop-blur-xl">
+    }} className={`nf-store nf-shop min-h-screen bg-(--shop-base) text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-(--shop-base)/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-1 px-2 sm:h-[80px] sm:gap-2 sm:px-4 md:h-[82px] md:gap-5 md:px-7">
           <a href="#inicio" aria-label="Nutrifit — início" className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2.5">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0b0d09] sm:h-10 sm:w-10">
-              <img src="/images/nutrifit-logo-icon.svg" alt="Nutrifit" className="h-7 w-7 object-contain sm:h-9 sm:w-9" />
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-(--shop-panel) sm:h-10 sm:w-10">
+              <img src="/images/nf-loja.svg" alt="Nutrifit" className="h-7 w-7 object-contain sm:h-9 sm:w-9" />
             </span>
             <span className="leading-none">
-              <span className="text-[14px] font-black tracking-[-.04em] text-white sm:text-[22px] md:text-[28px]">NUTRI<span className="text-[#f47b0b]">FIT</span></span>
+              <span className="text-[14px] font-black tracking-[-.04em] text-white sm:text-[22px] md:text-[28px]">NUTRI<span className="text-(--shop-apricot)">FIT</span></span>
             </span>
           </a>
 
           <nav className="hidden items-center gap-7 lg:flex">
             <div className="relative">
               <button type="button" onClick={() => setMenuOpen((open) => !open)} className="inline-flex items-center gap-1 text-sm font-black text-white/85 hover:text-white">CARDÁPIO <ChevronDown size={15} className={menuOpen ? "rotate-180 transition" : "transition"} /></button>
-              {menuOpen && <div className="absolute left-0 top-9 w-56 rounded-2xl border border-white/10 bg-[#10130d]/98 p-2 shadow-2xl backdrop-blur-xl">
+              {menuOpen && <div className="absolute left-0 top-9 w-56 rounded-2xl border border-white/10 bg-(--shop-panel)/98 p-2 shadow-2xl backdrop-blur-xl">
                 {[["Fit 350 g","#cardapio"],["Performance 450 g","#performance"],["Saladas","#saladas"],["Tradicionais 500 g","#tradicional"],["Sucos","#sucos"]].map(([label,href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)} className="block rounded-xl px-3 py-2.5 text-sm font-bold text-white/70 hover:bg-white/5 hover:text-white">{label}</a>)}
               </div>}
             </div>
@@ -3178,7 +3178,7 @@ export default function Home() {
               onClick={() => trackClick("whatsapp_contact_opened", "header")}
               aria-label="Fale com a Nutrifit pelo WhatsApp"
               title="Fale com a Nutrifit pelo WhatsApp"
-              className="hidden h-9 w-8 shrink-0 items-center justify-center rounded-full bg-[#25D366] sm:inline-flex text-[#062b16] shadow-[0_3px_12px_rgba(37,211,102,.22)] transition hover:brightness-110 sm:h-11 sm:w-11 xl:w-auto xl:gap-2 xl:px-3"
+              className="hidden h-9 w-8 shrink-0 items-center justify-center rounded-full bg-(--shop-olive) sm:inline-flex text-white transition hover:brightness-110 sm:h-11 sm:w-11 xl:w-auto xl:gap-2 xl:px-3"
             >
               <MessageCircle size={20} strokeWidth={2.4} />
               <span className="hidden xl:inline xl:ml-2 xl:whitespace-nowrap xl:text-xs xl:font-black">Fale conosco</span>
@@ -3186,13 +3186,13 @@ export default function Home() {
 
             <button type="button" onClick={() => {setOrderOpen(true);trackClick("cart_open","header");}} aria-label="Carrinho" title="Carrinho" className="relative hidden sm:grid h-9 w-8 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
               <ShoppingCart size={21} strokeWidth={1.7} />
-              {orderCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#f47b0b] px-1 text-[9px] font-black text-white">{orderCount}</span>}
+              {orderCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-(--shop-orange) px-1 text-[9px] font-black text-black">{orderCount}</span>}
             </button>
-            <a href="/area" onClick={()=>trackClick("nutrifit360_header_click","header")} aria-label="Nutrifit 360: aplicativo de treino, nutrição e evolução" className="flex shrink-0 items-center gap-1 rounded-lg border border-[#86a51d]/70 bg-[#151a10] px-1.5 py-1 sm:px-3 sm:py-2"><HeartPulse size={18} className="text-[#a4c64a]"/><span className="leading-tight"><strong className="block text-xs text-white">360<span className="text-[#f47b0b]">°</span></strong><span className="block text-[8px] font-bold text-[#b6d76a] sm:text-xs">Treino &amp; nutrição</span></span></a>
+            <a href="/area" onClick={()=>trackClick("nutrifit360_header_click","header")} aria-label="Nutrifit 360: aplicativo de treino, nutrição e evolução" className="flex shrink-0 items-center gap-1 rounded-lg border border-(--shop-olive)/70 bg-(--shop-panel) px-1.5 py-1 sm:px-3 sm:py-2"><HeartPulse size={18} className="text-(--shop-leaf)"/><span className="leading-tight"><strong className="block text-xs text-white">360<span className="text-(--shop-apricot)">°</span></strong><span className="block text-[8px] font-bold text-(--shop-leaf) sm:text-xs">Treino &amp; nutrição</span></span></a>
             <button type="button" aria-expanded={contactMenuOpen} aria-haspopup="dialog"
               onClick={()=>{setMenuOpen(false);setContactMenuOpen(open=>!open)}}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white sm:hidden">
-              <MessageCircle aria-hidden size={21} className="text-[#c5df68]"/>
+              <MessageCircle aria-hidden size={21} className="text-(--shop-leaf)"/>
               <span className="text-[10px] font-bold">Ajuda</span>
             </button>
             <button type="button" onClick={()=>{setContactMenuOpen(false);openProfile()}} aria-label="Minha conta" title="Minha conta" className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-white/75 transition hover:bg-white/10 sm:h-11 sm:w-11"><UserRound size={20} strokeWidth={1.7} /></button>
@@ -3204,7 +3204,7 @@ export default function Home() {
           </div>
         </div>
 
-        {menuOpen && <div className="border-t border-white/10 bg-[#10130d] px-3 py-3 lg:hidden">
+        {menuOpen && <div className="border-t border-white/10 bg-(--shop-panel) px-3 py-3 lg:hidden">
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <a href="#cardapio" onClick={() => setMenuOpen(false)} className="rounded-xl bg-white/[.06] px-4 py-3 text-sm font-black text-white">FIT 350 g</a>
             <a href="#performance" onClick={() => setMenuOpen(false)} className="rounded-xl bg-white/[.06] px-4 py-3 text-sm font-black text-white">PERFORMANCE 450 g</a>
@@ -3215,7 +3215,7 @@ export default function Home() {
             <a href="#combos" onClick={() => setMenuOpen(false)} className="rounded-xl bg-white/[.06] px-4 py-3 text-sm font-black text-white">COMBOS</a>
             <a href="#planos-mensais" onClick={() => setMenuOpen(false)} className="rounded-xl bg-white/[.06] px-4 py-3 text-sm font-black text-white">PERSONALIZE</a>
             <a href="#como-pedir" onClick={() => setMenuOpen(false)} className="rounded-xl bg-white/[.06] px-4 py-3 text-sm font-black text-white">COMO COMPRAR</a>
-            <a href="/area" onClick={() => setMenuOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[#a4c64a]/40 bg-[#a4c64a]/10 px-4 py-3 text-sm font-black text-[#c5e58a]"><HeartPulse size={17}/> NUTRIFIT 360° · MINHA ÁREA</a>
+            <a href="/area" onClick={() => setMenuOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-(--shop-olive)/40 bg-(--shop-olive)/10 px-4 py-3 text-sm font-black text-(--shop-leaf)"><HeartPulse size={17}/> NUTRIFIT 360° · MINHA ÁREA</a>
           </div>
           <button type="button" onClick={() => { setMenuOpen(false); setSearchOpen(true); }} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-white/[.06] px-4 py-3 text-sm font-black text-white">
             <Search size={18} /> O QUE VOCÊ PROCURA?
@@ -3223,7 +3223,7 @@ export default function Home() {
         </div>}
       </header>
 
-      <section id="inicio" aria-label="Destaques NutriFit" aria-roledescription="carrossel" className="border-b border-white/10 bg-[#080a07]">
+      <section id="inicio" aria-label="Destaques NutriFit" aria-roledescription="carrossel" className="border-b border-white/10 bg-(--shop-base)">
   <div className="relative min-h-[400px] overflow-hidden sm:min-h-[430px] md:min-h-[500px]">
     {bannerSlides.map((slide, index) => (
       <div key={slide.source} className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === bannerIndex ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden={index !== bannerIndex}>
@@ -3232,14 +3232,14 @@ export default function Home() {
           href={slide.href}
           tabIndex={index === bannerIndex ? 0 : -1}
           onClick={() => trackClick("banner_cta_click", slide.source)}
-          className="absolute inset-0 z-10 flex items-center bg-[linear-gradient(90deg,#000_0%,#000_38%,rgba(0,0,0,.72)_54%,rgba(0,0,0,.18)_76%,transparent_100%)]"
+          className="nf-hero-link absolute inset-0 z-10 flex items-center"
           aria-label={slide.title + " " + (index === 1 ? "Ver cardápio FIT" : slide.cta)}
         >
-          <div className="nf-slide-copy max-w-xl px-5 sm:px-16 md:px-16">
-            <div className="text-xs font-black uppercase tracking-[.2em] text-[#ff5a00]">{slide.eyebrow}</div>
-            <h1 className="mt-3 text-[2rem] font-black leading-[1.05] text-[#ff5a00] sm:text-4xl md:text-5xl">{slide.title}</h1>
-            <div className="mt-4 max-w-lg rounded-xl bg-gradient-to-r from-black/85 via-black/65 to-transparent px-3 py-2"><p className="text-sm leading-6 text-white md:text-base">{slide.text}</p></div>
-            <span className={`mt-6 inline-flex rounded-full px-6 py-3.5 font-black transition ${index === 0 ? "bg-[#f47b0b] text-black" : "border border-white/75 bg-black/20 text-white"}`}>{index === 0 ? "Montar meu combo" : index === 1 ? "Ver cardápio FIT" : slide.cta} <ArrowRight className="ml-2" size={18} /></span>
+          <div className="nf-slide-copy">
+            <div className="text-xs font-black uppercase tracking-[.2em] text-(--shop-apricot)">{slide.eyebrow}</div>
+            <h1 className="mt-3 text-[2rem] font-black leading-[1.05] text-(--shop-apricot) sm:text-4xl md:text-5xl">{slide.title}</h1>
+            <div className="mt-4 max-w-lg"><p className="text-sm leading-6 text-white md:text-base">{slide.text}</p></div>
+            <span className={`mt-6 inline-flex rounded-full px-6 py-3.5 font-black transition ${index === 0 ? "bg-(--shop-orange) text-black" : "border border-white/75 bg-black/20 text-white"}`}>{index === 0 ? "Montar meu combo" : index === 1 ? "Ver cardápio FIT" : slide.cta} <ArrowRight className="ml-2" size={18} /></span>
           </div>
         </a>
       </div>
@@ -3247,13 +3247,13 @@ export default function Home() {
     <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
       {bannerSlides.map((slide, index) => (
         <button key={slide.source} type="button" onClick={() => setBannerIndex(index)} aria-label={`Ir para banner ${index + 1}`} aria-current={index === bannerIndex ? "true" : undefined} style={{ minHeight: 44, minWidth: 44 }} className="flex h-11 w-11 items-center justify-center bg-transparent p-0">
-          <span aria-hidden="true" className={`block h-2 rounded-full transition-all ${index === bannerIndex ? "w-8 bg-[#86a51d]" : "w-2 bg-white/45"}`} />
+          <span aria-hidden="true" className={`block h-2 rounded-full transition-all ${index === bannerIndex ? "w-8 bg-(--shop-leaf)" : "w-2 bg-white/45"}`} />
         </button>
       ))}
     </div>
-    <button type="button" onClick={()=>setBannerPaused(v=>!v)} aria-label={bannerPaused?"Retomar slides":"Pausar slides"} className="absolute bottom-5 right-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-black/70 text-sm font-bold text-white">{bannerPaused?"▶":"Ⅱ"}</button>
-    <button type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerSlides.length) % bannerSlides.length)} aria-label="Banner anterior" className="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">‹</button>
-    <button type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerSlides.length)} aria-label="Próximo banner" className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">›</button>
+    <button type="button" onClick={()=>setBannerPaused(v=>!v)} aria-label={bannerPaused?"Retomar slides":"Pausar slides"} className="absolute bottom-5 right-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-black/70 text-sm font-bold text-white">{bannerPaused?<Play size={16}/>:<Pause size={16}/>}</button>
+    <button type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerSlides.length) % bannerSlides.length)} aria-label="Banner anterior" className="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block"><ChevronLeft size={18}/></button>
+    <button type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerSlides.length)} aria-label="Próximo banner" className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block"><ChevronRight size={18}/></button>
   </div>
 </section>
 
@@ -3263,7 +3263,7 @@ export default function Home() {
         </nav>
         <div id="destaques" className="mb-4 flex scroll-mt-24 flex-wrap items-center justify-between gap-1">
           <h2 className="text-xl font-black tracking-tight sm:text-3xl">Destaques do cardápio</h2>
-          <a href="#cardapio" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#49620c]">Ver cardápio completo <ArrowRight size={16}/></a>
+          <a href="#cardapio" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-(--shop-leaf)">Ver cardápio completo <ArrowRight size={16}/></a>
         </div>
         {catalogProductState.status==="loading" && <p role="status" className="min-h-64">Carregando cardápio…</p>}
         {catalogProductState.status==="error" && <button className="min-h-12 underline" onClick={()=>setCatalogRetry(n=>n+1)}>Recarregar cardápio</button>}
@@ -3272,7 +3272,7 @@ export default function Home() {
             const product=line.find(p=>p.image && !p.comingSoon);
             if(!product) return null;
             return <article key={product.line} data-item={product.name} data-line={product.line}>
-              <a href={categories[i+1][1]} aria-label={"Ver linha "+product.line}><img src={product.image} alt="" width="340" height="200" decoding="async" className="h-auto"/></a>
+              <a href={categories[i+1][1]} aria-label={"Ver linha "+product.line}>{product.image.startsWith("/images/") && !product.image.includes("?") ? <Image src={product.image} alt="" width={510} height={300} sizes="(max-width: 639px) 48vw, (max-width: 1050px) 33vw, 240px" className="h-auto"/> : <img src={product.image} alt="" width="340" height="200" loading="lazy" decoding="async" className="h-auto"/>}</a>
               <div><small>{product.line} · {product.weight}</small><h3>{product.name}</h3>
               <strong className="mt-auto text-lg">{product.price}</strong>
               <button className="nf-buy" aria-label={"Adicionar "+product.name} onClick={()=>addToOrder(product)}><Plus size={18}/> Adicionar</button></div>
@@ -3287,59 +3287,59 @@ export default function Home() {
         <button onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}}><ShoppingCart/>Carrinho {orderCount || ""}</button>
         <a href="#combos"><Boxes/>Combos</a><button onClick={openProfile}><UserRound/>Conta</button>
       </nav>}
-      <section aria-label="Consulta de entrega por CEP" className="border-b border-white/10 bg-[#10140d]">
+      <section aria-label="Consulta de entrega por CEP" className="border-b border-white/10 bg-(--shop-panel)">
         <div className="mx-auto grid max-w-7xl gap-3 px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[.16em] text-[#86a51d]">🚚 Consulte a entrega</p>
+            <p className="text-xs font-black uppercase tracking-[.16em] text-(--shop-leaf)"><Truck className="mr-2 inline" size={17} aria-hidden/>Consulte a entrega</p>
             <h2 className="mt-1 text-base font-black sm:text-lg">Veja a taxa para seu endereço antes de montar o pedido.</h2>
             <p className="mt-1 text-xs leading-5 text-white/50">Informe o CEP. A consulta identifica o bairro e aplica a faixa de entrega cadastrada.</p>
           </div>
           <div className="flex min-w-0 gap-2">
-            <input value={orderCep} onChange={(event) => handleOrderCepChange(event.target.value)} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" aria-label="CEP para consultar frete na página inicial" className="min-w-0 flex-1 rounded-full border border-white/15 bg-black/30 px-4 py-3 text-base font-bold outline-none focus:border-[#86a51d] sm:w-40 sm:flex-none sm:text-sm" />
-            <button type="button" onClick={() => void calculateOrderDelivery()} disabled={orderDeliveryStatus === "loading" || deliveryFeeState.status !== "ready"} className="shrink-0 rounded-full bg-[#b6d76a] px-4 py-3 text-xs font-black text-black transition enabled:bg-[#b6d76a] disabled:opacity-35">Ver frete</button>
+            <input value={orderCep} onChange={(event) => handleOrderCepChange(event.target.value)} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" aria-label="CEP para consultar frete na página inicial" className="min-w-0 flex-1 rounded-full border border-white/15 bg-black/30 px-4 py-3 text-base font-bold outline-none focus:border-(--shop-olive) sm:w-40 sm:flex-none sm:text-sm" />
+            <button type="button" onClick={() => void calculateOrderDelivery()} disabled={orderDeliveryStatus === "loading" || deliveryFeeState.status !== "ready"} className="shrink-0 rounded-full bg-(--shop-leaf) px-4 py-3 text-xs font-black text-black transition enabled:bg-(--shop-leaf) disabled:opacity-35">Ver frete</button>
           </div>
           {deliveryFeeState.status === "loading" && <p className="sm:col-span-2 text-xs text-white/55">Carregando a tabela oficial de bairros e taxas...</p>}
           {deliveryFeeState.status === "error" && <p role="alert" className="sm:col-span-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">Não foi possível carregar as taxas oficiais de entrega. O checkout com entrega está temporariamente indisponível.</p>}
           {orderDelivery && orderDeliveryStatus === "idle" && (
-            <div className="sm:col-span-2 rounded-xl border border-[#86a51d]/25 bg-[#86a51d]/[.08] px-4 py-3 text-sm">
-              <div className="font-bold text-[#c5df78]">{orderDelivery.neighborhood} • {orderDelivery.zone} • {orderFreeDelivery ? "Grátis" : money(orderDelivery.fee)}</div>
+            <div className="sm:col-span-2 rounded-xl border border-(--shop-olive)/25 bg-(--shop-olive)/[.08] px-4 py-3 text-sm">
+              <div className="font-bold text-(--shop-leaf)">{orderDelivery.neighborhood} • {orderDelivery.zone} • {orderFreeDelivery ? "Grátis" : money(orderDelivery.fee)}</div>
               <div className="mt-1 text-xs text-white/80">Frete salvo para o seu pedido</div>
             </div>
           )}
           {orderDeliveryStatus === "error" && (
-            <div role="alert" className="sm:col-span-2 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/[.08] px-4 py-3 text-sm text-white/90">
+            <div role="alert" className="sm:col-span-2 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/[.08] px-4 py-3 text-sm text-white/90">
               <p>{deliveryNotice || "Não foi possível consultar esse CEP."}</p>
-              <a href={whatsappOrder("Olá, Nutrifit! Meu CEP é " + orderCep + " e gostaria de consultar a possibilidade de entrega.")} className="mt-2 inline-flex items-center gap-2 font-bold text-[#f4a45d] underline underline-offset-4">Falar com a Nutrifit pelo WhatsApp <ArrowRight size={14}/></a>
+              <a href={whatsappOrder("Olá, Nutrifit! Meu CEP é " + orderCep + " e gostaria de consultar a possibilidade de entrega.")} className="mt-2 inline-flex items-center gap-2 font-bold text-(--shop-apricot) underline underline-offset-4">Falar com a Nutrifit pelo WhatsApp <ArrowRight size={14}/></a>
             </div>
           )}
         </div>
       </section>
 
       <div className="scroll-mt-24">
-        <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6"><a href="/area" onClick={()=>trackClick("nutrifit360_intro","storefront")} className="flex items-center gap-3 rounded-2xl border border-[#86a51d]/40 bg-[#151a10] p-3"><HeartPulse className="shrink-0 text-[#b6d76a]" size={28}/><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-white">Nutrifit 360° • Seu aplicativo fitness</strong><span className="block text-xs text-white/70">Registre seus treinos, acompanhe a alimentação e compre suas refeições.</span></span><ChevronDown className="-rotate-90 shrink-0 text-[#b6d76a]" size={18}/></a></section>
+        <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6"><a href="/area" onClick={()=>trackClick("nutrifit360_intro","storefront")} className="flex items-center gap-3 rounded-2xl border border-(--shop-olive)/40 bg-(--shop-panel) p-3"><HeartPulse className="shrink-0 text-(--shop-leaf)" size={28}/><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-white">Nutrifit 360° • Seu aplicativo fitness</strong><span className="block text-xs text-white/70">Registre seus treinos, acompanhe a alimentação e compre suas refeições.</span></span><ChevronDown className="-rotate-90 shrink-0 text-(--shop-leaf)" size={18}/></a></section>
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8" aria-label="Combos Nutrifit">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4">
-          <div><p className="text-xs font-black uppercase tracking-wider text-[#86a51d]">Clube Nutrifit</p><p className="text-lg font-black">R$ 10 na primeira compra</p><p className="text-xs text-white/65">Novos membros • pedido a partir de R$ 50 em produtos, frete à parte.</p></div>
-          <button type="button" onClick={()=>{trackClick("club_offer_click","growth_top");openProfile();}} className="min-h-11 rounded-full bg-[#f47b0b] px-4 py-2 text-sm font-black text-black">Quero meu benefício</button>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-(--shop-olive)/35 bg-(--shop-panel) p-4">
+          <div><p className="text-xs font-black uppercase tracking-wider text-(--shop-leaf)">Clube Nutrifit</p><p className="text-lg font-black">R$ 10 na primeira compra</p><p className="text-xs text-white/65">Novos membros • pedido a partir de R$ 50 em produtos, frete à parte.</p></div>
+          <button type="button" onClick={()=>{trackClick("club_offer_click","growth_top");openProfile();}} className="min-h-11 rounded-full bg-(--shop-orange) px-4 py-2 text-sm font-black text-black">Quero meu benefício</button>
         </div>
-        {repeatItems.length>0&&<div className="mt-3 rounded-2xl border border-[#86a51d]/35 bg-[#10140d] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-lg font-black">Quer repetir sua última seleção?</p><p className="text-xs text-white/65">Neste navegador • preços e disponibilidade atualizados.</p></div><button type="button" disabled={catalogProductState.status!=="ready"} onClick={repeatLastSelection} className="min-h-11 rounded-full bg-[#86a51d] px-4 py-2 text-sm font-black text-black disabled:opacity-40">Repetir seleção</button></div><button type="button" onClick={()=>{setRepeatItems([]);setRepeatNotice("");try{window.localStorage.removeItem("nutrifit_repeat_products_v1");}catch{}}} className="mt-2 text-xs text-white/65 underline">Esquecer seleção neste navegador</button>{repeatNotice&&<p role="status" className="mt-2 text-xs text-[#b6d76a]">{repeatNotice}</p>}</div>}
-        <div id="combos" className="mt-6 scroll-mt-24"><p className="text-xs font-black uppercase tracking-widest text-[#86a51d]">Organize sua alimentação</p><h2 className="mt-1 text-2xl font-black sm:text-4xl">Monte seu combo de marmitas</h2><p className="mt-2 text-sm text-white/70">Escolha a linha, a quantidade e os sabores que você mais gosta.</p></div>
+        {repeatItems.length>0&&<div className="mt-3 rounded-2xl border border-(--shop-olive)/35 bg-(--shop-panel) p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-lg font-black">Quer repetir sua última seleção?</p><p className="text-xs text-white/65">Neste navegador • preços e disponibilidade atualizados.</p></div><button type="button" disabled={catalogProductState.status!=="ready"} onClick={repeatLastSelection} className="min-h-11 rounded-full bg-(--shop-leaf) px-4 py-2 text-sm font-black text-black disabled:opacity-40">Repetir seleção</button></div><button type="button" onClick={()=>{setRepeatItems([]);setRepeatNotice("");try{window.localStorage.removeItem("nutrifit_repeat_products_v1");}catch{}}} className="mt-2 text-xs text-white/65 underline">Esquecer seleção neste navegador</button>{repeatNotice&&<p role="status" className="mt-2 text-xs text-(--shop-leaf)">{repeatNotice}</p>}</div>}
+        <div id="combos" className="mt-6 scroll-mt-24"><p className="text-xs font-black uppercase tracking-widest text-(--shop-leaf)">Organize sua alimentação</p><h2 className="mt-1 text-2xl font-black sm:text-4xl">Monte seu combo de marmitas</h2><p className="mt-2 text-sm text-white/70">Escolha a linha, a quantidade e os sabores que você mais gosta.</p></div>
         <div className="mt-4 grid grid-cols-3 gap-2" aria-label="Linha do combo">
-          {comboOptions.map((option,index)=><button key={option.line} type="button" aria-pressed={featuredLine===index} onClick={()=>{setFeaturedLine(index);}} className={`min-h-12 rounded-xl border px-1 py-2 text-xs font-black sm:text-sm ${featuredLine===index?"border-[#86a51d] bg-[#86a51d] text-black":"border-white/15 bg-white/5 text-white"}`}>{option.line}<span className="block text-[10px] font-semibold">{option.weight}</span></button>)}
+          {comboOptions.map((option,index)=><button key={option.line} type="button" aria-pressed={featuredLine===index} onClick={()=>{setFeaturedLine(index);}} className={`min-h-12 rounded-xl border px-1 py-2 text-xs font-black sm:text-sm ${featuredLine===index?"border-(--shop-olive) bg-(--shop-leaf) text-black":"border-white/15 bg-white/5 text-white"}`}>{option.line}<span className="block text-[10px] font-semibold">{option.weight}</span></button>)}
         </div>
-        {(catalogComboState.status==="error"||catalogProductState.status==="error")&&<div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/40 p-3 text-sm text-white/80">Não foi possível carregar o catálogo oficial. <button type="button" onClick={()=>setCatalogRetry(v=>v+1)} className="ml-2 min-h-11 font-black text-[#f47b0b] underline">Tentar novamente</button></div>}
+        {(catalogComboState.status==="error"||catalogProductState.status==="error")&&<div role="alert" className="mt-3 rounded-xl border border-(--shop-orange)/40 p-3 text-sm text-white/80">Não foi possível carregar o catálogo oficial. <button type="button" onClick={()=>setCatalogRetry(v=>v+1)} className="ml-2 min-h-11 font-black text-(--shop-apricot) underline">Tentar novamente</button></div>}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});window.setTimeout(()=>document.getElementById("growth-combo-builder")?.scrollIntoView({behavior:"smooth",block:"start"}),80);trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className={`min-w-0 rounded-2xl border p-3 text-left disabled:opacity-50 hover:border-[#86a51d] ${quantity===20?"border-[#86a51d] bg-[#86a51d]/10":"border-white/15 bg-[#11150e]"}`}>
-            <span className="block text-[10px] font-bold text-[#b6d76a]">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Duas refeições por dia • 7 dias":"Frete grátis"}</span>
+          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});window.setTimeout(()=>document.getElementById("growth-combo-builder")?.scrollIntoView({behavior:"smooth",block:"start"}),80);trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className={`min-w-0 rounded-2xl border p-3 text-left disabled:opacity-50 hover:border-(--shop-olive) ${quantity===20?"border-(--shop-olive) bg-(--shop-olive)/10":"border-white/15 bg-(--shop-panel)"}`}>
+            <span className="block text-[10px] font-bold text-(--shop-leaf)">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Duas refeições por dia • 7 dias":"Frete grátis"}</span>
             <span className="mt-1 block text-lg font-black">{quantity} marmitas</span>
-            <span className="mt-2 block text-xl font-black text-[#f47b0b]">{price!==undefined?money(price):"—"}</span>
+            <span className="mt-2 block text-xl font-black text-(--shop-apricot)">{price!==undefined?money(price):"—"}</span>
             <span className="block text-xs text-white/75">{price!==undefined?money(price/quantity)+" por marmita": "Preço oficial a consultar"}</span>
-            <span className="mt-3 block rounded-lg bg-[#f47b0b] px-2 py-2 text-center text-xs font-black text-black">Escolher sabores</span>
+            <span className="mt-3 block rounded-lg bg-(--shop-orange) px-2 py-2 text-center text-xs font-black text-black">Escolher sabores</span>
           </button>})}
         </div>
         <p className="mt-2 text-xs text-white/60">Valores-base. Pratos premium, personalização e entrega podem alterar o total. Frete grátis a partir de 20 itens.</p>
-        <div className="mt-4 rounded-2xl border border-[#86a51d]/30 bg-[#10140d] p-4"><p className="text-xs font-black uppercase tracking-wider text-[#b6d76a]">Planeje o mês inteiro</p><h3 className="mt-1 text-lg font-black">30 ou 60 refeições</h3><p className="mt-1 text-xs text-white/70">Escolha os sabores e organize sua alimentação com antecedência.</p>{catalogComboState.status==="ready"&&[30,60].map(q=>{const price=catalogComboState.prices["PLANO "+comboOptions[featuredLine].line]?.[q];return price!==undefined?<div key={q} className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>{q} refeições • {comboOptions[featuredLine].line}</span><strong className="text-[#b6d76a]">{money(price)} • {money(price/q)}/un.</strong></div>:null;})}<a href="#planos-mensais" onClick={()=>trackClick("monthly_plan_click","growth_top")} className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#86a51d] px-3 py-2 text-sm font-black text-black">Conhecer planos mensais <ArrowRight size={16}/></a></div>
-        {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-[#86a51d]/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-[#f47b0b]">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
+        <div className="mt-4 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-panel) p-4"><p className="text-xs font-black uppercase tracking-wider text-(--shop-leaf)">Planeje o mês inteiro</p><h3 className="mt-1 text-lg font-black">30 ou 60 refeições</h3><p className="mt-1 text-xs text-white/70">Escolha os sabores e organize sua alimentação com antecedência.</p>{catalogComboState.status==="ready"&&[30,60].map(q=>{const price=catalogComboState.prices["PLANO "+comboOptions[featuredLine].line]?.[q];return price!==undefined?<div key={q} className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>{q} refeições • {comboOptions[featuredLine].line}</span><strong className="text-(--shop-leaf)">{money(price)} • {money(price/q)}/un.</strong></div>:null;})}<a href="#planos-mensais" onClick={()=>trackClick("monthly_plan_click","growth_top")} className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-(--shop-leaf) px-3 py-2 text-sm font-black text-black">Conhecer planos mensais <ArrowRight size={16}/></a></div>
+        {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-(--shop-olive)/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-(--shop-apricot)">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
       </section>
 
       <Section id="cardapio" eyebrow="Saudável, equilibrada, leve" title="Linha Fit • 350 g" subtitle="Refeições leves e saborosas para organizar sua rotina." products={catalogFit} featuredNames={["Patinho com Abóbora","Frango grelhado com mix de legumes"]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
@@ -3359,55 +3359,55 @@ export default function Home() {
           onClick={e=>{if(e.target===e.currentTarget) e.currentTarget.close()}}>
           <div className="space-y-4 p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="snack-title" className="text-2xl font-black">Monte seu <span className="text-[#bfd967]">Snack Box</span></h2>
+              <h2 id="snack-title" className="text-2xl font-black">Monte seu <span className="text-(--shop-leaf)">Snack Box</span></h2>
               <button type="button" aria-label="Fechar" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10" onClick={()=>snackDialog.current?.close()}><X size={21}/></button>
             </div>
               <label className="block">
                 <span className="mb-2 block text-sm font-black text-white">1. Sanduíche</span>
-                <select value={snackSandwich} disabled={catalogProductState.status !== "ready" || !catalogSandwiches.length} onChange={(event) => setSnackSandwich(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
+                <select value={snackSandwich} disabled={catalogProductState.status !== "ready" || !catalogSandwiches.length} onChange={(event) => setSnackSandwich(event.target.value)} className="w-full rounded-xl border border-white/15 bg-(--shop-base) px-3 py-3 text-sm font-semibold text-white outline-none focus:border-(--shop-olive) disabled:opacity-40">
                   {catalogSandwiches.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
                 </select>
               </label>
               <label className="block">
                 <span className="mb-2 block text-sm font-black text-white">2. Suco · 300 ml</span>
-                <select value={snackJuice} disabled={catalogProductState.status !== "ready" || !catalogJuices300.length} onChange={(event) => setSnackJuice(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
+                <select value={snackJuice} disabled={catalogProductState.status !== "ready" || !catalogJuices300.length} onChange={(event) => setSnackJuice(event.target.value)} className="w-full rounded-xl border border-white/15 bg-(--shop-base) px-3 py-3 text-sm font-semibold text-white outline-none focus:border-(--shop-olive) disabled:opacity-40">
                   {catalogJuices300.map((item) => <option key={item.name} value={item.name}>{item.name.replace(" — 300 ml", "")}</option>)}
                 </select>
               </label>
               <label className="block">
                 <span className="mb-2 block text-sm font-black text-white">3. Fruta</span>
-                <select value={snackFruit} disabled={catalogProductState.status !== "ready" || !catalogFruits.length} onChange={(event) => setSnackFruit(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
+                <select value={snackFruit} disabled={catalogProductState.status !== "ready" || !catalogFruits.length} onChange={(event) => setSnackFruit(event.target.value)} className="w-full rounded-xl border border-white/15 bg-(--shop-base) px-3 py-3 text-sm font-semibold text-white outline-none focus:border-(--shop-olive) disabled:opacity-40">
                   {catalogFruits.map((fruit) => <option key={fruit.name} value={fruit.name}>{fruit.name}</option>)}
                 </select>
               </label>
             <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-3">
               <span className="text-sm font-bold">Total do combo</span>
-              <strong className="text-xl font-black text-[#ff932b]">{catalogSnackBox?.price || (catalogProductState.status==="loading" ? "Carregando…" : "Indisponível")}</strong>
+              <strong className="text-xl font-black text-(--shop-apricot)">{catalogSnackBox?.price || (catalogProductState.status==="loading" ? "Carregando…" : "Indisponível")}</strong>
             </div>
             {catalogProductState.status==="error" && <button type="button" className="w-full underline" onClick={()=>setCatalogRetry(n=>n+1)}>Recarregar opções</button>}
-              <button type="button" disabled={catalogProductState.status !== "ready" || !catalogSnackBox || !catalogSandwiches.length || !catalogJuices300.length || !catalogFruits.length} onClick={addSnackBoxToOrder} className="w-full rounded-full bg-[#f47b0b] px-5 py-3.5 text-sm font-black text-black transition hover:bg-orange-400 active:scale-[.99] disabled:opacity-40">Adicionar ao pedido</button>
+              <button type="button" disabled={catalogProductState.status !== "ready" || !catalogSnackBox || !catalogSandwiches.length || !catalogJuices300.length || !catalogFruits.length} onClick={addSnackBoxToOrder} className="w-full rounded-full bg-(--shop-orange) px-5 py-3.5 text-sm font-black text-black transition hover:bg-orange-400 active:scale-[.99] disabled:opacity-40">Adicionar ao pedido</button>
           </div>
         </dialog>
       </section>
 
-      <section id="plano-alimentar" aria-label="Atalhos nutricionais" className="border-b border-white/10 bg-[#0b0e09] px-3 py-3 sm:px-5 sm:py-4">
+      <section id="plano-alimentar" aria-label="Atalhos nutricionais" className="border-b border-white/10 bg-(--shop-panel) px-3 py-3 sm:px-5 sm:py-4">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2">
-          <a href={whatsappOrder(orderPersonalizationEnabled ? "Olá Nutrifit! Tenho meu plano alimentar e quero transformá-lo em um pedido personalizado. Estou ciente do adicional de personalização de " + orderPersonalizationPercent + "% sobre o valor dos produtos. Vou enviar minha dieta para orçamento." : "Olá Nutrifit! Tenho meu plano alimentar e gostaria de consultar a equipe sobre um pedido personalizado.")} onClick={() => trackClick("mobile_nutrition_click", "meu_plano")} className="flex min-h-[116px] flex-col justify-between rounded-2xl border border-[#f47b0b]/60 bg-[#f47b0b]/[.07] p-3 shadow-[0_0_0_1px_rgba(244,123,11,.08)]">
+          <a href={whatsappOrder(orderPersonalizationEnabled ? "Olá Nutrifit! Tenho meu plano alimentar e quero transformá-lo em um pedido personalizado. Estou ciente do adicional de personalização de " + orderPersonalizationPercent + "% sobre o valor dos produtos. Vou enviar minha dieta para orçamento." : "Olá Nutrifit! Tenho meu plano alimentar e gostaria de consultar a equipe sobre um pedido personalizado.")} onClick={() => trackClick("mobile_nutrition_click", "meu_plano")} className="flex min-h-[116px] flex-col justify-between rounded-2xl border border-(--shop-orange)/60 bg-(--shop-orange)/[.07] p-3 shadow-[0_0_0_1px_rgba(250,90,13,.08)]">
             <div className="flex items-center justify-between gap-2">
-              <ClipboardCheck size={22} className="text-[#86a51d]" />
-              {orderPersonalizationEnabled && <span className="rounded-full border border-[#f47b0b]/50 bg-[#f47b0b]/15 px-2.5 py-1 text-[11px] font-black text-[#ffad62]">+{orderPersonalizationPercent}%</span>}
+              <ClipboardCheck size={22} className="text-(--shop-leaf)" />
+              {orderPersonalizationEnabled && <span className="rounded-full border border-(--shop-orange)/50 bg-(--shop-orange)/15 px-2.5 py-1 text-[11px] font-black text-(--shop-apricot)">+{orderPersonalizationPercent}%</span>}
             </div>
             <span>
               <span className="block text-xs font-black">Tenho meu plano</span>
-              <span className="mt-1 block text-[11px] font-black leading-4 text-[#ffad62]">{orderPersonalizationEnabled ? `ADICIONAL DE ${orderPersonalizationPercent}% SOBRE O VALOR DOS PRODUTOS` : "Consulte a equipe sobre pedidos personalizados."}</span>
+              <span className="mt-1 block text-[11px] font-black leading-4 text-(--shop-apricot)">{orderPersonalizationEnabled ? `ADICIONAL DE ${orderPersonalizationPercent}% SOBRE O VALOR DOS PRODUTOS` : "Consulte a equipe sobre pedidos personalizados."}</span>
               <span className="mt-1 block text-[10px] leading-4 text-white/65">{orderPersonalizationEnabled ? "Envie sua dieta para orçamento. Você conhece o adicional antes de iniciar." : "Consulte a equipe sobre a disponibilidade de pedidos personalizados."}</span>
             </span>
-            <span className="text-[10px] font-black text-[#ffad62]">Ver como funciona <ArrowRight size={12} className="ml-1 inline" /></span>
+            <span className="text-[10px] font-black text-(--shop-apricot)">Ver como funciona <ArrowRight size={12} className="ml-1 inline" /></span>
           </a>
-          <a href="https://wa.me/5532999925617?text=Ol%C3%A1%2C%20Deuslene%21%20Vim%20pelo%20site%20da%20Nutrifit%20e%20gostaria%20de%20falar%20sobre%20orienta%C3%A7%C3%A3o%20nutricional." onClick={() => trackClick("mobile_nutrition_click", "atendimento_nutricional")} className="flex min-h-[100px] flex-col justify-between rounded-2xl border border-[#f47b0b]/45 bg-[#f47b0b]/[.04] p-3">
-            <Stethoscope size={22} className="text-[#f47b0b]" />
+          <a href="https://wa.me/5532999925617?text=Ol%C3%A1%2C%20Deuslene%21%20Vim%20pelo%20site%20da%20Nutrifit%20e%20gostaria%20de%20falar%20sobre%20orienta%C3%A7%C3%A3o%20nutricional." onClick={() => trackClick("mobile_nutrition_click", "atendimento_nutricional")} className="flex min-h-[100px] flex-col justify-between rounded-2xl border border-(--shop-orange)/45 bg-(--shop-orange)/[.04] p-3">
+            <Stethoscope size={22} className="text-(--shop-apricot)" />
             <span><span className="block text-xs font-black">Atendimento nutricional</span><span className="mt-1 block text-[10px] leading-4 text-white/55">Fale com a nutricionista.</span></span>
-            <span className="text-[10px] font-black text-[#f47b0b]">Falar agora <ArrowRight size={12} className="ml-1 inline" /></span>
+            <span className="text-[10px] font-black text-(--shop-apricot)">Falar agora <ArrowRight size={12} className="ml-1 inline" /></span>
           </a>
         </div>
       </section>
@@ -3417,17 +3417,17 @@ export default function Home() {
         <div className="mx-auto max-w-[1500px] px-2 py-3 sm:px-5 sm:py-6 lg:px-7">
           <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[0_24px_90px_rgba(0,0,0,.55)]">
           <div data-item={juiceFlavors[juiceShowcaseIndex]?.name} data-line="SUCOS" className="relative isolate min-h-[440px] overflow-hidden bg-black sm:min-h-[590px] lg:min-h-[720px]">
-            <img key={juiceShowcaseIndex} src={juiceFlavors[juiceShowcaseIndex]?.image || "/images/page-42.jpg"} alt={`Suco Nutrifit ${juiceFlavors[juiceShowcaseIndex]?.name || "Laranja"}`} className="absolute inset-0 -z-20 h-full w-full object-cover object-center brightness-[1.12] contrast-[1.05] saturate-[1.2] transition-opacity duration-500 lg:brightness-100 lg:contrast-100 lg:saturate-100"/>
+            <img key={juiceShowcaseIndex} src={juiceFlavors[juiceShowcaseIndex]?.image || "/images/page-42.jpg"} alt={`Suco Nutrifit ${juiceFlavors[juiceShowcaseIndex]?.name || "Laranja"}`} className="absolute inset-0 -z-20 h-full w-full object-cover object-center transition-opacity duration-500 lg:brightness-100 lg:contrast-100 lg:saturate-100"/>
             <div className="absolute inset-0 -z-10 bg-black/5 lg:bg-black/35"/>
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/40 via-black/15 to-transparent lg:from-black/65 lg:via-black/15 lg:to-black/90"/>
             <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/5 via-transparent to-black/30"/>
 
             <div className="absolute left-3 top-3 z-20 sm:left-5 sm:top-5">
-              <span className="rounded-full border border-[#86a51d]/60 bg-black/60 px-3 py-2 text-[10px] font-black tracking-wider text-[#b6d76a] backdrop-blur-sm sm:text-xs">NUTRIFIT • SUCOS</span>
+              <span className="rounded-full border border-(--shop-olive)/60 bg-black/60 px-3 py-2 text-[10px] font-black tracking-wider text-(--shop-leaf) backdrop-blur-sm sm:text-xs">NUTRIFIT • SUCOS</span>
             </div>
 
-            <button type="button" aria-label="Sabor anterior" onClick={() => setJuiceShowcaseIndex((current) => (current - 1 + juiceFlavors.length) % juiceFlavors.length)} className="hidden lg:grid absolute left-5 top-1/2 z-30 h-10 w-10 -translate-y-1/2 place-items-center rounded-full border-2 border-[#f47b0b] bg-black/75 text-2xl text-[#f47b0b] transition hover:bg-black">‹</button>
-            <button type="button" aria-label="Próximo sabor" onClick={() => setJuiceShowcaseIndex((current) => (current + 1) % juiceFlavors.length)} className="hidden lg:grid absolute right-5 top-1/2 z-30 h-10 w-10 -translate-y-1/2 place-items-center rounded-full border-2 border-[#f47b0b] bg-black/75 text-2xl text-[#f47b0b] transition hover:bg-black">›</button>
+            <button type="button" aria-label="Sabor anterior" onClick={() => setJuiceShowcaseIndex((current) => (current - 1 + juiceFlavors.length) % juiceFlavors.length)} className="hidden lg:grid absolute left-5 top-1/2 z-30 h-10 w-10 -translate-y-1/2 place-items-center rounded-full border-2 border-(--shop-orange) bg-black/75 text-2xl text-(--shop-apricot) transition hover:bg-black"><ChevronLeft size={18}/></button>
+            <button type="button" aria-label="Próximo sabor" onClick={() => setJuiceShowcaseIndex((current) => (current + 1) % juiceFlavors.length)} className="hidden lg:grid absolute right-5 top-1/2 z-30 h-10 w-10 -translate-y-1/2 place-items-center rounded-full border-2 border-(--shop-orange) bg-black/75 text-2xl text-(--shop-apricot) transition hover:bg-black"><ChevronRight size={18}/></button>
 
             <div className="hidden lg:block">
               <div className="relative z-10 grid min-h-[720px] grid-cols-[205px_minmax(0,1fr)_355px] content-start gap-5 px-10 pb-[165px] pt-10 xl:grid-cols-[220px_minmax(0,1fr)_385px]">
@@ -3440,31 +3440,31 @@ export default function Home() {
                   ].map((feature) => {
                     const FeatureIcon = feature.icon;
                     return <div key={feature.title} className="flex items-center gap-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#86a51d] bg-black/30 text-[#86a51d]"><FeatureIcon size={22} strokeWidth={1.5}/></span>
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-(--shop-olive) bg-black/30 text-(--shop-leaf)"><FeatureIcon size={22} strokeWidth={1.5}/></span>
                       <span className="max-w-[120px] text-[11px] font-semibold uppercase leading-4 text-white drop-shadow">{feature.title}</span>
                     </div>;
                   })}
                 </aside>
                 <div className="hidden min-w-0 xl:block" aria-hidden="true"/>
                 <div className="min-w-0 self-center rounded-xl border border-white/10 bg-black/45 p-5 backdrop-blur-[2px]">
-                  <p className="text-[10px] font-black uppercase tracking-[.24em] text-[#86a51d]">Linha de sucos</p>
-                  <h3 className="mt-1 text-3xl font-black uppercase leading-none text-[#f47b0b] drop-shadow sm:text-4xl lg:text-5xl">{juiceFlavors[juiceShowcaseIndex]?.name === "Suco de Laranja" ? "Laranja" : juiceFlavors[juiceShowcaseIndex]?.name === "Abacaxi com Hortelã" ? "Abacaxi" : juiceFlavors[juiceShowcaseIndex]?.name}</h3>
+                  <p className="text-[10px] font-black uppercase tracking-[.24em] text-(--shop-leaf)">Linha de sucos</p>
+                  <h3 className="mt-1 text-3xl font-black uppercase leading-none text-(--shop-apricot) drop-shadow sm:text-4xl lg:text-5xl">{juiceFlavors[juiceShowcaseIndex]?.name === "Suco de Laranja" ? "Laranja" : juiceFlavors[juiceShowcaseIndex]?.name === "Abacaxi com Hortelã" ? "Abacaxi" : juiceFlavors[juiceShowcaseIndex]?.name}</h3>
                   <p className="mt-2 text-xs leading-5 text-white drop-shadow sm:text-sm">{juiceFlavors[juiceShowcaseIndex]?.description || "Suco natural Nutrifit."}</p>
                   <div className="mt-3 rounded-xl border border-white/15 bg-black/45 p-3 backdrop-blur-sm">
-                    <p className="text-[10px] font-black uppercase tracking-[.16em] text-[#86a51d] sm:text-xs">Ingredientes</p>
+                    <p className="text-[10px] font-black uppercase tracking-[.16em] text-(--shop-leaf) sm:text-xs">Ingredientes</p>
                     <p className="mt-1 text-[11px] leading-5 text-white sm:text-xs">{(juiceFlavors[juiceShowcaseIndex]?.ingredients || []).join(" • ")}</p>
-                    <p className="mt-3 text-[10px] font-black uppercase tracking-[.16em] text-[#f47b0b] sm:text-xs">Destaques do sabor</p>
+                    <p className="mt-3 text-[10px] font-black uppercase tracking-[.16em] text-(--shop-apricot) sm:text-xs">Destaques do sabor</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {(juiceFlavors[juiceShowcaseIndex]?.highlights || []).map((highlight) => <span key={highlight} className="rounded-full border border-[#86a51d]/40 bg-[#86a51d]/10 px-2 py-1 text-[9px] font-bold text-white sm:text-[10px]">{highlight}</span>)}
+                      {(juiceFlavors[juiceShowcaseIndex]?.highlights || []).map((highlight) => <span key={highlight} className="rounded-full border border-(--shop-olive)/40 bg-(--shop-olive)/10 px-2 py-1 text-[9px] font-bold text-white sm:text-[10px]">{highlight}</span>)}
                     </div>
                   </div>
                   <JuiceNutritionDetails flavor={juiceFlavors[juiceShowcaseIndex] || juiceFlavors[0]} compact />
                   <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-white sm:text-xs">Escolha o tamanho</p>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {([{ size: "500 ml" as const, price: getCatalogJuicePrice(juiceFlavors[juiceShowcaseIndex]?.name || "", "500 ml") }, { size: "300 ml" as const, price: getCatalogJuicePrice(juiceFlavors[juiceShowcaseIndex]?.name || "", "300 ml") }]).map((option) => (
-                      <button key={option.size} type="button" disabled={catalogProductState.status !== "ready" || option.price === "Indisponível"} aria-pressed={selectedJuiceSize === option.size} onClick={() => setSelectedJuiceSize(option.size)} className={`rounded-xl border-2 px-2 py-2 text-center backdrop-blur-sm transition ${selectedJuiceSize === option.size ? "border-[#f47b0b] bg-[#251407]/90 shadow-[0_0_14px_rgba(239,125,24,.24)]" : "border-white/35 bg-black/65 hover:border-white/60"}`}>
+                      <button key={option.size} type="button" disabled={catalogProductState.status !== "ready" || option.price === "Indisponível"} aria-pressed={selectedJuiceSize === option.size} onClick={() => setSelectedJuiceSize(option.size)} className={`rounded-xl border-2 px-2 py-2 text-center backdrop-blur-sm transition ${selectedJuiceSize === option.size ? "border-(--shop-orange) bg-(--shop-panel)/90 shadow-[0_0_14px_rgba(239,125,24,.24)]" : "border-white/35 bg-black/65 hover:border-white/60"}`}>
                         <span className="block text-xs font-black text-white sm:text-sm">{option.size}</span>
-                        <span className={`mt-0.5 block text-base font-black sm:text-lg ${selectedJuiceSize === option.size ? "text-[#f47b0b]" : "text-white"}`}>{option.price}</span>
+                        <span className={`mt-0.5 block text-base font-black sm:text-lg ${selectedJuiceSize === option.size ? "text-(--shop-apricot)" : "text-white"}`}>{option.price}</span>
                       </button>
                     ))}
                   </div>
@@ -3472,7 +3472,7 @@ export default function Home() {
                     const flavor = juiceFlavors[juiceShowcaseIndex] || juiceFlavors[0];
                     const product = catalogJuiceProducts.find((item) => item.name === `${flavor.name} — ${selectedJuiceSize}`);
                     if (product) addToOrder(product);
-                  }} disabled={catalogProductState.status !== "ready" || !catalogJuiceProducts.some((item) => item.name === `${juiceFlavors[juiceShowcaseIndex]?.name} — ${selectedJuiceSize}`)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#ff650b] px-4 py-3 text-sm font-black text-white shadow-lg transition hover:bg-[#ff7b22] active:scale-[.99] sm:text-base">
+                  }} disabled={catalogProductState.status !== "ready" || !catalogJuiceProducts.some((item) => item.name === `${juiceFlavors[juiceShowcaseIndex]?.name} — ${selectedJuiceSize}`)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-4 py-3 text-sm font-black text-black shadow-lg transition hover:bg-(--shop-orange) active:scale-[.99] sm:text-base">
                     <ShoppingCart size={20}/> Adicionar ao carrinho
                   </button>
                 </div>
@@ -3482,30 +3482,30 @@ export default function Home() {
             <div className="absolute inset-x-3 bottom-3 z-20 rounded-2xl border border-white/15 bg-black/20 p-3 shadow-[0_8px_28px_rgba(0,0,0,.24)] backdrop-blur-[1px] sm:inset-x-5 sm:bottom-5 sm:p-4 lg:hidden">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#86a51d]">Suco natural</p>
-                  <h3 className="mt-0.5 text-2xl font-black uppercase leading-none text-[#f47b0b] drop-shadow sm:text-3xl">{juiceFlavors[juiceShowcaseIndex]?.name === "Suco de Laranja" ? "Laranja" : juiceFlavors[juiceShowcaseIndex]?.name === "Abacaxi com Hortelã" ? "Abacaxi" : juiceFlavors[juiceShowcaseIndex]?.name}</h3>
+                  <p className="text-[9px] font-black uppercase tracking-[.2em] text-(--shop-leaf)">Suco natural</p>
+                  <h3 className="mt-0.5 text-2xl font-black uppercase leading-none text-(--shop-apricot) drop-shadow sm:text-3xl">{juiceFlavors[juiceShowcaseIndex]?.name === "Suco de Laranja" ? "Laranja" : juiceFlavors[juiceShowcaseIndex]?.name === "Abacaxi com Hortelã" ? "Abacaxi" : juiceFlavors[juiceShowcaseIndex]?.name}</h3>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <button type="button" aria-label="Sabor anterior" onClick={() => setJuiceShowcaseIndex((current) => (current - 1 + juiceFlavors.length) % juiceFlavors.length)} className="grid h-8 w-8 place-items-center rounded-full border border-[#f47b0b] bg-black/80 text-xl leading-none text-[#f47b0b] active:scale-95">‹</button>
-                  <button type="button" aria-label="Próximo sabor" onClick={() => setJuiceShowcaseIndex((current) => (current + 1) % juiceFlavors.length)} className="grid h-8 w-8 place-items-center rounded-full border border-[#f47b0b] bg-black/80 text-xl leading-none text-[#f47b0b] active:scale-95">›</button>
-                  <span className="ml-1 rounded-full border border-[#86a51d]/40 bg-[#86a51d]/10 px-2 py-1 text-[9px] font-bold text-[#b6d76a]">Natural</span>
+                  <button type="button" aria-label="Sabor anterior" onClick={() => setJuiceShowcaseIndex((current) => (current - 1 + juiceFlavors.length) % juiceFlavors.length)} className="grid h-8 w-8 place-items-center rounded-full border border-(--shop-orange) bg-black/80 text-xl leading-none text-(--shop-apricot) active:scale-95"><ChevronLeft size={18}/></button>
+                  <button type="button" aria-label="Próximo sabor" onClick={() => setJuiceShowcaseIndex((current) => (current + 1) % juiceFlavors.length)} className="grid h-8 w-8 place-items-center rounded-full border border-(--shop-orange) bg-black/80 text-xl leading-none text-(--shop-apricot) active:scale-95"><ChevronRight size={18}/></button>
+                  <span className="ml-1 rounded-full border border-(--shop-olive)/40 bg-(--shop-olive)/10 px-2 py-1 text-[9px] font-bold text-(--shop-leaf)">Natural</span>
                 </div>
               </div>
               <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-white/95 sm:text-xs">{juiceFlavors[juiceShowcaseIndex]?.description || "Suco natural Nutrifit."}</p>
-              <p className="mt-1.5 line-clamp-2 text-[10px] leading-4 text-white/75"><span className="font-bold uppercase tracking-wider text-[#86a51d]">Ingredientes: </span>{(juiceFlavors[juiceShowcaseIndex]?.ingredients || []).join(" • ")}</p>
+              <p className="mt-1.5 line-clamp-2 text-[10px] leading-4 text-white/75"><span className="font-bold uppercase tracking-wider text-(--shop-leaf)">Ingredientes: </span>{(juiceFlavors[juiceShowcaseIndex]?.ingredients || []).join(" • ")}</p>
               <div className="mt-2 flex flex-wrap gap-1">
-                {(juiceFlavors[juiceShowcaseIndex]?.highlights || []).slice(0,2).map((highlight)=><span key={highlight} className="rounded-full border border-[#86a51d]/30 bg-[#86a51d]/10 px-2 py-1 text-[9px] font-semibold text-white/90">{highlight}</span>)}
+                {(juiceFlavors[juiceShowcaseIndex]?.highlights || []).slice(0,2).map((highlight)=><span key={highlight} className="rounded-full border border-(--shop-olive)/30 bg-(--shop-olive)/10 px-2 py-1 text-[9px] font-semibold text-white/90">{highlight}</span>)}
               </div>
               <JuiceNutritionDetails flavor={juiceFlavors[juiceShowcaseIndex] || juiceFlavors[0]} compact />
               <p className="mt-2.5 text-[10px] font-black uppercase tracking-[.16em] text-white">Escolha o tamanho</p>
               <div className="mt-1.5 grid grid-cols-2 gap-2">
                 {([{size:"500 ml" as const,price:getCatalogJuicePrice(juiceFlavors[juiceShowcaseIndex]?.name||"","500 ml")},{size:"300 ml" as const,price:getCatalogJuicePrice(juiceFlavors[juiceShowcaseIndex]?.name||"","300 ml")}]).map(option=>(
-                  <button key={option.size} type="button" disabled={catalogProductState.status !== "ready" || option.price === "Indisponível"} aria-pressed={selectedJuiceSize===option.size} onClick={()=>setSelectedJuiceSize(option.size)} className={`rounded-xl border-2 px-2 py-1.5 text-center shadow-[0_2px_12px_rgba(0,0,0,.2)] transition ${selectedJuiceSize===option.size?"border-[#f47b0b] bg-[#251407]/75":"border-white/40 bg-black/25"}`}>
-                    <span className="block text-[10px] font-black text-white sm:text-xs">{option.size}</span><span className={`mt-0.5 block text-sm font-black sm:text-base ${selectedJuiceSize===option.size?"text-[#f47b0b]":"text-white"}`}>{option.price}</span>
+                  <button key={option.size} type="button" disabled={catalogProductState.status !== "ready" || option.price === "Indisponível"} aria-pressed={selectedJuiceSize===option.size} onClick={()=>setSelectedJuiceSize(option.size)} className={`rounded-xl border-2 px-2 py-1.5 text-center shadow-[0_2px_12px_rgba(0,0,0,.2)] transition ${selectedJuiceSize===option.size?"border-(--shop-orange) bg-(--shop-panel)/75":"border-white/40 bg-black/25"}`}>
+                    <span className="block text-[10px] font-black text-white sm:text-xs">{option.size}</span><span className={`mt-0.5 block text-sm font-black sm:text-base ${selectedJuiceSize===option.size?"text-(--shop-apricot)":"text-white"}`}>{option.price}</span>
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={()=>{const flavor=juiceFlavors[juiceShowcaseIndex]||juiceFlavors[0];const product=catalogJuiceProducts.find(item=>item.name===`${flavor.name} — ${selectedJuiceSize}`);if(product)addToOrder(product);}} disabled={catalogProductState.status !== "ready" || !catalogJuiceProducts.some((item) => item.name === `${juiceFlavors[juiceShowcaseIndex]?.name} — ${selectedJuiceSize}`)} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-[#ff650b] px-3 py-2.5 text-xs font-black text-white shadow-lg transition hover:bg-[#ff7b22] active:scale-[.99] sm:text-sm">
+              <button type="button" onClick={()=>{const flavor=juiceFlavors[juiceShowcaseIndex]||juiceFlavors[0];const product=catalogJuiceProducts.find(item=>item.name===`${flavor.name} — ${selectedJuiceSize}`);if(product)addToOrder(product);}} disabled={catalogProductState.status !== "ready" || !catalogJuiceProducts.some((item) => item.name === `${juiceFlavors[juiceShowcaseIndex]?.name} — ${selectedJuiceSize}`)} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-3 py-2.5 text-xs font-black text-black shadow-lg transition hover:bg-(--shop-orange) active:scale-[.99] sm:text-sm">
                 <ShoppingCart size={17}/> Adicionar ao carrinho
               </button>
             </div>
@@ -3513,9 +3513,9 @@ export default function Home() {
           </div>
 
           <div className="mt-3 rounded-xl border border-white/10 bg-black/80 p-2.5 sm:mt-4 sm:p-3">
-          <p className="mb-2 px-1 text-[10px] font-black uppercase tracking-[.18em] text-[#86a51d]">Explore outros sabores</p>
+          <p className="mb-2 px-1 text-[10px] font-black uppercase tracking-[.18em] text-(--shop-leaf)">Explore outros sabores</p>
           <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto sm:gap-3">
-            {juiceFlavors.map((flavor,index)=><button key={flavor.name} type="button" onClick={()=>setJuiceShowcaseIndex(index)} aria-pressed={juiceShowcaseIndex===index} className={`group w-[29%] shrink-0 snap-start overflow-hidden rounded-xl border-2 text-left transition sm:w-[22%] md:w-[18%] lg:w-[13.6%] ${juiceShowcaseIndex===index?"border-[#f47b0b] shadow-[0_0_16px_rgba(239,125,24,.3)]":"border-white/20 hover:border-white/50"}`}>
+            {juiceFlavors.map((flavor,index)=><button key={flavor.name} type="button" onClick={()=>setJuiceShowcaseIndex(index)} aria-pressed={juiceShowcaseIndex===index} className={`group w-[29%] shrink-0 snap-start overflow-hidden rounded-xl border-2 text-left transition sm:w-[22%] md:w-[18%] lg:w-[13.6%] ${juiceShowcaseIndex===index?"border-(--shop-orange) shadow-[0_0_16px_rgba(239,125,24,.3)]":"border-white/20 hover:border-white/50"}`}>
               <img src={flavor.image} alt={flavor.name} loading="lazy" className="aspect-[1.45/1] w-full object-cover transition duration-300 group-hover:scale-[1.03]"/>
               <span className="block truncate bg-black/90 px-1 py-1.5 text-center text-[10px] font-black uppercase text-white sm:text-xs">{flavor.name==="Suco de Laranja"?"Laranja":flavor.name==="Abacaxi com Hortelã"?"Abacaxi":flavor.name}</span>
             </button>)}
@@ -3527,7 +3527,7 @@ export default function Home() {
 
       <section id="extras" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-6 sm:px-5 sm:py-8 md:px-8">
         <div className="mb-4">
-          <div className="text-xs font-black uppercase tracking-[.2em] text-[#f47b0b]">Para completar seu pedido</div>
+          <div className="text-xs font-black uppercase tracking-[.2em] text-(--shop-apricot)">Para completar seu pedido</div>
           <h2 className="mt-1.5 text-2xl font-black sm:text-3xl">Complete sua rotina</h2>
           <p className="mt-1.5 text-sm text-white/50">Pequenos extras para acompanhar suas marmitas.</p>
         </div>
@@ -3539,7 +3539,7 @@ export default function Home() {
           ] as const).map(([category, icon, title, subtitle, accent]) => {
             const items = catalogComboComplements.filter((item) => item.category === category);
             return (
-              <details id={category === "SANDUÍCHES" ? "sanduiches" : undefined} key={category} className="group scroll-mt-24 overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#0d100c]">
+              <details id={category === "SANDUÍCHES" ? "sanduiches" : undefined} key={category} className="group scroll-mt-24 overflow-hidden rounded-[1.35rem] border border-white/10 bg-(--shop-panel)">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 touch-manipulation [&::-webkit-details-marker]:hidden">
                   <div className="flex min-w-0 items-center gap-3">
                     <div
@@ -3565,12 +3565,12 @@ export default function Home() {
                       decoding="async"
                     />
                   )}
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-lg text-white/50 transition group-open:rotate-45 group-open:bg-[#f47b0b] group-open:text-black">+</span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-lg text-white/50 transition group-open:rotate-45 group-open:bg-(--shop-orange) group-open:text-black">+</span>
                 </summary>
 
                 <div className="border-t border-white/10">
                   {category === "FRUTAS" && (
-                    <div className="border-b border-white/10 bg-[#12150f] px-4 py-2.5 text-[11px] font-bold text-white/45">200 g por porção</div>
+                    <div className="border-b border-white/10 bg-(--shop-panel) px-4 py-2.5 text-[11px] font-bold text-white/45">200 g por porção</div>
                   )}
                   {items.map((item) => (
                     <div data-line={category} data-item={item.name} key={item.name} className="flex items-center justify-between gap-3 border-b border-white/5 p-3.5 last:border-b-0">
@@ -3596,7 +3596,7 @@ export default function Home() {
                           description: item.description,
                           image: item.image || ""
                         })}
-                        className="shrink-0 rounded-full border border-[#f47b0b]/40 bg-[#f47b0b]/10 px-3 py-2 text-[10px] font-black text-[#ff9a4b] transition hover:bg-[#f47b0b] hover:text-black sm:px-3.5 sm:text-[11px]"
+                        className="shrink-0 rounded-full border border-(--shop-orange)/40 bg-(--shop-orange)/10 px-3 py-2 text-[10px] font-black text-(--shop-apricot) transition hover:bg-(--shop-orange) hover:text-black sm:px-3.5 sm:text-[11px]"
                       >
                         {money(item.price ?? 0)}
                       </button>
@@ -3615,9 +3615,9 @@ export default function Home() {
 
 
       <section id="planos-mensais" className="scroll-mt-24 mx-auto max-w-7xl px-3 py-4 sm:px-5 sm:py-14 md:px-8">
-        <div className="rounded-[1.5rem] border border-[#86a51d]/25 bg-gradient-to-br from-[#171d10] to-[#0e110c] p-4 sm:rounded-[2rem] sm:p-7 md:p-10">
+        <div className="rounded-[1.5rem] border border-(--shop-olive)/25 bg-gradient-to-br from-(--shop-panel) to-(--shop-panel) p-4 sm:rounded-[2rem] sm:p-7 md:p-10">
           <div className="max-w-3xl">
-            <div className="text-xs font-black uppercase tracking-[.2em] text-[#86a51d]">Plano mensal Nutrifit</div>
+            <div className="text-xs font-black uppercase tracking-[.2em] text-(--shop-leaf)">Plano mensal Nutrifit</div>
             <h2 className="mt-2 text-2xl font-black leading-tight sm:text-3xl md:text-4xl">Organize suas refeições do mês</h2>
             <p className="mt-3 leading-6 text-white/50">Escolha 30 ou 60 marmitas e combine seus sabores favoritos dentro da mesma linha. Mais praticidade para planejar sua alimentação e manter sua rotina organizada.</p>
           </div>
@@ -3625,10 +3625,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="confianca" className="border-y border-white/10 bg-[#0d100c]">
+      <section id="confianca" className="border-y border-white/10 bg-(--shop-panel)">
         <div className="mx-auto max-w-7xl px-3 py-6 sm:px-5 sm:py-11 md:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#86a51d]">Praticidade para sua rotina</div>
+            <div className="text-[10px] font-black uppercase tracking-[.2em] text-(--shop-leaf)">Praticidade para sua rotina</div>
             <h2 className="mt-2 text-2xl font-black sm:text-3xl md:text-5xl">Por que pedir na Nutrifit?</h2>
             <p className="mt-2 text-xs leading-5 text-white/50 sm:text-sm sm:leading-6 md:text-base">Tudo organizado para você escolher, pedir e receber sem complicação.</p>
           </div>
@@ -3640,7 +3640,7 @@ export default function Home() {
               ["🛒", "Finalização pelo carrinho", "Adicione os produtos, confira os valores e envie o pedido completo ao WhatsApp."],
             ].map(([icon, title, text]) => (
               <div key={title} className="flex min-h-[96px] min-w-0 flex-col items-start gap-2 rounded-2xl border border-white/10 bg-white/[.025] p-3 sm:min-h-0 sm:rounded-3xl sm:p-6">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#86a51d]/10 text-xl sm:h-auto sm:w-auto sm:place-items-start sm:bg-transparent sm:text-2xl">{icon}</div>
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-(--shop-olive)/10 text-xl sm:h-auto sm:w-auto sm:place-items-start sm:bg-transparent sm:text-2xl">{icon}</div>
                 <div className="min-w-0">
                   <h3 className="text-xs font-black leading-tight sm:mt-4 sm:text-base">{title}</h3>
                   <p className="mt-1.5 text-[10px] leading-4 text-white/45 sm:mt-2 sm:text-sm sm:leading-6">{text}</p>
@@ -3649,17 +3649,17 @@ export default function Home() {
             ))}
           </div>
           <p className="mx-auto mt-5 max-w-3xl text-center text-xs leading-5 text-white/50 sm:mt-6 sm:text-sm sm:leading-6">
-            Procurando <a href="/marmitas-fit-juiz-de-fora" className="font-bold text-[#b6d76a] underline decoration-[#86a51d]/50 underline-offset-4 transition hover:text-white">marmitas fitness em Juiz de Fora</a>? Conheça as linhas da Nutrifit, compare os tamanhos e confira as opções disponíveis antes de montar seu pedido.
+            Procurando <a href="/marmitas-fit-juiz-de-fora" className="font-bold text-(--shop-leaf) underline decoration-[#86a51d]/50 underline-offset-4 transition hover:text-white">marmitas fitness em Juiz de Fora</a>? Conheça as linhas da Nutrifit, compare os tamanhos e confira as opções disponíveis antes de montar seu pedido.
           </p>
         </div>
       </section>
 
 
 
-      <section id="como-pedir" className="border-t border-white/10 bg-[#0d100c]">
+      <section id="como-pedir" className="border-t border-white/10 bg-(--shop-panel)">
         <div className="mx-auto max-w-7xl px-3 py-6 sm:px-5 sm:py-14 md:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#f47b0b]">É simples</div>
+            <div className="text-[10px] font-black uppercase tracking-[.2em] text-(--shop-apricot)">É simples</div>
             <h2 className="mt-2 text-2xl font-black sm:text-3xl md:text-5xl">Como pedir</h2>
             <p className="mt-2 text-xs leading-5 text-white/50 sm:text-sm sm:leading-6">Escolha, confirme e receba.</p>
           </div>
@@ -3670,7 +3670,7 @@ export default function Home() {
               ["03","Finalize e receba","Envie o resumo do pedido ao WhatsApp e combine o pagamento e o recebimento com a equipe."]
             ].map(([number,title,text], index) => (
               <div key={number} className="relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[.03] p-2.5 text-center sm:block sm:rounded-3xl sm:p-7 sm:text-left">
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f47b0b]/15 text-[10px] font-black text-[#f47b0b] sm:h-10 sm:w-10 sm:text-xs">{number}</div>
+                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-(--shop-orange)/15 text-[10px] font-black text-(--shop-apricot) sm:h-10 sm:w-10 sm:text-xs">{number}</div>
                 <div className="min-w-0"><h3 className="text-[11px] font-black leading-tight sm:mt-4 sm:text-2xl">{title}</h3><p className="mt-1 text-[10px] leading-4 text-white/50 sm:mt-3 sm:text-sm sm:leading-7">{text}</p></div>
                 {index < 2 && <ArrowRight className="absolute -right-2 top-1/2 z-10 hidden -translate-y-1/2 text-white/15 md:block" size={18} />}
               </div>
@@ -3678,39 +3678,39 @@ export default function Home() {
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-5">
-            <div className="group relative min-w-0 overflow-hidden rounded-2xl border border-[#86a51d]/25 bg-gradient-to-br from-[#1c2414] to-[#11140e] p-3 transition hover:border-[#86a51d]/50 sm:rounded-[1.75rem] sm:p-6">
+            <div className="group relative min-w-0 overflow-hidden rounded-2xl border border-(--shop-olive)/25 bg-gradient-to-br from-(--shop-panel) to-(--shop-panel) p-3 transition hover:border-(--shop-olive)/50 sm:rounded-[1.75rem] sm:p-6">
               <div className="flex h-full flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-3">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#86a51d]/25 bg-[#86a51d]/10 sm:h-11 sm:w-11 sm:rounded-2xl"><Truck className="text-[#b7c879]" size={18} /></div>
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-(--shop-olive)/25 bg-(--shop-olive)/10 sm:h-11 sm:w-11 sm:rounded-2xl"><Truck className="text-(--shop-leaf)" size={18} /></div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[8px] font-black uppercase tracking-[.12em] text-[#b7c879] sm:text-[9px] sm:tracking-[.18em]">Receba do seu jeito</div>
+                  <div className="text-[8px] font-black uppercase tracking-[.12em] text-(--shop-leaf) sm:text-[9px] sm:tracking-[.18em]">Receba do seu jeito</div>
                   <h2 className="mt-1 text-xs font-black leading-tight sm:text-xl">Entrega ou retirada</h2>
                   <p className="mt-1.5 text-[10px] leading-4 text-white/55 sm:text-sm sm:leading-6">Consulte a entrega ou retire diretamente na Nutrifit.</p>
-                  <a href={whatsappOrder("Olá, Nutrifit! Gostaria de consultar a entrega para o meu endereço.")} className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[#86a51d] px-3 py-2 text-[9px] font-black text-black transition hover:bg-[#c2d58a] sm:min-h-10 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs">Consultar entrega <ArrowRight size={12} /></a>
+                  <a href={whatsappOrder("Olá, Nutrifit! Gostaria de consultar a entrega para o meu endereço.")} className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-(--shop-leaf) px-3 py-2 text-[9px] font-black text-black transition hover:bg-(--shop-leaf) sm:min-h-10 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs">Consultar entrega <ArrowRight size={12} /></a>
                 </div>
               </div>
             </div>
 
-            <div className="group relative min-w-0 overflow-hidden rounded-2xl border border-[#f47b0b]/20 bg-gradient-to-br from-[#21180f] to-[#12110d] p-3 transition hover:border-[#f47b0b]/45 sm:rounded-[1.75rem] sm:p-6">
+            <div className="group relative min-w-0 overflow-hidden rounded-2xl border border-(--shop-orange)/20 bg-gradient-to-br from-(--shop-panel) to-(--shop-panel) p-3 transition hover:border-(--shop-orange)/45 sm:rounded-[1.75rem] sm:p-6">
               <div className="flex h-full flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-3">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#f47b0b]/25 bg-[#f47b0b]/10 sm:h-11 sm:w-11 sm:rounded-2xl"><MessageCircle className="text-[#ef8a2c]" size={18} /></div>
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-(--shop-orange)/25 bg-(--shop-orange)/10 sm:h-11 sm:w-11 sm:rounded-2xl"><MessageCircle className="text-(--shop-apricot)" size={18} /></div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[8px] font-black uppercase tracking-[.12em] text-[#ef8a2c] sm:text-[9px] sm:tracking-[.18em]">Atendimento direto</div>
+                  <div className="text-[8px] font-black uppercase tracking-[.12em] text-(--shop-apricot) sm:text-[9px] sm:tracking-[.18em]">Atendimento direto</div>
                   <h2 className="mt-1 text-xs font-black leading-tight sm:text-xl">Finalize pelo carrinho</h2>
                   <p className="mt-1.5 text-[10px] leading-4 text-white/55 sm:text-sm sm:leading-6">O site reúne os itens, quantidades, endereço e valores. Ao finalizar, abre uma mensagem pronta para você enviar à Nutrifit no WhatsApp.</p>
-                  <button type="button" onClick={() => setOrderOpen(true)} className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/[.06] px-3 py-2 text-[9px] font-black transition hover:border-[#f47b0b]/50 hover:bg-white/10 sm:min-h-10 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs">Abrir meu carrinho <ShoppingCart size={13} /></button>
+                  <button type="button" onClick={() => setOrderOpen(true)} className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/[.06] px-3 py-2 text-[9px] font-black transition hover:border-(--shop-orange)/50 hover:bg-white/10 sm:min-h-10 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs">Abrir meu carrinho <ShoppingCart size={13} /></button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="relative mt-4 overflow-hidden rounded-[1.5rem] border border-[#86a51d]/30 bg-[#12160e] p-4 sm:mt-6 sm:rounded-[2rem] sm:p-6 md:flex md:items-center md:justify-between md:gap-6">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-[#86a51d]/10 blur-2xl sm:h-48 sm:w-48" />
+          <div className="relative mt-4 overflow-hidden rounded-[1.5rem] border border-(--shop-olive)/30 bg-(--shop-panel) p-4 sm:mt-6 sm:rounded-[2rem] sm:p-6 md:flex md:items-center md:justify-between md:gap-6">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-(--shop-olive)/10 blur-2xl sm:h-48 sm:w-48" />
             <div className="relative min-w-0 flex-1">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#86a51d]/25 bg-[#86a51d]/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[.16em] text-[#b6d76a]"><span className="h-1.5 w-1.5 rounded-full bg-[#86a51d]" /> Sua rotina mais prática</div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-(--shop-olive)/25 bg-(--shop-olive)/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[.16em] text-(--shop-leaf)"><span className="h-1.5 w-1.5 rounded-full bg-(--shop-leaf)" /> Sua rotina mais prática</div>
               <h2 className="mt-2 text-xl font-black leading-tight sm:text-2xl">Sua próxima refeição começa aqui.</h2>
               <p className="mt-1.5 max-w-xl text-xs leading-5 text-white/55 sm:text-sm sm:leading-6">Escolha seus favoritos no cardápio Nutrifit e monte um pedido do seu jeito.</p>
             </div>
-            <a href="#cardapio" className="relative mt-4 inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-5 py-3 text-xs font-black text-black shadow-[0_8px_24px_rgba(239,125,24,.16)] transition hover:bg-[#ff963b] sm:mt-4 sm:w-auto md:mt-0">
+            <a href="#cardapio" className="relative mt-4 inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-5 py-3 text-xs font-black text-black shadow-[0_8px_24px_rgba(239,125,24,.16)] transition hover:bg-(--shop-orange) sm:mt-4 sm:w-auto md:mt-0">
               Explorar cardápio <ArrowRight size={16} />
             </a>
           </div>
@@ -3719,21 +3719,21 @@ export default function Home() {
     
       {thankYouOrder && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/90 px-4 py-8 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="order-success-title">
-          <section className="w-full max-w-lg rounded-[2rem] border border-[#86a51d]/35 bg-[#0b0e09] p-6 text-center shadow-[0_25px_90px_rgba(0,0,0,.65)] sm:p-9">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-[#86a51d]/40 bg-[#86a51d]/15 text-[#b7dc62]">
+          <section className="w-full max-w-lg rounded-[2rem] border border-(--shop-olive)/35 bg-(--shop-panel) p-6 text-center shadow-[0_25px_90px_rgba(0,0,0,.65)] sm:p-9">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-(--shop-olive)/40 bg-(--shop-olive)/15 text-(--shop-leaf)">
               <Check size={34} strokeWidth={3} />
             </div>
-            <p className="mt-6 text-xs font-black uppercase tracking-[.24em] text-[#f47b0b]">Nutrifit • Comida de verdade</p>
+            <p className="mt-6 text-xs font-black uppercase tracking-[.24em] text-(--shop-apricot)">Nutrifit • Comida de verdade</p>
             <h2 id="order-success-title" className="mt-3 text-3xl font-black leading-tight text-white sm:text-4xl">Pedido recebido!</h2>
             <p className="mt-4 text-base leading-7 text-white/75">Obrigado{thankYouOrder.customerName ? `, ${thankYouOrder.customerName}` : ""}, por escolher a Nutrifit! 🧡</p>
             <p className="mt-2 text-sm leading-6 text-white/55">Seu pedido foi registrado com sucesso. Estamos preparando tudo com cuidado para levar sabor, qualidade e comida de verdade até você.</p>
-            <div className="mt-7 rounded-2xl border border-[#f47b0b]/35 bg-[#f47b0b]/[.08] p-5">
+            <div className="mt-7 rounded-2xl border border-(--shop-orange)/35 bg-(--shop-orange)/[.08] p-5">
               <p className="text-[10px] font-black uppercase tracking-[.2em] text-white/55">Seu código de pedido</p>
-              <p className="mt-2 break-all text-3xl font-black tracking-wider text-[#f47b0b] sm:text-4xl">{thankYouOrder.orderCode}</p>
+              <p className="mt-2 break-all text-3xl font-black tracking-wider text-(--shop-apricot) sm:text-4xl">{thankYouOrder.orderCode}</p>
               <p className="mt-2 text-xs leading-5 text-white/45">Guarde esse código para consultar e identificar seu pedido.</p>
             </div>
             <p className="mt-6 text-sm leading-6 text-white/65">Para concluir o contato, envie os detalhes do pedido à nossa equipe pelo WhatsApp.</p>
-            <a href={whatsappOrder(thankYouOrder.whatsappMessage)} target="_blank" rel="noreferrer" onClick={() => trackClick("order_whatsapp_opened", "order_success")} className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-6 py-4 font-black text-black transition hover:brightness-110">
+            <a href={whatsappOrder(thankYouOrder.whatsappMessage)} target="_blank" rel="noreferrer" onClick={() => trackClick("order_whatsapp_opened", "order_success")} className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-6 py-4 font-black text-black transition hover:brightness-110">
               <MessageCircle size={19} /> Enviar pedido pelo WhatsApp <ArrowRight size={18} />
             </a>
             <button type="button" onClick={() => { setThankYouOrder(null); fullOrderSubmitLock.current = false; setFullOrderSubmitting(false); }} className="mt-3 min-h-12 w-full rounded-full border border-white/15 px-5 py-3 text-sm font-bold text-white/75 transition hover:bg-white/5">
@@ -3746,10 +3746,10 @@ export default function Home() {
       {orderOpen && (
         <div className="fixed inset-0 z-[100]">
           <button type="button" aria-label="Fechar carrinho" onClick={() => setOrderOpen(false)} className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
-          <aside role="dialog" aria-modal="true" aria-labelledby="cart-title" className="absolute right-0 top-0 flex h-[100dvh] w-full max-w-xl flex-col border-l border-white/10 bg-[#0b0e09] shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[#0b0e09]/95 px-4 py-3 backdrop-blur sm:px-7 sm:py-4">
+          <aside role="dialog" aria-modal="true" aria-labelledby="cart-title" className="absolute right-0 top-0 flex h-[100dvh] w-full max-w-xl flex-col border-l border-white/10 bg-(--shop-panel) shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-(--shop-panel)/95 px-4 py-3 backdrop-blur sm:px-7 sm:py-4">
               <div className="min-w-0">
-                <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#86a51d]">Seu pedido</div>
+                <div className="text-[10px] font-black uppercase tracking-[.2em] text-(--shop-leaf)">Seu pedido</div>
                 <h2 id="cart-title" className="mt-1 text-xl font-black sm:text-2xl">{checkout ? "Entrega e contato" : "Carrinho"} <span className="text-white/40">• {orderCount}</span></h2>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -3766,18 +3766,18 @@ export default function Home() {
               {!orderItems.length ? (
                 <div className="grid min-h-[45vh] place-items-center text-center">
                   <div>
-                    <ShoppingCart size={42} className="mx-auto text-[#86a51d]" />
+                    <ShoppingCart size={42} className="mx-auto text-(--shop-leaf)" />
                     <h3 className="mt-4 text-xl font-black">Seu carrinho está vazio</h3>
                     <p className="mt-2 max-w-xs text-base sm:text-sm leading-6 text-white/45">Escolha suas marmitas, saladas ou sucos e eles aparecerão aqui.</p>
-                    <button type="button" onClick={() => { setOrderOpen(false); reveal("cardapio"); }} aria-label="Voltar ao cardápio" className="mt-5 rounded-full bg-[#86a51d] px-5 py-3 font-black text-black">
+                    <button type="button" onClick={() => { setOrderOpen(false); reveal("cardapio"); }} aria-label="Voltar ao cardápio" className="mt-5 rounded-full bg-(--shop-leaf) px-5 py-3 font-black text-black">
                       Voltar ao cardápio
                     </button>
                   </div>
                 </div>
               ) : (
                 <>
-                  {checkout ? <button className="min-h-11 font-bold text-[#c5df68]" onClick={()=>setCheckout(false)}>← Revisar itens</button> : <>
-                  {repeatNotice&&<p role="status" className="mb-3 rounded-xl border border-[#86a51d]/40 p-3 text-sm text-[#b6d76a]">{repeatNotice}</p>}
+                  {checkout ? <button className="min-h-11 font-bold text-(--shop-leaf)" onClick={()=>setCheckout(false)}>← Revisar itens</button> : <>
+                  {repeatNotice&&<p role="status" className="mb-3 rounded-xl border border-(--shop-olive)/40 p-3 text-sm text-(--shop-leaf)">{repeatNotice}</p>}
                   <div className="space-y-3">
                     {orderItems.map((item) => (
                       <article key={item.name} className="rounded-2xl border border-white/10 bg-white/[.025] p-3.5 sm:p-4">
@@ -3802,9 +3802,9 @@ export default function Home() {
                               <div className="flex items-center gap-2">
                                 <button type="button" onClick={() => changeOrderQty(item.name, -1)} aria-label={`Diminuir ${item.name}`} title="Diminuir quantidade" className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/5"><Minus size={14} /></button>
                                 <span className="w-6 text-center font-black">{item.quantity}</span>
-                                <button type="button" onClick={() => changeOrderQty(item.name, 1)} aria-label={`Aumentar ${item.name}`} title="Aumentar quantidade" className="grid h-9 w-9 place-items-center rounded-full bg-[#86a51d] text-black"><Plus size={14} /></button>
+                                <button type="button" onClick={() => changeOrderQty(item.name, 1)} aria-label={`Aumentar ${item.name}`} title="Aumentar quantidade" className="grid h-9 w-9 place-items-center rounded-full bg-(--shop-leaf) text-black"><Plus size={14} /></button>
                               </div>
-                              <div className="text-base font-black text-[#f47b0b]">{money(item.price * item.quantity)}</div>
+                              <div className="text-base font-black text-(--shop-apricot)">{money(item.price * item.quantity)}</div>
                             </div>
                           </div>
                         </div>
@@ -3812,15 +3812,15 @@ export default function Home() {
                     ))}
                   </div>
 
-                  <section className="mt-5 space-y-4 rounded-2xl border border-[#86a51d]/25 bg-[#86a51d]/[.055] p-4" aria-label="Progresso do pedido mínimo e frete grátis">
+                  <section className="mt-5 space-y-4 rounded-2xl border border-(--shop-olive)/25 bg-(--shop-olive)/[.055] p-4" aria-label="Progresso do pedido mínimo e frete grátis">
                     <div>
-                      <div className="mb-2 flex items-center justify-between gap-3 text-sm"><span className="font-black">Pedido mínimo de R$ 50,00</span><strong className="text-xs text-[#c5df78]">{Math.min(100,Math.round(orderSubtotal / MIN_ORDER_VALUE * 100))}%</strong></div>
-                      <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#86a51d] transition-all" style={{width:Math.min(100,orderSubtotal / MIN_ORDER_VALUE * 100)+"%"}} /></div>
+                      <div className="mb-2 flex items-center justify-between gap-3 text-sm"><span className="font-black">Pedido mínimo de R$ 50,00</span><strong className="text-xs text-(--shop-leaf)">{Math.min(100,Math.round(orderSubtotal / MIN_ORDER_VALUE * 100))}%</strong></div>
+                      <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-(--shop-leaf) transition-all" style={{width:Math.min(100,orderSubtotal / MIN_ORDER_VALUE * 100)+"%"}} /></div>
                       <p className="mt-2 text-xs text-white/80">{orderSubtotal >= MIN_ORDER_VALUE ? "Pedido mínimo atingido." : `Faltam ${money(MIN_ORDER_VALUE-orderSubtotal)} para o pedido mínimo.`}</p>
                     </div>
                     <div>
-                      <div className="mb-2 flex items-center justify-between gap-3 text-sm"><span className="flex items-center gap-2 font-black"><Truck size={16} className="text-[#86a51d]" /> Frete grátis • 20 itens</span><strong className="text-xs text-[#c5df78]">{Math.min(100,Math.round(orderCount / DELIVERY_FREE_FROM * 100))}%</strong></div>
-                      <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#86a51d] transition-all" style={{width:Math.min(100,orderCount / DELIVERY_FREE_FROM * 100)+"%"}} /></div>
+                      <div className="mb-2 flex items-center justify-between gap-3 text-sm"><span className="flex items-center gap-2 font-black"><Truck size={16} className="text-(--shop-leaf)" /> Frete grátis • 20 itens</span><strong className="text-xs text-(--shop-leaf)">{Math.min(100,Math.round(orderCount / DELIVERY_FREE_FROM * 100))}%</strong></div>
+                      <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-(--shop-leaf) transition-all" style={{width:Math.min(100,orderCount / DELIVERY_FREE_FROM * 100)+"%"}} /></div>
                       <p className="mt-2 text-xs text-white/80">{orderFreeDelivery ? "Frete grátis liberado." : `Faltam ${DELIVERY_FREE_FROM-orderCount} ${DELIVERY_FREE_FROM-orderCount===1?"item":"itens"} para frete grátis.`}</p>
                     </div>
                   </section>
@@ -3836,8 +3836,8 @@ export default function Home() {
                             </div>
                             <div className="p-3">
                               <h4 className="line-clamp-2 min-h-10 text-xs font-bold leading-5">{suggestion.name}</h4>
-                              <div className="mt-1 text-sm font-black text-[#86a51d]">{money(suggestion.price as number)}</div>
-                              <button type="button" onClick={() => addComplementToOrder(suggestion)} className="mt-2 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#f47b0b] px-2 py-2 text-xs font-black text-black transition hover:bg-[#ff963b]">
+                              <div className="mt-1 text-sm font-black text-(--shop-leaf)">{money(suggestion.price as number)}</div>
+                              <button type="button" onClick={() => addComplementToOrder(suggestion)} className="mt-2 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-(--shop-orange) px-2 py-2 text-xs font-black text-black transition hover:bg-(--shop-orange)">
                                 <Plus size={14} /> Adicionar
                               </button>
                             </div>
@@ -3847,12 +3847,12 @@ export default function Home() {
                     </details>
                   )}
 
-                <label className="mb-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#f47b0b]/45 bg-[#171d10] p-3 text-xs shadow-[0_0_0_1px_rgba(244,123,11,.08)]">
+                <label className="mb-3 flex cursor-pointer items-start gap-2 rounded-xl border border-(--shop-orange)/45 bg-(--shop-panel) p-3 text-xs shadow-[0_0_0_1px_rgba(250,90,13,.08)]">
                   <input type="checkbox" checked={isOrderPersonalized} disabled={!orderPersonalizationEnabled} onChange={(event) => setIsOrderPersonalized(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#a7b86a] disabled:opacity-40" />
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2"><strong className="text-white">Quero adaptar este pedido à minha dieta</strong><strong className="rounded-full bg-[#f47b0b]/15 px-2 py-1 text-[#ffad62]">{orderPersonalizationEnabled ? `+ ${orderPersonalizationPercent}%` : "Indisponível"}</strong></span>
+                    <span className="flex flex-wrap items-center gap-2"><strong className="text-white">Quero adaptar este pedido à minha dieta</strong><strong className="rounded-full bg-(--shop-orange)/15 px-2 py-1 text-(--shop-apricot)">{orderPersonalizationEnabled ? `+ ${orderPersonalizationPercent}%` : "Indisponível"}</strong></span>
                     <span className="mt-1 block leading-4 text-white/70">{orderPersonalizationEnabled ? `Adicional de ${orderPersonalizationPercent}% sobre o valor dos produtos (${money(orderPersonalizationExtra)}). O valor é exibido antes da confirmação.` : "A personalização pelo site está temporariamente desativada."}</span>
-                    <span className="mt-1 block text-[11px] font-semibold text-[#b6d76a]">Opcional — sem marcar, o pedido segue pelo preço normal.</span>
+                    <span className="mt-1 block text-[11px] font-semibold text-(--shop-leaf)">Opcional — sem marcar, o pedido segue pelo preço normal.</span>
                   </span>
                 </label>
                   </>}
@@ -3860,55 +3860,55 @@ export default function Home() {
                   <div className="mt-6 rounded-2xl border border-white/10 bg-white/[.025] p-4">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-xs font-black uppercase tracking-[.18em] text-[#86a51d]">Entrega</div>
+                        <div className="text-xs font-black uppercase tracking-[.18em] text-(--shop-leaf)">Entrega</div>
                         <div className="mt-2 space-y-1.5 text-xs leading-5 text-white/80"><p>📍 Zona 1: R$ 5,00 • Zona 2: R$ 7,00</p><p>📍 Zona 3: R$ 10,00 • Zona 4: R$ 13,00</p><p>🕛 Pedidos até 00h: entrega no dia seguinte</p><p>🕚 Todos os dias, a partir das 11h</p><p>🛒 Pedido mínimo: R$ 50,00</p></div>
                       </div>
-                      <Truck size={21} className="shrink-0 text-[#86a51d]" />
+                      <Truck size={21} className="shrink-0 text-(--shop-leaf)" />
                     </div>
                     <>
                         <div className="mt-3 flex gap-2">
-                          <input value={orderCep} onChange={(event) => handleOrderCepChange(event.target.value)} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" aria-label="CEP para calcular a entrega" className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-sm outline-none focus:border-[#86a51d]" />
-                          <button type="button" onClick={() => void calculateOrderDelivery()} disabled={orderDeliveryStatus === "loading"} aria-busy={orderDeliveryStatus === "loading"} className="shrink-0 rounded-full bg-[#86a51d] px-4 py-3 text-xs font-black text-black disabled:opacity-50">
+                          <input value={orderCep} onChange={(event) => handleOrderCepChange(event.target.value)} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" aria-label="CEP para calcular a entrega" className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-sm outline-none focus:border-(--shop-olive)" />
+                          <button type="button" onClick={() => void calculateOrderDelivery()} disabled={orderDeliveryStatus === "loading"} aria-busy={orderDeliveryStatus === "loading"} className="shrink-0 rounded-full bg-(--shop-leaf) px-4 py-3 text-xs font-black text-black disabled:opacity-50">
                             {orderDeliveryStatus === "loading" ? "Calculando…" : "Calcular"}
                           </button>
                         </div>
-                        {orderDelivery && <div className="mt-3 text-base sm:text-sm text-white/75">{orderDelivery.neighborhood} • {orderDelivery.zone} • <strong className="text-[#f47b0b]">{orderFreightLabel}</strong></div>}
-                        {!orderDeliveryReady && orderDelivery && <div className="mt-2 text-xs text-[#ef9b55]">Informe o número do endereço para finalizar. Rua, bairro, cidade e UF foram preenchidos pelo CEP.</div>}
-                        {orderDeliveryStatus === "error" && <div className="mt-3 text-xs text-[#ef9b55]">CEP ou bairro não encontrado na área de entrega. Confira os dados ou fale com a Nutrifit.</div>}
-                        {orderFreeDelivery && <div className="mt-3 text-base sm:text-sm font-black text-[#b6d76a]">🚚 Frete grátis aplicado automaticamente após consultar o CEP.</div>}
+                        {orderDelivery && <div className="mt-3 text-base sm:text-sm text-white/75">{orderDelivery.neighborhood} • {orderDelivery.zone} • <strong className="text-(--shop-apricot)">{orderFreightLabel}</strong></div>}
+                        {!orderDeliveryReady && orderDelivery && <div className="mt-2 text-xs text-(--shop-apricot)">Informe o número do endereço para finalizar. Rua, bairro, cidade e UF foram preenchidos pelo CEP.</div>}
+                        {orderDeliveryStatus === "error" && <div className="mt-3 text-xs text-(--shop-apricot)">CEP ou bairro não encontrado na área de entrega. Confira os dados ou fale com a Nutrifit.</div>}
+                        {orderFreeDelivery && <div className="mt-3 text-base sm:text-sm font-black text-(--shop-leaf)">🚚 Frete grátis aplicado automaticamente após consultar o CEP.</div>}
                       </>
                   </div>
 
 
                   <div className="mt-6 grid gap-3" id="cart-customer-details">
-                    <div className="text-xs font-black uppercase tracking-[.18em] text-[#86a51d]">Seus dados</div>
+                    <div className="text-xs font-black uppercase tracking-[.18em] text-(--shop-leaf)">Seus dados</div>
                     <label className="text-xs font-bold text-white/55">Nome
-                      <input value={customerName} onChange={(event) => { setCustomerName(event.target.value); setCustomerNameError(""); }} onBlur={() => { if (!customerName.trim()) setCustomerNameError("Informe seu nome."); }} autoComplete="name" aria-label="Nome para o pedido" placeholder="Seu nome completo" aria-invalid={Boolean(customerNameError)} className="mt-1.5 w-full rounded-2xl border border-white/10 bg-[#141611] px-4 py-3.5 text-base text-white placeholder:text-[#bfc3b8] sm:text-sm font-semibold outline-none focus:border-[#86a51d]" />
-                      {customerNameError && <span role="alert" className="mt-1 block text-xs text-[#ffb36b]">{customerNameError}</span>}
+                      <input value={customerName} onChange={(event) => { setCustomerName(event.target.value); setCustomerNameError(""); }} onBlur={() => { if (!customerName.trim()) setCustomerNameError("Informe seu nome."); }} autoComplete="name" aria-label="Nome para o pedido" placeholder="Seu nome completo" aria-invalid={Boolean(customerNameError)} className="mt-1.5 w-full rounded-2xl border border-white/10 bg-(--shop-panel) px-4 py-3.5 text-base text-white placeholder:text-[#bfc3b8] sm:text-sm font-semibold outline-none focus:border-(--shop-olive)" />
+                      {customerNameError && <span role="alert" className="mt-1 block text-xs text-(--shop-apricot)">{customerNameError}</span>}
                     </label>
                     <label className="text-xs font-bold text-white/55">WhatsApp
-                      <input value={customerPhone} onChange={(event) => { setCustomerPhone(formatPhoneInput(event.target.value)); setCustomerPhoneError(""); }} onBlur={() => { if (customerPhone.replace(/\D/g, "").length < 10) setCustomerPhoneError("Informe um WhatsApp válido com DDD."); }} inputMode="tel" autoComplete="tel" aria-label="WhatsApp para o pedido" placeholder="(32) 99999-9999" aria-invalid={Boolean(customerPhoneError)} className="mt-1.5 w-full rounded-2xl border border-white/10 bg-[#141611] px-4 py-3.5 text-base text-white placeholder:text-[#bfc3b8] sm:text-sm font-semibold outline-none focus:border-[#86a51d]" />
-                      {customerPhoneError && <span role="alert" className="mt-1 block text-xs text-[#ffb36b]">{customerPhoneError}</span>}
+                      <input value={customerPhone} onChange={(event) => { setCustomerPhone(formatPhoneInput(event.target.value)); setCustomerPhoneError(""); }} onBlur={() => { if (customerPhone.replace(/\D/g, "").length < 10) setCustomerPhoneError("Informe um WhatsApp válido com DDD."); }} inputMode="tel" autoComplete="tel" aria-label="WhatsApp para o pedido" placeholder="(32) 99999-9999" aria-invalid={Boolean(customerPhoneError)} className="mt-1.5 w-full rounded-2xl border border-white/10 bg-(--shop-panel) px-4 py-3.5 text-base text-white placeholder:text-[#bfc3b8] sm:text-sm font-semibold outline-none focus:border-(--shop-olive)" />
+                      {customerPhoneError && <span role="alert" className="mt-1 block text-xs text-(--shop-apricot)">{customerPhoneError}</span>}
                     </label>
                   </div>
 
 
                                           {orderDelivery && (
-                          <div className="mt-4 rounded-2xl border border-[#86a51d]/25 bg-[#86a51d]/[.04] p-3">
+                          <div className="mt-4 rounded-2xl border border-(--shop-olive)/25 bg-(--shop-olive)/[.04] p-3">
                             <div className="flex items-center justify-between gap-3">
-                              <div className="text-xs font-black uppercase tracking-[.16em] text-[#86a51d]">Endereço identificado pelo CEP</div>
-                              <button type="button" onClick={() => setAddressEditing(value => !value)} className="text-xs font-black text-[#c5df78] underline underline-offset-4">{addressEditing ? "Concluir" : "Editar"}</button>
+                              <div className="text-xs font-black uppercase tracking-[.16em] text-(--shop-leaf)">Endereço identificado pelo CEP</div>
+                              <button type="button" onClick={() => setAddressEditing(value => !value)} className="text-xs font-black text-(--shop-leaf) underline underline-offset-4">{addressEditing ? "Concluir" : "Editar"}</button>
                             </div>
                             {!addressEditing ? <p className="mt-2 text-sm leading-6 text-white/85">{orderStreet || "Rua não informada"} • {orderNeighborhood} • {orderCity}/{orderState}</p> : <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                              <label className="text-xs font-bold text-white/75">Rua / avenida<input value={orderStreet} onChange={e => setOrderStreet(e.target.value)} autoComplete="street-address" className="mt-1 w-full rounded-xl border border-white/10 bg-[#141611] px-3 py-3 text-base text-white outline-none focus:border-[#86a51d]" /></label>
-                              <label className="text-xs font-bold text-white/75">Bairro<input value={orderNeighborhood} onChange={e => setOrderNeighborhood(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-[#141611] px-3 py-3 text-base text-white outline-none focus:border-[#86a51d]" /></label>
-                              <label className="text-xs font-bold text-white/75">Cidade<input value={orderCity} onChange={e => setOrderCity(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-[#141611] px-3 py-3 text-base text-white outline-none focus:border-[#86a51d]" /></label>
-                              <label className="text-xs font-bold text-white/75">UF<input value={orderState} onChange={e => setOrderState(e.target.value.toUpperCase().slice(0,2))} maxLength={2} className="mt-1 w-full rounded-xl border border-white/10 bg-[#141611] px-3 py-3 text-base text-white outline-none focus:border-[#86a51d]" /></label>
+                              <label className="text-xs font-bold text-white/75">Rua / avenida<input value={orderStreet} onChange={e => setOrderStreet(e.target.value)} autoComplete="street-address" className="mt-1 w-full rounded-xl border border-white/10 bg-(--shop-panel) px-3 py-3 text-base text-white outline-none focus:border-(--shop-olive)" /></label>
+                              <label className="text-xs font-bold text-white/75">Bairro<input value={orderNeighborhood} onChange={e => setOrderNeighborhood(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-(--shop-panel) px-3 py-3 text-base text-white outline-none focus:border-(--shop-olive)" /></label>
+                              <label className="text-xs font-bold text-white/75">Cidade<input value={orderCity} onChange={e => setOrderCity(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-(--shop-panel) px-3 py-3 text-base text-white outline-none focus:border-(--shop-olive)" /></label>
+                              <label className="text-xs font-bold text-white/75">UF<input value={orderState} onChange={e => setOrderState(e.target.value.toUpperCase().slice(0,2))} maxLength={2} className="mt-1 w-full rounded-xl border border-white/10 bg-(--shop-panel) px-3 py-3 text-base text-white outline-none focus:border-(--shop-olive)" /></label>
                             </div>}
                             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                              <label className="text-xs font-bold text-white/75">Número <span className="text-[#ffb36b]">obrigatório</span><input value={orderNumber} onChange={e => setOrderNumber(e.target.value)} required placeholder="Nº da casa/prédio" className="mt-1 w-full rounded-xl border border-white/10 bg-[#141611] px-3 py-3 text-base text-white placeholder:text-[#bfc3b8] outline-none focus:border-[#86a51d]" /></label>
-                              <label className="text-xs font-bold text-white/75">Complemento (opcional)<input value={orderComplement} onChange={e => setOrderComplement(e.target.value)} placeholder="Apto, bloco, casa..." className="mt-1 w-full rounded-xl border border-white/10 bg-[#141611] px-3 py-3 text-base text-white placeholder:text-[#bfc3b8] outline-none focus:border-[#86a51d]" /></label>
-                              <label className="text-xs font-bold text-white/75 sm:col-span-2">Ponto de referência (opcional)<input value={orderReference} onChange={e => setOrderReference(e.target.value)} placeholder="Próximo a..." className="mt-1 w-full rounded-xl border border-white/10 bg-[#141611] px-3 py-3 text-base text-white placeholder:text-[#bfc3b8] outline-none focus:border-[#86a51d]" /></label>
+                              <label className="text-xs font-bold text-white/75">Número <span className="text-(--shop-apricot)">obrigatório</span><input value={orderNumber} onChange={e => setOrderNumber(e.target.value)} required placeholder="Nº da casa/prédio" className="mt-1 w-full rounded-xl border border-white/10 bg-(--shop-panel) px-3 py-3 text-base text-white placeholder:text-[#bfc3b8] outline-none focus:border-(--shop-olive)" /></label>
+                              <label className="text-xs font-bold text-white/75">Complemento (opcional)<input value={orderComplement} onChange={e => setOrderComplement(e.target.value)} placeholder="Apto, bloco, casa..." className="mt-1 w-full rounded-xl border border-white/10 bg-(--shop-panel) px-3 py-3 text-base text-white placeholder:text-[#bfc3b8] outline-none focus:border-(--shop-olive)" /></label>
+                              <label className="text-xs font-bold text-white/75 sm:col-span-2">Ponto de referência (opcional)<input value={orderReference} onChange={e => setOrderReference(e.target.value)} placeholder="Próximo a..." className="mt-1 w-full rounded-xl border border-white/10 bg-(--shop-panel) px-3 py-3 text-base text-white placeholder:text-[#bfc3b8] outline-none focus:border-(--shop-olive)" /></label>
                             </div>
                           </div>
                         )}
@@ -3918,21 +3918,21 @@ export default function Home() {
                     {couponExpanded && <>
                     <div className="mt-2 text-xs text-white/80">Digite um cupom criado pela Nutrifit. O sistema verifica validade e pedido mínimo.</div>
                     <div className="mt-3 flex gap-2">
-                      <input value={couponCode} onChange={event => { setCouponCode(event.target.value.toUpperCase()); if (couponStatus !== "idle") { setCouponStatus("idle"); setCouponMessage(""); } }} disabled={Boolean(appliedCoupon)} placeholder="Ex.: NUTRI10" aria-label="Código do cupom de desconto" className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-sm font-bold outline-none focus:border-[#86a51d] disabled:opacity-60" />
+                      <input value={couponCode} onChange={event => { setCouponCode(event.target.value.toUpperCase()); if (couponStatus !== "idle") { setCouponStatus("idle"); setCouponMessage(""); } }} disabled={Boolean(appliedCoupon)} placeholder="Ex.: NUTRI10" aria-label="Código do cupom de desconto" className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-sm font-bold outline-none focus:border-(--shop-olive) disabled:opacity-60" />
                       {appliedCoupon ? (
                         <button type="button" onClick={removeCoupon} className="shrink-0 rounded-full border border-white/10 px-4 py-3 text-xs font-black">Remover</button>
                       ) : (
-                        <button type="button" onClick={() => void applyCoupon()} disabled={couponStatus === "loading" || !couponCode.trim()} className="shrink-0 rounded-full bg-[#86a51d] px-4 py-3 text-xs font-black text-black transition enabled:bg-[#86a51d] enabled:text-black disabled:opacity-35">{couponStatus === "loading" ? "Validando…" : "Aplicar"}</button>
+                        <button type="button" onClick={() => void applyCoupon()} disabled={couponStatus === "loading" || !couponCode.trim()} className="shrink-0 rounded-full bg-(--shop-leaf) px-4 py-3 text-xs font-black text-black transition enabled:bg-(--shop-leaf) enabled:text-black disabled:opacity-35">{couponStatus === "loading" ? "Validando…" : "Aplicar"}</button>
                       )}
                     </div>
-                    {couponMessage && <div className={"mt-2 text-xs font-bold " + (couponStatus === "error" ? "text-[#ef9b55]" : "text-[#b6d76a]")}>{couponMessage}</div>}
-                    {appliedCoupon && couponDiscount > 0 && <div className="mt-2 text-xs font-black text-[#b6d76a]">Desconto aplicado: -{money(couponDiscount)}</div>}
-                    {appliedCoupon && couponDiscount === 0 && <div className="mt-2 text-xs font-bold text-[#ef9b55]">O pedido ficou abaixo do mínimo deste cupom. Aumente o pedido ou remova o cupom.</div>}
+                    {couponMessage && <div className={"mt-2 text-xs font-bold " + (couponStatus === "error" ? "text-(--shop-apricot)" : "text-(--shop-leaf)")}>{couponMessage}</div>}
+                    {appliedCoupon && couponDiscount > 0 && <div className="mt-2 text-xs font-black text-(--shop-leaf)">Desconto aplicado: -{money(couponDiscount)}</div>}
+                    {appliedCoupon && couponDiscount === 0 && <div className="mt-2 text-xs font-bold text-(--shop-apricot)">O pedido ficou abaixo do mínimo deste cupom. Aumente o pedido ou remova o cupom.</div>}
                     </>}
                   </div>
 
                   <label className="mt-4 block text-xs font-bold text-white/55">Observações do pedido
-                    <textarea value={orderNotes} onChange={(event) => setOrderNotes(event.target.value)} rows={3} placeholder="Ex.: preferência de entrega ou observação para o pedido" aria-label="Observações do pedido" className="mt-1.5 w-full resize-none rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-sm outline-none focus:border-[#86a51d]" />
+                    <textarea value={orderNotes} onChange={(event) => setOrderNotes(event.target.value)} rows={3} placeholder="Ex.: preferência de entrega ou observação para o pedido" aria-label="Observações do pedido" className="mt-1.5 w-full resize-none rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-sm outline-none focus:border-(--shop-olive)" />
                   </label>
                 <button type="button" onClick={() => void shareVisualOrder()} disabled={!orderItems.length} className="mt-2 inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-white/30 disabled:opacity-30"><Share2 size={14} /> Compartilhar resumo visual</button>
                   </>}
@@ -3941,18 +3941,18 @@ export default function Home() {
             </div>
 
             {orderItems.length > 0 && (
-              <div className="sticky bottom-0 z-10 border-t border-white/10 bg-[#080a07]/[.98] px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_35px_rgba(0,0,0,.35)] backdrop-blur sm:px-7 sm:pt-5 sm:pb-7">
+              <div className="sticky bottom-0 z-10 border-t border-white/10 bg-(--shop-base)/[.98] px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_35px_rgba(0,0,0,.35)] backdrop-blur sm:px-7 sm:pt-5 sm:pb-7">
                 <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.035] px-3 py-2 text-xs">
                   <span className="text-white/55">{orderDiscount > 0 ? (couponDiscount > 0 ? "Cupom aplicado" : "Desconto Nutrifit") : "Descontos"}</span>
-                  <strong className={orderDiscount > 0 ? "text-[#86a51d]" : "text-white/65"}>{orderDiscount > 0 ? "-" + money(orderDiscount) : appliedCoupon ? "Verifique o mínimo do cupom" : "Nenhum desconto aplicado"}</strong>
+                  <strong className={orderDiscount > 0 ? "text-(--shop-leaf)" : "text-white/65"}>{orderDiscount > 0 ? "-" + money(orderDiscount) : appliedCoupon ? "Verifique o mínimo do cupom" : "Nenhum desconto aplicado"}</strong>
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
                   <span className="text-white/45">Subtotal</span><strong className="text-right">{money(orderSubtotal)}</strong>
-                  {isOrderPersonalized && <><span className="text-[#b6d76a]">Personalização ({orderPersonalizationPercent}%)</span><strong className="text-right text-[#b6d76a]">{money(orderPersonalizationExtra)}</strong></>}
+                  {isOrderPersonalized && <><span className="text-(--shop-leaf)">Personalização ({orderPersonalizationPercent}%)</span><strong className="text-right text-(--shop-leaf)">{money(orderPersonalizationExtra)}</strong></>}
                   <span className="text-white/70">Frete</span><strong className="text-right">{orderFreightLabel}</strong>
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2">
-                  <span className="text-base font-black sm:text-lg">Total</span><strong className="text-2xl font-black text-[#86a51d] sm:text-3xl">{money(orderGrandTotal)}</strong>
+                  <span className="text-base font-black sm:text-lg">Total</span><strong className="text-2xl font-black text-(--shop-leaf) sm:text-3xl">{money(orderGrandTotal)}</strong>
                 </div>
                 
                 {!checkout ? <button type="button" className="nf-buy mt-3" disabled={orderHasUnverifiedPrices || orderSubtotal < MIN_ORDER_VALUE} onClick={e=>{
@@ -3961,14 +3961,14 @@ export default function Home() {
                   const dialog=e.currentTarget.closest("aside");
                   requestAnimationFrame(()=>dialog?.querySelector<HTMLInputElement>('input[autocomplete="postal-code"]')?.focus());
                 }}>{orderSubtotal<MIN_ORDER_VALUE ? "Faltam "+money(MIN_ORDER_VALUE-orderSubtotal)+" para o mínimo" : "Continuar para entrega"}</button> : <>
-                <button type="button" onClick={sendFullOrder} disabled={preview || !canFinalizeOrder || fullOrderSubmitting} aria-busy={fullOrderSubmitting} aria-label="Finalizar pedido no WhatsApp" className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3 font-black text-black transition disabled:cursor-not-allowed disabled:opacity-30 sm:mt-3 sm:min-h-14 sm:py-4">
+                <button type="button" onClick={sendFullOrder} disabled={preview || !canFinalizeOrder || fullOrderSubmitting} aria-busy={fullOrderSubmitting} aria-label="Finalizar pedido no WhatsApp" className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-3 font-black text-black transition disabled:cursor-not-allowed disabled:opacity-30 sm:mt-3 sm:min-h-14 sm:py-4">
                   {preview ? "Prévia • envio desativado" : fullOrderSubmitting ? <><Loader2 size={18} className="animate-spin" /> Enviando pedido...</> : <>Finalizar no WhatsApp <ArrowRight size={18} /></>}
                 </button>
                 </>}
-                {orderHasUnverifiedPrices && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Um ou mais itens do carrinho não têm preço confirmado no catálogo atual. Atualize o cardápio ou remova e adicione novamente o item antes de finalizar.</div>}
-                {orderCaptureError && <div role="alert" className="mt-3 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-center text-xs leading-5 text-[#ffd2a6]">Não foi possível confirmar o registro do pedido. Seu carrinho foi mantido. Tente novamente ou fale com a equipe antes de pagar.</div>}
-                {checkout && !orderCustomerReady && <button type="button" onClick={()=>document.getElementById("cart-customer-details")?.scrollIntoView({behavior:"smooth",block:"center"})} className="mt-2 w-full text-center text-xs font-bold text-[#ef9b55] underline underline-offset-4">Preencha nome e WhatsApp para finalizar</button>}
-                {checkout && orderCustomerReady && !orderDeliveryReady && <div className="mt-2 text-center text-xs text-[#ef9b55]">Calcule a entrega pelo CEP para continuar.</div>}
+                {orderHasUnverifiedPrices && <div role="alert" className="mt-3 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/10 p-3 text-center text-xs leading-5 text-(--shop-apricot)">Um ou mais itens do carrinho não têm preço confirmado no catálogo atual. Atualize o cardápio ou remova e adicione novamente o item antes de finalizar.</div>}
+                {orderCaptureError && <div role="alert" className="mt-3 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/10 p-3 text-center text-xs leading-5 text-(--shop-apricot)">Não foi possível confirmar o registro do pedido. Seu carrinho foi mantido. Tente novamente ou fale com a equipe antes de pagar.</div>}
+                {checkout && !orderCustomerReady && <button type="button" onClick={()=>document.getElementById("cart-customer-details")?.scrollIntoView({behavior:"smooth",block:"center"})} className="mt-2 w-full text-center text-xs font-bold text-(--shop-apricot) underline underline-offset-4">Preencha nome e WhatsApp para finalizar</button>}
+                {checkout && orderCustomerReady && !orderDeliveryReady && <div className="mt-2 text-center text-xs text-(--shop-apricot)">Calcule a entrega pelo CEP para continuar.</div>}
               </div>
             )}
           </aside>
@@ -3978,9 +3978,9 @@ export default function Home() {
       {searchOpen && (
         <div className="fixed inset-0 z-[110]">
           <button type="button" aria-label="Fechar busca" onClick={() => setSearchOpen(false)} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-          <section role="dialog" aria-modal="true" aria-label="Buscar produtos" className="absolute left-1/2 top-16 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-3xl border border-white/10 bg-[#0d100c] shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-label="Buscar produtos" className="absolute left-1/2 top-16 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-3xl border border-white/10 bg-(--shop-panel) shadow-2xl">
             <div className="flex items-center gap-3 border-b border-white/10 p-4 sm:p-5">
-              <Search size={21} className="shrink-0 text-[#86a51d]" />
+              <Search size={21} className="shrink-0 text-(--shop-leaf)" />
               <input autoFocus value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Busque por prato ou suco..." aria-label="Buscar produtos" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-base font-bold outline-none placeholder:text-white/30" />
               <button type="button" onClick={() => setSearchOpen(false)} aria-label="Fechar busca" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/5"><X size={18} /></button>
             </div>
@@ -3989,12 +3989,12 @@ export default function Home() {
               {!searchTerm.trim() && <div id="search-title" className="p-6 text-center text-sm text-white/40">Digite o nome de uma marmita, salada ou suco.</div>}
               <div className="grid gap-2">
                 {searchResults.map((product) => (
-                  <button key={product.name} type="button" onClick={() => openSearchResult(product)} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left hover:border-[#86a51d]/40">
+                  <button key={product.name} type="button" onClick={() => openSearchResult(product)} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left hover:border-(--shop-olive)/40">
                     <span className="min-w-0">
                       <span className="block break-words font-black">{product.name}</span>
                       <span className="mt-1 block text-xs text-white/40">{product.line} • {product.weight} • {product.price}</span>
                     </span>
-                    <ArrowRight size={18} className="shrink-0 text-[#86a51d]" />
+                    <ArrowRight size={18} className="shrink-0 text-(--shop-leaf)" />
                   </button>
                 ))}
               </div>
@@ -4006,10 +4006,10 @@ export default function Home() {
       {leadPromptOpen && !profileOpen && (
         <div className="fixed inset-0 z-[115]">
           <button type="button" aria-label="Fechar benefício" onClick={dismissLeadPrompt} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-          <section role="dialog" aria-modal="true" aria-labelledby="lead-title" className="absolute left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-[#f47b0b]/25 bg-[#0d100c] shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby="lead-title" className="absolute left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-(--shop-orange)/25 bg-(--shop-panel) shadow-2xl">
             <div className="p-6 sm:p-7">
               <button type="button" onClick={dismissLeadPrompt} aria-label="Fechar" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/5 text-white/60"><X size={17} /></button>
-              <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#f47b0b]">Clube Nutrifit</div>
+              <div className="text-[10px] font-black uppercase tracking-[.2em] text-(--shop-apricot)">Clube Nutrifit</div>
               <h2 id="lead-title" className="mt-2 text-2xl font-black leading-tight">Ganhe R$ 10 de desconto na sua primeira compra! 💚</h2>
               <p className="mt-2 text-sm leading-6 text-white/65">O benefício funciona assim:</p>
               <ul className="mt-3 space-y-2 text-sm leading-5 text-white/60">
@@ -4018,7 +4018,7 @@ export default function Home() {
                 <li>• Pedido mínimo de R$ 50,00 em produtos; o frete é calculado e cobrado à parte.</li>
                 <li>• Cadastre-se com WhatsApp ou e-mail e use o mesmo contato no Clube; o desconto é conferido no servidor e aplicado automaticamente na finalização.</li>
               </ul>
-              <button type="button" onClick={() => { setLeadPromptOpen(false); openProfile(); }} className="mt-5 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black">🎁 Quero meus R$ 10 de desconto <ArrowRight size={17} /></button>
+              <button type="button" onClick={() => { setLeadPromptOpen(false); openProfile(); }} className="mt-5 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-3.5 font-black text-black">🎁 Quero meus R$ 10 de desconto <ArrowRight size={17} /></button>
               <button type="button" onClick={dismissLeadPrompt} className="mt-2 w-full py-2 text-xs font-bold text-white/35">Agora não</button>
             </div>
           </section>
@@ -4028,10 +4028,10 @@ export default function Home() {
       {profileOpen && (
         <div className="fixed inset-0 z-[120]">
           <button type="button" aria-label="Fechar minha conta" onClick={() => setProfileOpen(false)} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-          <section role="dialog" aria-modal="true" aria-labelledby="profile-title" className="absolute left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-white/10 bg-[#0d100c] shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby="profile-title" className="absolute left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-white/10 bg-(--shop-panel) shadow-2xl">
             <div className="flex items-center justify-between gap-4 border-b border-white/10 p-5">
               <div>
-                <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#86a51d]">Clube Nutrifit</div>
+                <div className="text-[10px] font-black uppercase tracking-[.2em] text-(--shop-leaf)">Clube Nutrifit</div>
                 <h2 id="profile-title" className="mt-1 text-2xl font-black">Minha conta</h2>
               </div>
               <button type="button" onClick={() => setProfileOpen(false)} aria-label="Fechar minha conta" className="grid h-10 w-10 place-items-center rounded-full bg-white/5"><X size={18} /></button>
@@ -4040,35 +4040,35 @@ export default function Home() {
               <p className="text-sm leading-6 text-white/60">Informe seu nome e escolha apenas um contato: WhatsApp ou e-mail. Ele será usado para reconhecer seu cadastro e aplicar o desconto de R$ 10 na primeira compra elegível.</p>
               <div className="mt-5 grid gap-3">
                 <label className="text-xs font-bold text-white/55">Nome completo
-                  <input value={profileName} onChange={(event) => setProfileName(event.target.value)} autoComplete="name" aria-label="Nome do cliente" className="mt-1.5 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm outline-none focus:border-[#86a51d]" />
+                  <input value={profileName} onChange={(event) => setProfileName(event.target.value)} autoComplete="name" aria-label="Nome do cliente" className="mt-1.5 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm outline-none focus:border-(--shop-olive)" />
                 </label>
                 <div>
                   <div className="mb-2 text-xs font-bold text-white/55">Como prefere se identificar?</div>
                   <div className="grid grid-cols-2 gap-2">
-                    <button type="button" aria-pressed={profileContactMethod === "whatsapp"} onClick={() => { setProfileContactMethod("whatsapp"); setProfileStatus("idle"); }} className={`min-h-11 rounded-xl border px-3 text-sm font-bold transition ${profileContactMethod === "whatsapp" ? "border-[#86a51d] bg-[#86a51d]/15 text-[#b6d76a]" : "border-white/10 bg-white/5 text-white/60"}`}>WhatsApp</button>
-                    <button type="button" aria-pressed={profileContactMethod === "email"} onClick={() => { setProfileContactMethod("email"); setProfileStatus("idle"); }} className={`min-h-11 rounded-xl border px-3 text-sm font-bold transition ${profileContactMethod === "email" ? "border-[#86a51d] bg-[#86a51d]/15 text-[#b6d76a]" : "border-white/10 bg-white/5 text-white/60"}`}>E-mail</button>
+                    <button type="button" aria-pressed={profileContactMethod === "whatsapp"} onClick={() => { setProfileContactMethod("whatsapp"); setProfileStatus("idle"); }} className={`min-h-11 rounded-xl border px-3 text-sm font-bold transition ${profileContactMethod === "whatsapp" ? "border-(--shop-olive) bg-(--shop-olive)/15 text-(--shop-leaf)" : "border-white/10 bg-white/5 text-white/60"}`}>WhatsApp</button>
+                    <button type="button" aria-pressed={profileContactMethod === "email"} onClick={() => { setProfileContactMethod("email"); setProfileStatus("idle"); }} className={`min-h-11 rounded-xl border px-3 text-sm font-bold transition ${profileContactMethod === "email" ? "border-(--shop-olive) bg-(--shop-olive)/15 text-(--shop-leaf)" : "border-white/10 bg-white/5 text-white/60"}`}>E-mail</button>
                   </div>
                 </div>
                 {profileContactMethod === "whatsapp" ? (
                   <label className="text-xs font-bold text-white/55">WhatsApp
-                    <input value={profilePhone} onChange={(event) => setProfilePhone(event.target.value)} inputMode="tel" autoComplete="tel" aria-label="WhatsApp do cliente" placeholder="(32) 99999-9999" className="mt-1.5 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm outline-none focus:border-[#86a51d]" />
+                    <input value={profilePhone} onChange={(event) => setProfilePhone(event.target.value)} inputMode="tel" autoComplete="tel" aria-label="WhatsApp do cliente" placeholder="(32) 99999-9999" className="mt-1.5 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm outline-none focus:border-(--shop-olive)" />
                   </label>
                 ) : (
                   <label className="text-xs font-bold text-white/55">E-mail
-                    <input type="email" value={profileEmail} onChange={(event) => setProfileEmail(event.target.value)} autoComplete="email" inputMode="email" aria-label="E-mail do cliente" placeholder="voce@exemplo.com" className="mt-1.5 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm outline-none focus:border-[#86a51d]" />
+                    <input type="email" value={profileEmail} onChange={(event) => setProfileEmail(event.target.value)} autoComplete="email" inputMode="email" aria-label="E-mail do cliente" placeholder="voce@exemplo.com" className="mt-1.5 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm outline-none focus:border-(--shop-olive)" />
                   </label>
                 )}
               </div>
 
               {profileStatus === "exists" && (
-                <div className="mt-4 rounded-2xl border border-[#f47b0b]/30 bg-[#17120c] p-4 text-sm leading-6 text-white/70">
-                  {profileContactMethod === "whatsapp" ? <>Este WhatsApp já possui cadastro. Para confirmar que o número é seu e consultar a elegibilidade, envie <strong className="text-white">CLUBE</strong> pelo WhatsApp oficial usando este mesmo número.<a href={whatsappOrder("CLUBE")} target="_blank" rel="noreferrer" className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-[#86a51d] px-4 py-3 text-center font-black text-black">Continuar pelo WhatsApp</a></> : "Este e-mail já possui cadastro na Nutrifit. Use o e-mail cadastrado ao fazer seu pedido ou fale com a equipe para recuperar seu acesso."}
+                <div className="mt-4 rounded-2xl border border-(--shop-orange)/30 bg-(--shop-panel) p-4 text-sm leading-6 text-white/70">
+                  {profileContactMethod === "whatsapp" ? <>Este WhatsApp já possui cadastro. Para confirmar que o número é seu e consultar a elegibilidade, envie <strong className="text-white">CLUBE</strong> pelo WhatsApp oficial usando este mesmo número.<a href={whatsappOrder("CLUBE")} target="_blank" rel="noreferrer" className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-(--shop-leaf) px-4 py-3 text-center font-black text-black">Continuar pelo WhatsApp</a></> : "Este e-mail já possui cadastro na Nutrifit. Use o e-mail cadastrado ao fazer seu pedido ou fale com a equipe para recuperar seu acesso."}
                 </div>
               )}
-              {profileStatus === "error" && <div className="mt-4 rounded-2xl border border-[#f47b0b]/30 bg-[#17120c] p-4 text-sm text-white/65">Não foi possível concluir o cadastro agora. Tente novamente.</div>}
-              {profileStatus === "success" && <div className="mt-4 rounded-2xl border border-[#86a51d]/30 bg-[#86a51d]/10 p-4 text-sm text-[#b6d76a]">Cadastro concluído! Você tem R$ 10 de desconto na sua primeira compra.</div>}
+              {profileStatus === "error" && <div className="mt-4 rounded-2xl border border-(--shop-orange)/30 bg-(--shop-panel) p-4 text-sm text-white/65">Não foi possível concluir o cadastro agora. Tente novamente.</div>}
+              {profileStatus === "success" && <div className="mt-4 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-olive)/10 p-4 text-sm text-(--shop-leaf)">Cadastro concluído! Você tem R$ 10 de desconto na sua primeira compra.</div>}
 
-              <button type="button" onClick={() => void saveProfile()} disabled={preview || profileStatus === "saving" || !profileName.trim() || (profileContactMethod === "whatsapp" ? profilePhone.replace(/\D/g, "").length < 10 : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileEmail.trim()))} aria-busy={profileStatus === "saving"} className="mt-5 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3.5 font-black text-black disabled:opacity-40">
+              <button type="button" onClick={() => void saveProfile()} disabled={preview || profileStatus === "saving" || !profileName.trim() || (profileContactMethod === "whatsapp" ? profilePhone.replace(/\D/g, "").length < 10 : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileEmail.trim()))} aria-busy={profileStatus === "saving"} className="mt-5 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-3.5 font-black text-black disabled:opacity-40">
                 {preview ? "Prévia • cadastro desativado" : profileStatus === "saving" ? <><Loader2 size={17} className="animate-spin" /> Salvando...</> : "Salvar cadastro"}
               </button>
             </div>
@@ -4077,90 +4077,90 @@ export default function Home() {
       )}
 
 
-      <section id="b2b" className="border-t border-white/10 bg-[#0d100b]">
+      <section id="b2b" className="border-t border-white/10 bg-(--shop-panel)">
         <div className="mx-auto grid max-w-7xl gap-5 px-4 py-8 sm:px-6 md:grid-cols-[1.05fr_.95fr] md:items-center md:px-8 md:py-12">
           <div>
-            <p className="text-xs font-black uppercase tracking-[.22em] text-[#f47b0b]">Nutrifit para empresas</p>
+            <p className="text-xs font-black uppercase tracking-[.22em] text-(--shop-apricot)">Nutrifit para empresas</p>
             <h2 className="mt-3 max-w-2xl text-3xl font-black leading-tight sm:text-4xl md:text-5xl">Alimentação prática para sua equipe.</h2>
             <p className="mt-4 max-w-xl text-sm leading-6 text-white/65 sm:text-base">Leve marmitas e opções práticas para a rotina da sua empresa. Conte para a gente o tamanho da equipe e a frequência desejada para avaliarmos uma proposta personalizada.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a href="/b2b" onClick={() => trackClick("b2b_proposal_click", "b2b_section")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f47b0b] px-6 py-3 text-sm font-black text-black transition hover:brightness-110">Solicitar proposta B2B <Building2 size={17} /></a>
-              <a href="#como-pedir" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/15 px-6 py-3 text-sm font-bold text-white/85 transition hover:border-[#86a51d]">Como funciona o pedido</a>
+              <a href="/b2b" onClick={() => trackClick("b2b_proposal_click", "b2b_section")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-(--shop-orange) px-6 py-3 text-sm font-black text-black transition hover:brightness-110">Solicitar proposta B2B <Building2 size={17} /></a>
+              <a href="#como-pedir" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/15 px-6 py-3 text-sm font-bold text-white/85 transition hover:border-(--shop-olive)">Como funciona o pedido</a>
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-white/[.035] p-3.5"><ChefHat className="text-[#86a51d]" size={23} /><h3 className="mt-3 font-black">Opções variadas</h3><p className="mt-2 text-sm leading-5 text-white/55">Consulte as linhas e os pratos disponíveis no cardápio.</p></div>
-            <div className="rounded-2xl border border-white/10 bg-white/[.035] p-5"><ClipboardCheck className="text-[#86a51d]" size={23} /><h3 className="mt-3 font-black">Proposta sob consulta</h3><p className="mt-2 text-sm leading-5 text-white/55">Condições dependem de volume, frequência e logística.</p></div>
-            <div className="rounded-xl border border-white/10 bg-white/[.035] p-3.5 sm:col-span-2"><MessageCircle className="text-[#f47b0b]" size={23} /><h3 className="mt-3 font-black">Atendimento comercial direto</h3><p className="mt-2 text-sm leading-5 text-white/55">Fale pelo WhatsApp e informe nome da empresa, cidade, quantidade estimada de refeições e quando pretende começar.</p></div>
+            <div className="rounded-xl border border-white/10 bg-white/[.035] p-3.5"><ChefHat className="text-(--shop-leaf)" size={23} /><h3 className="mt-3 font-black">Opções variadas</h3><p className="mt-2 text-sm leading-5 text-white/55">Consulte as linhas e os pratos disponíveis no cardápio.</p></div>
+            <div className="rounded-2xl border border-white/10 bg-white/[.035] p-5"><ClipboardCheck className="text-(--shop-leaf)" size={23} /><h3 className="mt-3 font-black">Proposta sob consulta</h3><p className="mt-2 text-sm leading-5 text-white/55">Condições dependem de volume, frequência e logística.</p></div>
+            <div className="rounded-xl border border-white/10 bg-white/[.035] p-3.5 sm:col-span-2"><MessageCircle className="text-(--shop-apricot)" size={23} /><h3 className="mt-3 font-black">Atendimento comercial direto</h3><p className="mt-2 text-sm leading-5 text-white/55">Fale pelo WhatsApp e informe nome da empresa, cidade, quantidade estimada de refeições e quando pretende começar.</p></div>
           </div>
         </div>
       </section>
 
-      <section id="entrega" className="border-t border-white/10 bg-[#080a07]">
+      <section id="entrega" className="border-t border-white/10 bg-(--shop-base)">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 md:px-8">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-black uppercase tracking-[.18em] text-[#86a51d]">Entrega e retirada</p>
+            <p className="text-xs font-black uppercase tracking-[.18em] text-(--shop-leaf)">Entrega e retirada</p>
             <p className="mt-1 text-sm text-white/75">Taxas cadastradas por região: Zona 1 R$ 5,00 • Zona 2 R$ 7,00 • Zona 3 R$ 10,00 • Zona 4 R$ 13,00. Frete grátis a partir de 20 itens.</p>
             <p className="mt-1 text-xs leading-5 text-white/50">Pedidos realizados até 00h: entrega no dia seguinte.</p>
             <p className="text-xs leading-5 text-white/50">Entregas todos os dias, a partir das 11h.</p>
             <p className="text-xs leading-5 text-white/50">Pedido mínimo: R$ 50,00 em produtos, sem incluir o frete.</p>
             <p className="mt-2 text-xs leading-5 text-white/65">Retirada: Rua Enéas Mascarenhas, nº 94/304 • Monte Castelo • Juiz de Fora/MG.</p>
           </div>
-          <button type="button" onClick={() => setOrderOpen(true)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[#86a51d]/40 px-4 py-2 text-xs font-black text-[#b6d76a]">Calcular pelo CEP <ArrowRight size={14}/></button>
+          <button type="button" onClick={() => setOrderOpen(true)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-(--shop-olive)/40 px-4 py-2 text-xs font-black text-(--shop-leaf)">Calcular pelo CEP <ArrowRight size={14}/></button>
         </div>
       </section>
 
-      <section id="preparo-conservacao" className="border-t border-white/10 bg-[#080a07]">
+      <section id="preparo-conservacao" className="border-t border-white/10 bg-(--shop-base)">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 md:px-8 md:py-14">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#86a51d]/30 bg-[#86a51d]/10 px-4 py-2 text-xs font-black uppercase tracking-[.16em] text-[#b6d76a]">❄️ Guia Nutrifit • do freezer à mesa</span>
-            <h2 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">Sua rotina mais prática, <span className="text-[#a8c957]">do jeitinho certo! 🥗</span></h2>
+            <span className="inline-flex items-center gap-2 rounded-full border border-(--shop-olive)/30 bg-(--shop-olive)/10 px-4 py-2 text-xs font-black uppercase tracking-[.16em] text-(--shop-leaf)">❄️ Guia Nutrifit • do freezer à mesa</span>
+            <h2 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">Sua rotina mais prática, <span className="text-(--shop-leaf)">do jeitinho certo! 🥗</span></h2>
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Confira dicas para conservar e aquecer suas refeições. Consulte sempre as orientações da etiqueta da sua marmita e respeite a validade indicada.</p>
           </div>
           <div className="mt-7 grid gap-4 lg:grid-cols-2">
-            <details className="group overflow-hidden rounded-3xl border border-white/10 bg-[#141811]">
-              <summary className="flex min-h-[88px] cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-7 [&::-webkit-details-marker]:hidden"><span className="flex min-w-0 items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#86a51d]/15 text-2xl" aria-hidden="true">🔥</span><span><span className="block text-xs font-black uppercase tracking-[.16em] text-[#a8c957]">01 • Na hora de comer</span><span className="mt-1 block text-xl font-black sm:text-2xl">Modo de preparo 🍽️</span></span></span><ChevronDown size={22} className="shrink-0 text-[#a8c957] transition-transform duration-200 group-open:rotate-180"/></summary><div className="border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-7">
+            <details className="group overflow-hidden rounded-3xl border border-white/10 bg-(--shop-panel)">
+              <summary className="flex min-h-[88px] cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-7 [&::-webkit-details-marker]:hidden"><span className="flex min-w-0 items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-(--shop-olive)/15 text-2xl" aria-hidden="true">🔥</span><span><span className="block text-xs font-black uppercase tracking-[.16em] text-(--shop-leaf)">01 • Na hora de comer</span><span className="mt-1 block text-xl font-black sm:text-2xl">Modo de preparo 🍽️</span></span></span><ChevronDown size={22} className="shrink-0 text-(--shop-leaf) transition-transform duration-200 group-open:rotate-180"/></summary><div className="border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-7">
               <p className="mt-4 text-sm leading-6 text-white/65">Retire a refeição do congelador e siga a orientação de descongelamento e aquecimento indicada na embalagem.</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-white/10 bg-black/25 p-4"><img src="/images/microondas-realista.svg" alt="Forno de micro-ondas" className="h-10 w-12 object-contain" /><h4 className="mt-2 font-black">Micro-ondas</h4><p className="mt-1 text-xs leading-5 text-white/60">Use somente recipiente próprio para micro-ondas. Faça a abertura indicada na embalagem, se aplicável, e aqueça conforme as instruções do produto.</p></div>
                 <div className="rounded-2xl border border-white/10 bg-black/25 p-4"><span className="text-2xl" aria-hidden="true">♨️</span><h4 className="mt-2 font-black">Banho-maria</h4><p className="mt-1 text-xs leading-5 text-white/60">Transfira para recipiente adequado, se a embalagem não for própria para esse método, e aqueça até ficar bem quente por completo.</p></div>
               </div>
-              <p className="mt-4 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-xs leading-5 text-[#ffd09e]">⏱️ O tempo de aquecimento varia conforme o peso da marmita, o equipamento e a temperatura inicial. Siga o rótulo do seu produto.</p>
+              <p className="mt-4 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/10 p-3 text-xs leading-5 text-(--shop-apricot)">⏱️ O tempo de aquecimento varia conforme o peso da marmita, o equipamento e a temperatura inicial. Siga o rótulo do seu produto.</p>
             </div></details>
-            <details className="group overflow-hidden rounded-3xl border border-[#4b8dff]/20 bg-[#101725]">
+            <details className="group overflow-hidden rounded-3xl border border-[#4b8dff]/20 bg-(--shop-panel)">
               <summary className="flex min-h-[88px] cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-7 [&::-webkit-details-marker]:hidden"><span className="flex min-w-0 items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#3978ed]/15 text-2xl" aria-hidden="true">🧊</span><span><span className="block text-xs font-black uppercase tracking-[.16em] text-[#8eb6ff]">02 • Para manter a qualidade</span><span className="mt-1 block text-xl font-black sm:text-2xl">Como armazenar ❄️</span></span></span><ChevronDown size={22} className="shrink-0 text-[#8eb6ff] transition-transform duration-200 group-open:rotate-180"/></summary><div className="border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-7">
               <div className="mt-5 space-y-3">
                 <div className="flex gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-4"><span className="text-2xl" aria-hidden="true">🥶</span><div><h4 className="font-black">Mantenha congelada</h4><p className="mt-1 text-xs leading-5 text-white/65">Guarde no freezer assim que receber, mantendo a embalagem bem fechada e identificada.</p></div></div>
                 <div className="flex gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-4"><span className="text-2xl" aria-hidden="true">🏷️</span><div><h4 className="font-black">Confira a etiqueta</h4><p className="mt-1 text-xs leading-5 text-white/65">Observe a data de fabricação, a validade e as orientações específicas do seu pedido.</p></div></div>
                 <div className="flex gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-4"><span className="text-2xl" aria-hidden="true">🚫</span><div><h4 className="font-black">Não recongele</h4><p className="mt-1 text-xs leading-5 text-white/65">Depois de descongelar, não volte a congelar a refeição.</p></div></div>
               </div>
-              <p className="mt-4 rounded-xl border border-[#f47b0b]/30 bg-[#f47b0b]/10 p-3 text-xs leading-5 text-[#ffd09e]">⚠️ Evite deixar a marmita por tempo prolongado em temperatura ambiente. Em caso de dúvida, fale com a Nutrifit antes de consumir.</p>
+              <p className="mt-4 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/10 p-3 text-xs leading-5 text-(--shop-apricot)">⚠️ Evite deixar a marmita por tempo prolongado em temperatura ambiente. Em caso de dúvida, fale com a Nutrifit antes de consumir.</p>
             </div></details>
           </div>
-          <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#86a51d]/25 bg-[#86a51d]/[.07] p-4 text-center sm:flex-row sm:px-6 sm:text-left"><p className="text-sm font-semibold text-white/80">💚 Nutrifit: praticidade para sua rotina, cuidado em cada refeição!</p><a href={whatsappOrder("Olá, Nutrifit! Tenho uma dúvida sobre o preparo ou a conservação das marmitas.")} onClick={() => trackClick("storage_guide_whatsapp", "preparo_conservacao")} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#86a51d] px-5 py-3 text-xs font-black text-black transition hover:brightness-110">Falar com a equipe <MessageCircle size={16}/></a></div>
+          <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl border border-(--shop-olive)/25 bg-(--shop-olive)/[.07] p-4 text-center sm:flex-row sm:px-6 sm:text-left"><p className="text-sm font-semibold text-white/80">💚 Nutrifit: praticidade para sua rotina, cuidado em cada refeição!</p><a href={whatsappOrder("Olá, Nutrifit! Tenho uma dúvida sobre o preparo ou a conservação das marmitas.")} onClick={() => trackClick("storage_guide_whatsapp", "preparo_conservacao")} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-(--shop-leaf) px-5 py-3 text-xs font-black text-black transition hover:brightness-110">Falar com a equipe <MessageCircle size={16}/></a></div>
         </div>
       </section>
 
-      <section id="faq" className="border-t border-white/10 bg-[#0d100b]">
+      <section id="faq" className="border-t border-white/10 bg-(--shop-panel)">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 md:px-8 md:py-10">
-          <p className="text-[11px] font-black uppercase tracking-[.18em] text-[#f47b0b] sm:text-xs sm:tracking-[.22em]">Dúvidas frequentes</p><h2 className="mt-2 max-w-full break-words text-2xl font-black leading-tight sm:text-4xl">Antes de fazer seu pedido</h2>
+          <p className="text-[11px] font-black uppercase tracking-[.18em] text-(--shop-apricot) sm:text-xs sm:tracking-[.22em]">Dúvidas frequentes</p><h2 className="mt-2 max-w-full break-words text-2xl font-black leading-tight sm:text-4xl">Antes de fazer seu pedido</h2>
           <div className="mt-5 divide-y divide-white/10 rounded-xl border border-white/10 bg-black/20 px-4 sm:px-5">
-            <details className="group py-3.5"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">Onde encontro as informações nutricionais? <ChevronDown size={18} className="shrink-0 text-[#86a51d] transition group-open:rotate-180" /></summary><p className="mt-2 text-xs leading-5 text-white/60">Abra o prato para consultar a ficha nutricional quando disponível. Os valores apresentados são referências da Nutrifit por porção e podem variar conforme ingredientes e preparo.</p></details>
-            <details className="group py-3.5"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">Quero pedir para uma empresa. Como funciona? <ChevronDown size={18} className="shrink-0 text-[#86a51d] transition group-open:rotate-180" /></summary><p className="mt-2 text-xs leading-5 text-white/60">Acesse a seção Nutrifit para empresas e solicite uma proposta pelo WhatsApp. Informe quantidade estimada, frequência e local de entrega para avaliação comercial.</p></details>
-            <details className="group py-3.5"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">Preciso de ajuda com meu pedido. Com quem falo? <ChevronDown size={18} className="shrink-0 text-[#86a51d] transition group-open:rotate-180" /></summary><p className="mt-2 text-xs leading-5 text-white/60">Use o botão de WhatsApp no site e envie os detalhes do pedido para a equipe poder orientar você.</p></details>
+            <details className="group py-3.5"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">Onde encontro as informações nutricionais? <ChevronDown size={18} className="shrink-0 text-(--shop-leaf) transition group-open:rotate-180" /></summary><p className="mt-2 text-xs leading-5 text-white/60">Abra o prato para consultar a ficha nutricional quando disponível. Os valores apresentados são referências da Nutrifit por porção e podem variar conforme ingredientes e preparo.</p></details>
+            <details className="group py-3.5"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">Quero pedir para uma empresa. Como funciona? <ChevronDown size={18} className="shrink-0 text-(--shop-leaf) transition group-open:rotate-180" /></summary><p className="mt-2 text-xs leading-5 text-white/60">Acesse a seção Nutrifit para empresas e solicite uma proposta pelo WhatsApp. Informe quantidade estimada, frequência e local de entrega para avaliação comercial.</p></details>
+            <details className="group py-3.5"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">Preciso de ajuda com meu pedido. Com quem falo? <ChevronDown size={18} className="shrink-0 text-(--shop-leaf) transition group-open:rotate-180" /></summary><p className="mt-2 text-xs leading-5 text-white/60">Use o botão de WhatsApp no site e envie os detalhes do pedido para a equipe poder orientar você.</p></details>
           </div>
         </div>
       </section>
 
       {!orderOpen && orderCount>0 && !searchOpen && (
-        <div className="hidden sm:block fixed inset-x-0 bottom-0 z-[91] border-t border-[#86a51d]/40 bg-[#080a07]/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
-          <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} className="mx-auto flex min-h-12 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-[#86a51d] px-4 py-2 text-left text-black sm:min-w-[280px]"><ShoppingBag size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
+        <div className="hidden sm:block fixed inset-x-0 bottom-0 z-[91] border-t border-(--shop-olive)/40 bg-(--shop-base)/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
+          <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} className="mx-auto flex min-h-12 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-(--shop-leaf) px-4 py-2 text-left text-black sm:min-w-[280px]"><ShoppingBag size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
         </div>
       )}
       {!orderOpen && (
         <div className={`nf-help fixed right-4 z-[90] flex flex-col items-end sm:bottom-6 sm:right-6 ${orderCount>0?"bottom-24":"bottom-5"}`}>
           {contactMenuOpen && (
-            <div className="mb-3 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-[#10130d]/[.98] p-2.5 shadow-[0_16px_48px_rgba(0,0,0,.6)] backdrop-blur-xl" role="dialog" aria-label="Opções de atendimento">
+            <div className="mb-3 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-(--shop-panel)/[.98] p-2.5 shadow-[0_16px_48px_rgba(0,0,0,.6)] backdrop-blur-xl" role="dialog" aria-label="Opções de atendimento">
               <div className="flex items-center justify-between px-2 pb-2.5 pt-1">
                 <div>
                   <p className="text-sm font-black text-white">Como podemos ajudar?</p>
@@ -4175,28 +4175,28 @@ export default function Home() {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => { trackClick("whatsapp_contact_opened", "floating_menu"); setContactMenuOpen(false); }}
-                className="flex min-h-[58px] items-center gap-3 rounded-xl bg-[#25D366] px-3.5 py-3 text-[#062b16] transition hover:brightness-105"
+                className="flex min-h-[58px] items-center gap-3 rounded-xl bg-(--shop-olive) px-3.5 py-3 text-white transition hover:brightness-105"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-black/10"><MessageCircle size={22} strokeWidth={2.5} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-black">WhatsApp</span>
-                  <span className="mt-0.5 block text-[11px] font-semibold text-[#062b16]/75">Fale diretamente com nossa equipe</span>
+                  <span className="mt-0.5 block text-[11px] font-semibold text-white/75">Fale diretamente com nossa equipe</span>
                 </span>
                 <ArrowRight size={17} />
               </a>
               <a
                 href="/assistente"
                 onClick={() => { trackClick("assistant_open", "floating_menu"); setContactMenuOpen(false); }}
-                className="mt-2 flex min-h-[58px] items-center gap-3 rounded-xl border border-[#f47b0b]/35 bg-[#f47b0b]/10 px-3.5 py-3 text-white transition hover:bg-[#f47b0b]/15"
+                className="mt-2 flex min-h-[58px] items-center gap-3 rounded-xl border border-(--shop-orange)/35 bg-(--shop-orange)/10 px-3.5 py-3 text-white transition hover:bg-(--shop-orange)/15"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#f47b0b]/35 bg-black/35">
-                  <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-8 w-8 object-contain" />
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-(--shop-orange)/35 bg-black/35">
+                  <img src="/images/nf-loja.svg" alt="" className="h-8 w-8 object-contain" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-black">Assistente Nutrifit</span>
                   <span className="mt-0.5 block text-[11px] font-semibold text-white/55">Tire dúvidas pelo atendimento virtual</span>
                 </span>
-                <ArrowRight size={17} className="text-[#f47b0b]" />
+                <ArrowRight size={17} className="text-(--shop-apricot)" />
               </a>
             </div>
           )}
@@ -4206,42 +4206,42 @@ export default function Home() {
             aria-label={contactMenuOpen ? "Fechar opções de atendimento" : "Abrir opções de atendimento"}
             aria-expanded={contactMenuOpen}
             aria-haspopup="dialog"
-            className="group hidden sm:inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-[#86a51d]/65 bg-[#080a07]/95 p-1 sm:h-auto sm:w-auto sm:min-h-14 sm:px-3.5 sm:py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-[#f47b0b] hover:brightness-110 active:scale-[.98]"
+            className="group hidden sm:inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-(--shop-olive)/65 bg-(--shop-base)/95 p-1 sm:h-auto sm:w-auto sm:min-h-14 sm:px-3.5 sm:py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-(--shop-orange) hover:brightness-110 active:scale-[.98]"
           >
-            <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#f47b0b]/70 bg-black">
-              <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-8 w-8 object-contain" />
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-black bg-[#86a51d]" aria-hidden="true" />
+            <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-(--shop-orange)/70 bg-black">
+              <img src="/images/nf-loja.svg" alt="" className="h-8 w-8 object-contain" />
+              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-black bg-(--shop-leaf)" aria-hidden="true" />
             </span>
             <span className="hidden pr-1 text-left leading-tight sm:block">
               <span className="block text-sm font-black">Fale com a Nutrifit</span>
               <span className="mt-0.5 block text-[10px] font-bold text-white/55">{contactMenuOpen ? "Escolha uma opção" : "WhatsApp ou assistente"}</span>
             </span>
-            <span className="hidden sm:block">{contactMenuOpen ? <X size={18} className="text-[#f47b0b]" /> : <MessageCircle size={19} className="text-[#86a51d]" />}</span>
+            <span className="hidden sm:block">{contactMenuOpen ? <X size={18} className="text-(--shop-apricot)" /> : <MessageCircle size={19} className="text-(--shop-leaf)" />}</span>
           </button>
         </div>
       )}
 
 
       <CustomerReviews />
-      <footer className="border-t border-white/10 bg-[#171719] text-white">
+      <footer className="border-t border-white/10 bg-(--shop-panel) text-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-8 md:py-12">
           <section className="mb-7" aria-labelledby="nutrifit-categories-heading">
             <h2 id="nutrifit-categories-heading" className="mb-3 text-sm font-black uppercase tracking-[.16em] text-white/55">Explore nosso cardápio</h2>
             <div className="flex flex-wrap gap-2.5">
-              <a href="#cardapio" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🍱</span> Fit 350 g</a>
-              <a href="#performance" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🥘</span> Performance</a>
-              <a href="#tradicional" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🍛</span> Tradicional</a>
-              <a href="#saladas" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🥗</span> Saladas</a>
-              <a href="#sucos" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🧃</span> Sucos</a>
-              <a href="#sanduiches" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🥪</span> Sanduíches</a>
-              <a href="#combos" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🍽️</span> Combos</a>
-              <a href="#b2b" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-[#86a51d]/60"><span aria-hidden="true" className="text-base">🏢</span> Empresas</a>
+              <a href="#cardapio" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🍱</span> Fit 350 g</a>
+              <a href="#performance" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🥘</span> Performance</a>
+              <a href="#tradicional" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🍛</span> Tradicional</a>
+              <a href="#saladas" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🥗</span> Saladas</a>
+              <a href="#sucos" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🧃</span> Sucos</a>
+              <a href="#sanduiches" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🥪</span> Sanduíches</a>
+              <a href="#combos" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🍽️</span> Combos</a>
+              <a href="#b2b" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-semibold text-white/80 transition hover:border-(--shop-olive)/60"><span aria-hidden="true" className="text-base">🏢</span> Empresas</a>
             </div>
           </section>
           <div className="grid gap-7 md:grid-cols-[1.15fr_.85fr] md:gap-12">
             <div>
               <a href="#" className="inline-flex items-center gap-3" aria-label="Nutrifit - início">
-                <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-12 w-12 object-contain" />
+                <img src="/images/nf-loja.svg" alt="" className="h-12 w-12 object-contain" />
                 <span>
                   <span className="block text-2xl font-black tracking-tight">NUTRIFIT</span>
                   <span className="block text-[10px] font-semibold uppercase tracking-[.22em] text-white/45">Marmitas, saladas e sucos</span>
@@ -4249,9 +4249,9 @@ export default function Home() {
               </a>
               <p className="mt-4 max-w-xl text-sm leading-6 text-white/65 sm:text-base">Marmitas fitness saudáveis e saborosas para facilitar sua rotina em Juiz de Fora e região.</p>
               <div className="mt-5 flex flex-wrap gap-3" aria-label="Redes sociais e contato">
-                <a href={whatsapp} onClick={() => trackClick("whatsapp_click", "footer_social")} aria-label="WhatsApp Nutrifit" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[.07] text-white transition hover:bg-[#86a51d] hover:text-black"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.87 9.87 0 0 0-8.45 14.98L2.2 22l5.18-1.36A9.96 9.96 0 1 0 12.04 2Zm0 18.18a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.08.81.82-3-.2-.31a8.18 8.18 0 1 1 6.94 3.82Zm4.5-6.13c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.39.11-.52.11-.11.25-.3.38-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.57-1.37-.78-1.88-.2-.49-.41-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.77 2.7 4.29 3.79.6.26 1.07.42 1.44.54.61.19 1.16.16 1.6.1.49-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.48-.3Z"/></svg></a>
-                <a href={instagram} target="_blank" rel="noreferrer" onClick={() => trackClick("social_click", "footer_instagram")} aria-label="Instagram Nutrifit" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[.07] text-white transition hover:bg-[#86a51d] hover:text-black"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
-                <a href={pinterest} target="_blank" rel="noreferrer" onClick={() => trackClick("social_click", "footer_pinterest")} aria-label="Pinterest Nutrifit" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[.07] text-white transition hover:bg-[#86a51d] hover:text-black"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 4.93 2.98 9.16 7.24 10.99-.03-.84-.01-1.85.21-2.77L9 13.66s-.38-.76-.38-1.88c0-1.76 1.02-3.08 2.29-3.08 1.08 0 1.6.81 1.6 1.78 0 1.08-.69 2.69-1.05 4.18-.3 1.25.63 2.27 1.86 2.27 2.23 0 3.95-2.35 3.95-5.74 0-3-2.15-5.1-5.22-5.1-3.56 0-5.65 2.67-5.65 5.43 0 1.08.42 2.24.94 2.87.1.12.11.23.08.35l-.35 1.43c-.06.23-.18.28-.42.17-1.57-.73-2.55-3.02-2.55-4.86 0-3.96 2.88-7.59 8.3-7.59 4.36 0 7.75 3.11 7.75 7.27 0 4.34-2.74 7.83-6.54 7.83-1.28 0-2.48-.67-2.89-1.46l-.79 3.01c-.29 1.1-1.08 2.47-1.61 3.31A12 12 0 1 0 12 0Z"/></svg></a>
+                <a href={whatsapp} onClick={() => trackClick("whatsapp_click", "footer_social")} aria-label="WhatsApp Nutrifit" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[.07] text-white transition hover:bg-(--shop-leaf) hover:text-black"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.87 9.87 0 0 0-8.45 14.98L2.2 22l5.18-1.36A9.96 9.96 0 1 0 12.04 2Zm0 18.18a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.08.81.82-3-.2-.31a8.18 8.18 0 1 1 6.94 3.82Zm4.5-6.13c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.39.11-.52.11-.11.25-.3.38-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.57-1.37-.78-1.88-.2-.49-.41-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.77 2.7 4.29 3.79.6.26 1.07.42 1.44.54.61.19 1.16.16 1.6.1.49-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.48-.3Z"/></svg></a>
+                <a href={instagram} target="_blank" rel="noreferrer" onClick={() => trackClick("social_click", "footer_instagram")} aria-label="Instagram Nutrifit" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[.07] text-white transition hover:bg-(--shop-leaf) hover:text-black"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
+                <a href={pinterest} target="_blank" rel="noreferrer" onClick={() => trackClick("social_click", "footer_pinterest")} aria-label="Pinterest Nutrifit" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[.07] text-white transition hover:bg-(--shop-leaf) hover:text-black"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 4.93 2.98 9.16 7.24 10.99-.03-.84-.01-1.85.21-2.77L9 13.66s-.38-.76-.38-1.88c0-1.76 1.02-3.08 2.29-3.08 1.08 0 1.6.81 1.6 1.78 0 1.08-.69 2.69-1.05 4.18-.3 1.25.63 2.27 1.86 2.27 2.23 0 3.95-2.35 3.95-5.74 0-3-2.15-5.1-5.22-5.1-3.56 0-5.65 2.67-5.65 5.43 0 1.08.42 2.24.94 2.87.1.12.11.23.08.35l-.35 1.43c-.06.23-.18.28-.42.17-1.57-.73-2.55-3.02-2.55-4.86 0-3.96 2.88-7.59 8.3-7.59 4.36 0 7.75 3.11 7.75 7.27 0 4.34-2.74 7.83-6.54 7.83-1.28 0-2.48-.67-2.89-1.46l-.79 3.01c-.29 1.1-1.08 2.47-1.61 3.31A12 12 0 1 0 12 0Z"/></svg></a>
               </div>
             </div>
             <div className="divide-y divide-white/10 border-y border-white/10">
@@ -4279,7 +4279,7 @@ export default function Home() {
 <div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Visa"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Visa"><text x="4" y="23" fontSize="25" fontWeight="900" fontStyle="italic" fill="#1A1F71">VISA</text></svg></div>
 <div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Mastercard"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Mastercard"><circle cx="29" cy="13" r="11" fill="#EB001B"/><circle cx="43" cy="13" r="11" fill="#F79E1B"/><path d="M36 4a11 11 0 0 1 0 18 11 11 0 0 1 0-18" fill="#FF5F00"/><text x="17" y="29" fontSize="6.5" fontWeight="700" fill="#222">mastercard</text></svg></div>
 <div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Elo"><svg viewBox="0 0 70 30" width="70" height="30" role="img" aria-label="Elo"><text x="5" y="22" fontSize="23" fontWeight="900" fontStyle="italic" fill="#111">elo</text><circle cx="51" cy="7" r="3" fill="#F5C400"/><circle cx="57" cy="14" r="3" fill="#00A4E0"/><circle cx="50" cy="21" r="3" fill="#E53238"/></svg></div></div></div><div className="mt-3"><div className="mb-2 flex items-center gap-2"><h3 className="shrink-0 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a4c64a]">Benefícios</h3><div aria-hidden="true" className="h-px flex-1 bg-[#86a51d]/65"/></div><div className="grid grid-cols-4 gap-2 sm:gap-3"><div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Alelo"><span className="rounded-[45%] bg-[#006b54] px-2 py-1 text-sm font-black text-white">alelo</span></div>
-<div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Ticket"><span className="rounded-full bg-[#ed1625] px-2 py-2 text-xs font-black text-white">Ticket</span></div>
+<div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Ticket"><span className="rounded-full bg-[#dc1523] px-2 py-2 text-xs font-black text-white">Ticket</span></div>
 <div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Pluxee"><span className="text-sm font-black tracking-tight text-[#32116b]">pluxee</span></div>
 <div className="flex aspect-[1.72/1] min-w-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#fafafa] p-1.5 shadow-sm sm:p-2 [&>svg]:h-auto [&>svg]:max-h-9 [&>svg]:w-full" aria-label="Sodexo"><span className="text-sm font-black italic text-[#17358c]">sodexo</span></div></div></div><p className="mt-3 text-xs leading-5 text-white/75">Aceitamos Pix, cartões de crédito e débito e benefícios, conforme a modalidade habilitada. Em caso de dúvida, <a href={whatsapp} onClick={()=>trackClick("whatsapp_click","footer_payment")} className="font-bold text-[#f47b0b] hover:underline">fale com nossa equipe.</a></p></div></section>
           <div className="mt-7 border-t border-white/10 pt-5 text-center text-xs leading-6 text-white/55">

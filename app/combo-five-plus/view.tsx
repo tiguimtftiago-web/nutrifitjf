@@ -15,9 +15,9 @@ export default function FiveView() {
   }, []);
   const price=prices[flavor];
   return <div className="mt-6 space-y-4">
-    <label className="block font-bold">Escolha seu suco<select value={flavor} onChange={e=>setFlavor(e.target.value)} className="mt-2 block w-full rounded-xl border border-black/20 bg-white p-3 text-base"><option value="laranja">Laranja</option><option value="abacaxi">Abacaxi com hortelã</option></select></label>
+    <label className="block font-bold">Escolha seu suco<select value={flavor} onChange={e=>setFlavor(e.target.value)} className="mt-2 block w-full rounded-xl border border-black/20 bg-(--shop-base) text-white p-3 text-base"><option value="laranja">Laranja</option><option value="abacaxi">Abacaxi com hortelã</option></select></label>
     <p className="text-3xl font-black">{price ? price.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}) : loading ? "Carregando…" : "Indisponível"}</p>
     <p className="text-sm">Frete calculado pelo CEP, conforme a tabela oficial NutriFit.</p>
-    <button disabled={!price} onClick={()=>window.location.assign("/?five="+flavor)} className="w-full min-h-14 rounded-2xl bg-[#f47b0b] p-3 font-black text-black disabled:opacity-50">Comprar agora</button>
+    <button disabled={!price} onClick={()=>window.location.assign("/?five="+flavor)} className="w-full min-h-14 rounded-2xl bg-(--shop-orange) p-3 font-black text-black disabled:opacity-50">Comprar agora</button>
   </div>;
 }
