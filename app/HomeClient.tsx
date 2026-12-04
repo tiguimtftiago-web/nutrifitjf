@@ -3329,7 +3329,6 @@ export default function Home() {
       <Section id="saladas" eyebrow="Frescor, leveza e nutrição" title="Linha Saladas • 350 g" subtitle="Saladas vendidas por unidade • preços atualizados pelo catálogo." products={catalogSalads} featuredNames={[catalogSalads[0]?.name || "", catalogSalads[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
       </div>
 
-      <CustomerReviews />
       <section data-item="Nutrifit Snack Box" data-line="Snack Box" id="snack-box" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-3 sm:px-5 md:px-8">
         <button type="button" aria-label="Montar Snack Box" aria-haspopup="dialog" aria-controls="snack-options"
           className="nf-snack-photo" onClick={()=>snackDialog.current?.showModal()}>
@@ -4203,6 +4202,7 @@ export default function Home() {
       )}
 
 
+      <CustomerReviews />
       <footer className="border-t border-white/10 bg-[#171719] text-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-8 md:py-12">
           <section className="mb-7" aria-labelledby="nutrifit-categories-heading">
