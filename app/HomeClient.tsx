@@ -22,6 +22,10 @@ const categories = [
 function reveal(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
+  if (id === "snack-box") {
+    target.querySelector("dialog")?.showModal();
+    return;
+  }
   if (target instanceof HTMLDetailsElement) target.open = true;
   target.dispatchEvent(new Event("nf:open"));
   requestAnimationFrame(() => {
@@ -2319,6 +2323,7 @@ export default function Home() {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [repeatItems,setRepeatItems]=useState<{name:string;line:string;quantity:number}[]>([]);
   const [repeatNotice,setRepeatNotice]=useState("");
+  const snackDialog = useRef<HTMLDialogElement>(null);
   const [snackSandwich, setSnackSandwich] = useState("Frango com Alface e Tomate");
   const [snackJuice, setSnackJuice] = useState("Suco de Laranja — 300 ml");
   const [snackFruit, setSnackFruit] = useState("Mamão");
@@ -2667,6 +2672,7 @@ export default function Home() {
         !catalogSandwiches.some((item) => item.name === snackSandwich) ||
         !catalogJuices300.some((item) => item.name === snackJuice) ||
         !catalogFruits.some((item) => item.name === snackFruit)) return;
+    snackDialog.current?.close();
     const configuredName = "Nutrifit Snack Box — " + snackSandwich + " — " + snackJuice + " — " + snackFruit;
     commerce("add_to_cart", [{name:catalogSnackBox.name,line:"Snack Box",price:parseMoney(catalogSnackBox.price)}],parseMoney(catalogSnackBox.price));
     setOrderItems((current) => {
@@ -3111,7 +3117,7 @@ export default function Home() {
       const anchor = (e.target as Element).closest('a[href^="#"]');
       if (anchor && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
         const hash = anchor.getAttribute("href")!;
-        if (hash === location.hash) { e.preventDefault(); reveal(hash.slice(1)); }
+        if (hash === "#snack-box" || hash === location.hash) { e.preventDefault(); reveal(hash.slice(1)); }
       }
     }} className={`nf-shop min-h-screen bg-[#080a07] text-white ${orderCount>0?"pb-24 sm:pb-0":""}`}>
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050605]/95 backdrop-blur-xl">
@@ -3324,46 +3330,45 @@ export default function Home() {
       </div>
 
       <CustomerReviews />
-      <section data-item="Nutrifit Snack Box" data-line="Snack Box" id="snack-box" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-5 sm:py-9 md:px-8">
-        <div className="rounded-[1.5rem] border border-[#f47b0b]/35 bg-gradient-to-br from-[#17130d] via-[#0d100c] to-[#10150b] p-4 sm:p-6">
-          <div className="mb-5">
-            <div className="text-xs font-black uppercase tracking-[.2em] text-[#f47b0b]">Monte do seu jeito</div>
-            <h2 className="mt-1.5 text-3xl font-black text-white sm:text-4xl">Nutrifit <span className="text-[#b6d76a]">Snack Box</span></h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/60 sm:text-base">Escolha seu sanduíche natural, seu suco de 300 ml e uma fruta. O combo completo tem preço único.</p>
-          </div>
-          <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(260px,.8fr)] md:items-start">
-            <div className="space-y-4">
+      <section data-item="Nutrifit Snack Box" data-line="Snack Box" id="snack-box" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-3 sm:px-5 md:px-8">
+        <button type="button" aria-label="Montar Snack Box" aria-haspopup="dialog" aria-controls="snack-options"
+          className="nf-snack-photo" onClick={()=>snackDialog.current?.showModal()}>
+          <Image src="/images/sanduiche-frango-nutrifit.jpg" alt="" fill sizes="(max-width: 1280px) 100vw, 1216px" className="object-cover" />
+          <span aria-hidden="true"><Plus size={24}/></span>
+        </button>
+        <dialog ref={snackDialog} id="snack-options" aria-labelledby="snack-title"
+          onClick={e=>{if(e.target===e.currentTarget) e.currentTarget.close()}}>
+          <div className="space-y-4 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="snack-title" className="text-2xl font-black">Monte seu <span className="text-[#bfd967]">Snack Box</span></h2>
+              <button type="button" aria-label="Fechar" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10" onClick={()=>snackDialog.current?.close()}><X size={21}/></button>
+            </div>
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-white">1. Escolha o sanduíche</span>
+                <span className="mb-2 block text-sm font-black text-white">1. Sanduíche</span>
                 <select value={snackSandwich} disabled={catalogProductState.status !== "ready" || !catalogSandwiches.length} onChange={(event) => setSnackSandwich(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
                   {catalogSandwiches.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-white">2. Escolha o suco · 300 ml</span>
+                <span className="mb-2 block text-sm font-black text-white">2. Suco · 300 ml</span>
                 <select value={snackJuice} disabled={catalogProductState.status !== "ready" || !catalogJuices300.length} onChange={(event) => setSnackJuice(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
                   {catalogJuices300.map((item) => <option key={item.name} value={item.name}>{item.name.replace(" — 300 ml", "")}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-white">3. Escolha uma fruta</span>
+                <span className="mb-2 block text-sm font-black text-white">3. Fruta</span>
                 <select value={snackFruit} disabled={catalogProductState.status !== "ready" || !catalogFruits.length} onChange={(event) => setSnackFruit(event.target.value)} className="w-full rounded-xl border border-white/15 bg-[#080a08] px-3 py-3 text-sm font-semibold text-white outline-none focus:border-[#86a51d] disabled:opacity-40">
                   {catalogFruits.map((fruit) => <option key={fruit.name} value={fruit.name}>{fruit.name}</option>)}
                 </select>
-                <span className="mt-1.5 block text-xs text-white/45">Opções aproveitadas do catálogo atual de frutas.</span>
               </label>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#86a51d]/25 bg-black/25 px-4 py-3">
-                <div><div className="text-xs text-white/55">Combo completo</div><div className="text-sm font-bold text-white">Sanduíche + suco + fruta</div></div>
-                <strong className="text-2xl font-black text-[#f47b0b]">{catalogSnackBox?.price || "Preço indisponível"}</strong>
-              </div>
-              <button type="button" disabled={catalogProductState.status !== "ready" || !catalogSnackBox || !catalogSandwiches.length || !catalogJuices300.length || !catalogFruits.length} onClick={addSnackBoxToOrder} className="w-full rounded-full bg-[#f47b0b] px-5 py-3.5 text-sm font-black text-black transition hover:bg-orange-400 active:scale-[.99] disabled:opacity-40">Adicionar Snack Box ao pedido</button>
+            <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-3">
+              <span className="text-sm font-bold">Total do combo</span>
+              <strong className="text-xl font-black text-[#ff932b]">{catalogSnackBox?.price || (catalogProductState.status==="loading" ? "Carregando…" : "Indisponível")}</strong>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/30">
-              <img src="/images/sanduiche-frango-nutrifit.jpg" alt="Apresentação do Snack Box Nutrifit" className="aspect-[4/3] w-full object-cover" loading="lazy" />
-              <div className="p-3 text-xs leading-5 text-white/65">A apresentação inclui sanduíche natural embalado, suco Nutrifit de 300 ml e potinho de fruta com a identidade visual da marca.</div>
-            </div>
+            {catalogProductState.status==="error" && <button type="button" className="w-full underline" onClick={()=>setCatalogRetry(n=>n+1)}>Recarregar opções</button>}
+              <button type="button" disabled={catalogProductState.status !== "ready" || !catalogSnackBox || !catalogSandwiches.length || !catalogJuices300.length || !catalogFruits.length} onClick={addSnackBoxToOrder} className="w-full rounded-full bg-[#f47b0b] px-5 py-3.5 text-sm font-black text-black transition hover:bg-orange-400 active:scale-[.99] disabled:opacity-40">Adicionar ao pedido</button>
           </div>
-        </div>
+        </dialog>
       </section>
 
       <section id="plano-alimentar" aria-label="Atalhos nutricionais" className="border-b border-white/10 bg-[#0b0e09] px-3 py-3 sm:px-5 sm:py-4">

@@ -74,3 +74,14 @@
  .nf-slide-copy{padding-block:56px 72px}
  .nf-slide-copy h1{font-size:clamp(25px,7.6vw,32px);line-height:1.07;color:#ff7915;font-weight:900}
 }
+
+.nf-snack-photo{display:block;position:relative;width:100%;height:clamp(132px,40vw,236px);overflow:hidden;border-radius:20px;background:#141811}
+.nf-snack-photo img{object-position:50% 52%}
+.nf-snack-photo span{display:grid;place-items:center;position:absolute;bottom:12px;right:12px;width:44px;height:44px;border-radius:50%;background:#f47b0b;color:#110e06;box-shadow:0 2px 12px #0005}
+#snack-options{position:fixed;inset:0;width:min(100%,460px);max-width:100%;margin:auto;max-height:94dvh;overscroll-behavior:contain;overflow:auto;background:#10140d;color:white;border:1px solid #ffffff26;border-radius:24px}
+#snack-options::backdrop{background:#000b}
+#snack-options select{min-height:48px;font-size:16px}
+html:has(#snack-options[open]),body:has(#snack-options[open]){overflow:hidden}
+@media(max-width:639px){
+ #snack-options{margin:auto auto 0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+}
