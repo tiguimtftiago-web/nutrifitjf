@@ -2447,6 +2447,26 @@ export default function Home() {
   };
   const [orderOpen, setOrderOpen] = useState(false);
   useEffect(() => { if(!orderOpen || !orderItems.length) setCheckout(false); },[orderOpen, orderItems.length]);
+  const fiveHandled = useRef(false);
+  useEffect(() => {
+    if (!cartHydrated || catalogProductState.status !== "ready" || fiveHandled.current) return;
+    const url = new URL(window.location.href);
+    const flavor = url.searchParams.get("five");
+    if (flavor !== "laranja" && flavor !== "abacaxi") return;
+    const name = "Combo Five Plus — " + (flavor === "laranja" ? "Laranja" : "Abacaxi com Hortelã");
+    const p = catalogProductState.products.find(p => p.name === name && p.line === "FIVE PLUS");
+    if (!p || parseMoney(p.price) <= 0) return;
+    fiveHandled.current = true;
+    url.searchParams.delete("five");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    setOrderItems(current => {
+      const found = current.find(i => i.name === p.name && i.line === p.line);
+      return found ? current.map(i => i === found ? {...i, quantity:i.quantity+1,price:parseMoney(p.price)} : i) : [...current,{name:p.name,line:p.line,weight:p.weight,price:parseMoney(p.price),quantity:1}];
+    });
+    setOrderOpen(true);
+    setCheckout(true);
+    commerce("add_to_cart", [{name:p.name,line:p.line,price:parseMoney(p.price)}],parseMoney(p.price));
+  }, [cartHydrated,catalogProductState.status,catalogProductState.products]);
   const transferHandled=useRef(false);
   useEffect(()=>{if(!cartHydrated||catalogProductState.status!=="ready"||transferHandled.current)return;try{const raw=sessionStorage.getItem("nutrifit360_cart_transfer");if(!raw)return;transferHandled.current=true;const rows=JSON.parse(raw);sessionStorage.removeItem("nutrifit360_cart_transfer");if(!Array.isArray(rows))return;const incoming:OrderItem[]=[];for(const row of rows.slice(0,100)){if(!row||typeof row.id!=="string"||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>100)continue;const p=catalogProductState.products.find(p=>p.id===row.id);if(!p||p.comingSoon||!Number.isFinite(parseMoney(p.price))||parseMoney(p.price)<=0)continue;incoming.push({name:p.name,line:p.line,weight:p.weight,price:parseMoney(p.price),quantity:row.quantity});}if(!incoming.length)return;setOrderItems(current=>{const next=current.map(x=>({...x}));for(const item of incoming){const old=next.find(x=>x.name===item.name&&x.line===item.line);if(old){old.quantity+=item.quantity;old.price=item.price;}else next.push(item);}return next;});setOrderOpen(true);trackClick("cart_open","nutrifit360");}catch{}},[cartHydrated,catalogProductState.status,catalogProductState.products]);
   const [orderCaptureError, setOrderCaptureError] = useState(false);
