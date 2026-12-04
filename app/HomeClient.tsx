@@ -2414,6 +2414,7 @@ export default function Home() {
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      setContactMenuOpen(false);
       setOrderOpen(false);
       setProfileOpen(false);
       setSearchOpen(false);
@@ -3157,14 +3158,20 @@ export default function Home() {
               <span className="hidden xl:inline xl:ml-2 xl:whitespace-nowrap xl:text-xs xl:font-black">Fale conosco</span>
             </a>
 
-            <button type="button" onClick={() => {setOrderOpen(true);trackClick("cart_open","header");}} aria-label="Carrinho" title="Carrinho" className="relative grid h-9 w-8 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
+            <button type="button" onClick={() => {setOrderOpen(true);trackClick("cart_open","header");}} aria-label="Carrinho" title="Carrinho" className="relative hidden sm:grid h-9 w-8 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
               <ShoppingCart size={21} strokeWidth={1.7} />
               {orderCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#f47b0b] px-1 text-[9px] font-black text-white">{orderCount}</span>}
             </button>
             <a href="/area" onClick={()=>trackClick("nutrifit360_header_click","header")} aria-label="Nutrifit 360: aplicativo de treino, nutrição e evolução" className="flex shrink-0 items-center gap-1 rounded-lg border border-[#86a51d]/70 bg-[#151a10] px-1.5 py-1 sm:px-3 sm:py-2"><HeartPulse size={18} className="text-[#a4c64a]"/><span className="leading-tight"><strong className="block text-xs text-white">360<span className="text-[#f47b0b]">°</span></strong><span className="block text-[8px] font-bold text-[#b6d76a] sm:text-xs">Treino &amp; nutrição</span></span></a>
-            <button type="button" onClick={openProfile} aria-label="Minha conta" title="Minha conta" className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-white/75 transition hover:bg-white/10 sm:h-11 sm:w-11"><UserRound size={20} strokeWidth={1.7} /></button>
+            <button type="button" aria-expanded={contactMenuOpen} aria-haspopup="dialog"
+              onClick={()=>{setMenuOpen(false);setContactMenuOpen(open=>!open)}}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white sm:hidden">
+              <MessageCircle aria-hidden size={21} className="text-[#c5df68]"/>
+              <span className="text-[10px] font-bold">Ajuda</span>
+            </button>
+            <button type="button" onClick={()=>{setContactMenuOpen(false);openProfile()}} aria-label="Minha conta" title="Minha conta" className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-white/75 transition hover:bg-white/10 sm:h-11 sm:w-11"><UserRound size={20} strokeWidth={1.7} /></button>
 
-            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu" aria-expanded={menuOpen} title="Menu" className="grid min-w-[38px] place-items-center rounded-xl px-1 py-1 text-white transition hover:bg-white/10 md:h-12 md:w-12 md:rounded-full lg:hidden">
+            <button type="button" onClick={() => {setContactMenuOpen(false);setMenuOpen((open) => !open)}} aria-label="Menu" aria-expanded={menuOpen} title="Menu" className="grid min-w-[38px] place-items-center rounded-xl px-1 py-1 text-white transition hover:bg-white/10 md:h-12 md:w-12 md:rounded-full lg:hidden">
               <Menu size={23} strokeWidth={2.2} aria-hidden="true" />
               <span className="mt-0.5 text-[9px] font-black leading-none text-white/70 sm:text-[10px]">Menu</span>
             </button>
@@ -3249,7 +3256,7 @@ export default function Home() {
         </div>
       </div></section>
       <span role="status" className="sr-only">{orderCount} itens no carrinho</span>
-      {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav className="nf-dock" aria-label="Navegação principal">
+      {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav onClick={()=>setContactMenuOpen(false)} className="nf-dock" aria-label="Navegação principal">
         <a href="#inicio"><House/>Início</a><a href="#categorias"><LayoutGrid/>Cardápio</a>
         <button onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}}><ShoppingCart/>Carrinho {orderCount || ""}</button>
         <a href="#combos"><Boxes/>Combos</a><button onClick={openProfile}><UserRound/>Conta</button>
@@ -4175,7 +4182,7 @@ export default function Home() {
             aria-label={contactMenuOpen ? "Fechar opções de atendimento" : "Abrir opções de atendimento"}
             aria-expanded={contactMenuOpen}
             aria-haspopup="dialog"
-            className="group inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-[#86a51d]/65 bg-[#080a07]/95 p-1 sm:h-auto sm:w-auto sm:min-h-14 sm:px-3.5 sm:py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-[#f47b0b] hover:brightness-110 active:scale-[.98]"
+            className="group hidden sm:inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-[#86a51d]/65 bg-[#080a07]/95 p-1 sm:h-auto sm:w-auto sm:min-h-14 sm:px-3.5 sm:py-2 text-white shadow-[0_10px_35px_rgba(0,0,0,.5)] backdrop-blur-md transition hover:border-[#f47b0b] hover:brightness-110 active:scale-[.98]"
           >
             <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#f47b0b]/70 bg-black">
               <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-8 w-8 object-contain" />
