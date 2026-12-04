@@ -2287,6 +2287,25 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
 
 export default function Home() {
   useStorefront();
+  const [bannerIndex, setBannerIndex] = useState(0);
+  const [bannerPaused,setBannerPaused]=useState(false);
+  const bannerSlides = [
+    { image: "/images/nutrifit-banner-1-fit.png", eyebrow: "Nutrifit • Juiz de Fora", title: "Sua semana resolvida. Sua alimentação em dia.", text: "Escolha suas marmitas favoritas, organize sua rotina e receba em casa em Juiz de Fora.", cta: "Montar meu combo", href: "#combos", source: "banner_cardapio" },
+    { image: "/images/nutrifit-banner-2-tradicional.png", eyebrow: "Linha FIT • 350 g", title: "Comida de verdade para quem quer comer bem.", text: "Opções equilibradas para variar sua rotina sem abrir mão do sabor.", cta: "Conhecer a FIT", href: "#cardapio", source: "banner_fit" },
+    { image: "/images/nutrifit-banner-3-plano.png", eyebrow: "Plano alimentar personalizado", title: "Você traz o plano. A Nutrifit prepara as refeições.", text: "Marmitas personalizadas de acordo com suas metas e orientação nutricional.", cta: "Saiba como funciona", href: "#plano-alimentar", source: "banner_nutricionista", benefits: [
+      { label: "Alimentação planejada", icon: "apple" },
+      { label: "Suporte às suas metas", icon: "dumbbell" },
+      { label: "Mais saúde e resultados", icon: "clipboard" },
+    ] },
+  ] as const;
+  useEffect(() => {
+    if(bannerPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if(!document.hidden) setBannerIndex((current) => (current + 1) % bannerSlides.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [bannerSlides.length,bannerPaused]);
+
   const [checkout,setCheckout] = useState(false);
   const [catalogRetry,setCatalogRetry]=useState(0);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
@@ -3171,14 +3190,40 @@ export default function Home() {
         </div>}
       </header>
 
-      <section id="inicio" className="nf-hero">
-        <Image src="/images/frango-empanado-arroz-com-ervilha-e-cenoura.jpg" alt="Frango empanado assado com arroz, ervilha e cenoura" fill sizes="(max-width:639px) 100vw, 72vw" fetchPriority="high" loading="eager"/>
-        <div className="nf-intro">
-          <h1>Comida de verdade,<em>para todos os</em><em>estilos de vida.</em></h1>
-          <p>Marmitas saudáveis em Juiz de Fora</p>
-          <a href="#categorias" onClick={()=>trackClick("banner_cta_click","experience")}><ShoppingCart size={19}/>Conheça o cardápio <ArrowRight size={18}/></a>
-        </div>
-      </section>
+      <section id="inicio" aria-label="Destaques NutriFit" aria-roledescription="carrossel" className="border-b border-white/10 bg-[#080a07]">
+  <div className="relative min-h-[400px] overflow-hidden sm:min-h-[430px] md:min-h-[500px]">
+    {bannerSlides.map((slide, index) => (
+      <div key={slide.source} className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === bannerIndex ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden={index !== bannerIndex}>
+        <Image src={slide.image} alt="" aria-hidden="true" fill sizes="100vw" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} className="object-cover" style={{ objectPosition: index === 0 ? "72% center" : index === 1 ? "58% center" : "45% center" }} />
+        <a
+          href={slide.href}
+          tabIndex={index === bannerIndex ? 0 : -1}
+          onClick={() => trackClick("banner_cta_click", slide.source)}
+          className="absolute inset-0 z-10 flex items-center bg-[linear-gradient(90deg,#000_0%,#000_38%,rgba(0,0,0,.72)_54%,rgba(0,0,0,.18)_76%,transparent_100%)]"
+          aria-label={slide.title + " " + (index === 1 ? "Ver cardápio FIT" : slide.cta)}
+        >
+          <div className="nf-slide-copy max-w-xl px-5 sm:px-16 md:px-16">
+            <div className="text-xs font-black uppercase tracking-[.2em] text-[#ff5a00]">{slide.eyebrow}</div>
+            <h1 className="mt-3 text-[2rem] font-black leading-[1.05] text-[#ff5a00] sm:text-4xl md:text-5xl">{slide.title}</h1>
+            <div className="mt-4 max-w-lg rounded-xl bg-gradient-to-r from-black/85 via-black/65 to-transparent px-3 py-2"><p className="text-sm leading-6 text-white md:text-base">{slide.text}</p></div>
+            <span className={`mt-6 inline-flex rounded-full px-6 py-3.5 font-black transition ${index === 0 ? "bg-[#f47b0b] text-black" : "border border-white/75 bg-black/20 text-white"}`}>{index === 0 ? "Montar meu combo" : index === 1 ? "Ver cardápio FIT" : slide.cta} <ArrowRight className="ml-2" size={18} /></span>
+          </div>
+        </a>
+      </div>
+    ))}
+    <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
+      {bannerSlides.map((slide, index) => (
+        <button key={slide.source} type="button" onClick={() => setBannerIndex(index)} aria-label={`Ir para banner ${index + 1}`} aria-current={index === bannerIndex ? "true" : undefined} style={{ minHeight: 44, minWidth: 44 }} className="flex h-11 w-11 items-center justify-center bg-transparent p-0">
+          <span aria-hidden="true" className={`block h-2 rounded-full transition-all ${index === bannerIndex ? "w-8 bg-[#86a51d]" : "w-2 bg-white/45"}`} />
+        </button>
+      ))}
+    </div>
+    <button type="button" onClick={()=>setBannerPaused(v=>!v)} aria-label={bannerPaused?"Retomar slides":"Pausar slides"} className="absolute bottom-5 right-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-black/70 text-sm font-bold text-white">{bannerPaused?"▶":"Ⅱ"}</button>
+    <button type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerSlides.length) % bannerSlides.length)} aria-label="Banner anterior" className="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">‹</button>
+    <button type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerSlides.length)} aria-label="Próximo banner" className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-3 text-white backdrop-blur sm:block">›</button>
+  </div>
+</section>
+
       <section className="nf-shelf" aria-label="Cardápio NutriFit"><div>
         <nav id="categorias" aria-label="Categorias do cardápio">
           {categories.map(([name,href,Icon,weight])=><a key={href} href={href}><Icon size={22} aria-hidden/>{name}{weight && <small>{weight}</small>}</a>)}
