@@ -72,3 +72,16 @@
  .nf-shop header nav{gap:12px}
  .nf-shop header nav>a{font-size:12px}
 }
+
+/* Keep the mobile header opaque and the title above both background layers. */
+@media(max-width:639px){
+ .nf-shop>header{
+  background:#050605;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+ }
+ .nf-hero{overflow:hidden}
+ .nf-hero>img{z-index:0}
+ .nf-hero::before{z-index:1;pointer-events:none}
+ .nf-intro{position:relative;z-index:2}
+}
