@@ -99,11 +99,11 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#080a07] px-4 py-10 text-white sm:px-6 sm:py-16">
+    <main className="nf-store min-h-screen bg-(--shop-base) px-4 py-10 text-white sm:px-6 sm:py-16">
       <div className="mx-auto max-w-3xl">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-[#a7b86a] hover:text-white">← Voltar para a Nutrifit</Link>
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-(--shop-leaf) hover:text-white">← Voltar para a Nutrifit</Link>
         <header className="mt-8 border-b border-white/10 pb-7">
-          <p className="text-xs font-black uppercase tracking-[.2em] text-[#ef7d18]">Nutrifit • Juiz de Fora/MG</p>
+          <p className="text-xs font-black uppercase tracking-[.2em] text-(--shop-apricot)">Nutrifit • Juiz de Fora/MG</p>
           <h1 className="mt-3 text-3xl font-black sm:text-4xl">Termos de Uso</h1>
           <p className="mt-3 text-sm leading-6 text-white/55">Condições de navegação, pedidos, pagamentos e entregas.</p>
           <p className="mt-2 text-xs text-white/40">Última atualização: 29 de outubro de 2026</p>
@@ -111,10 +111,10 @@ export default function TermsPage() {
         <div className="divide-y divide-white/10">
           {sections.map((section) => (
             <section key={section.title} className="py-6">
-              <h2 className="text-lg font-black text-[#cbd99a]">{section.title}</h2>
+              <h2 className="text-lg font-black text-(--shop-apricot)">{section.title}</h2>
               <div className="mt-3 space-y-3 text-sm leading-7 text-white/70">
                 {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                {section.title.startsWith("11.") && <p><Link href="/privacidade" className="font-bold text-[#ef7d18] underline underline-offset-4">Leia a Política de Privacidade</Link>.</p>}
+                {section.title.startsWith("11.") && <p><Link href="/privacidade" className="font-bold text-(--shop-apricot) underline underline-offset-4">Leia a Política de Privacidade</Link>.</p>}
               </div>
             </section>
           ))}
@@ -122,7 +122,7 @@ export default function TermsPage() {
         <footer className="mt-8 border-t border-white/10 pt-6 text-xs leading-6 text-white/45">
           <p>Nutrifit • CNPJ 64.776.469/0001-08 • Juiz de Fora/MG</p>
           <p>Contato: NutriFit.cozinhajf@gmail.com • (32) 99803-0038</p>
-          <p className="mt-3"><Link href="/privacidade" className="text-[#a7b86a] underline">Política de Privacidade</Link></p>
+          <p className="mt-3"><Link href="/privacidade" className="text-(--shop-leaf) underline">Política de Privacidade</Link></p>
         </footer>
       </div>
     </main>

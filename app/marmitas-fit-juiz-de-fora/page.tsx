@@ -82,7 +82,7 @@ const structuredData = {
       "@id": siteUrl + "/#restaurant",
       name: "Nutrifit",
       url: siteUrl,
-      logo: siteUrl + "/images/nutrifit-logo-icon.svg",
+      logo: siteUrl + "/images/nf-loja.svg",
       image: siteUrl + "/images/banner-site-1.jpg",
       telephone: "+55 32 99803-0038",
       priceRange: "$$",
@@ -152,19 +152,19 @@ const structuredData = {
 
 export default function LocalSeoPage() {
   return (
-    <main className="min-h-screen bg-[#080a07] text-white">
+    <main className="nf-store min-h-screen bg-(--shop-base) text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
       <section className="mx-auto max-w-5xl px-5 py-14 sm:py-20">
-        <Link href="/" className="text-sm font-black text-[#a7b86a]">
+        <Link href="/" className="text-sm font-black text-(--shop-leaf)">
           ← Voltar para a Nutrifit
         </Link>
 
         <div className="mt-10 max-w-3xl">
-          <p className="text-xs font-black uppercase tracking-[.22em] text-[#ef7d18]">
+          <p className="text-xs font-black uppercase tracking-[.22em] text-(--shop-apricot)">
             Nutrifit • Juiz de Fora/MG
           </p>
           <h1 className="mt-3 text-4xl font-black leading-tight sm:text-6xl">
@@ -203,14 +203,14 @@ export default function LocalSeoPage() {
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             <article className="rounded-2xl border border-white/10 p-4">
-              <h3 className="font-black text-[#a7b86a]">Fit · 350 g</h3>
+              <h3 className="font-black text-(--shop-leaf)">Fit · 350 g</h3>
               <p className="mt-2 text-sm leading-6 text-white/55">
                 Consulte as opções individuais e escolha os pratos disponíveis
                 para sua rotina.
               </p>
             </article>
             <article className="rounded-2xl border border-white/10 p-4">
-              <h3 className="font-black text-[#ef7d18]">Performance · 450 g</h3>
+              <h3 className="font-black text-(--shop-apricot)">Performance · 450 g</h3>
               <p className="mt-2 text-sm leading-6 text-white/55">
                 Compare as opções da linha Performance e confira os ingredientes
                 e valores informados no cardápio.
@@ -231,7 +231,7 @@ export default function LocalSeoPage() {
           </p>
         </section>
 
-        <section className="mt-12 rounded-3xl border border-[#a7b86a]/20 bg-[#a7b86a]/5 p-6 sm:p-8">
+        <section className="mt-12 rounded-3xl border border-(--shop-olive)/20 bg-(--shop-olive)/5 p-6 sm:p-8">
           <h2 className="text-2xl font-black">
             Marmitas saudáveis para sua rotina em Juiz de Fora
           </h2>
@@ -264,7 +264,7 @@ export default function LocalSeoPage() {
         <div className="mt-10 flex flex-wrap gap-3">
           <Link
             href="/#cardapio"
-            className="rounded-full bg-[#a7b86a] px-6 py-3 text-sm font-black text-black"
+            className="rounded-full bg-(--shop-leaf) px-6 py-3 text-sm font-black text-black"
           >
             Ver cardápio
           </Link>
@@ -276,7 +276,7 @@ export default function LocalSeoPage() {
           </Link>
           <a
             href="https://wa.me/5532998030038?text=Ol%C3%A1%20Nutrifit!%20Quero%20conhecer%20as%20marmitas."
-            className="rounded-full border border-[#ef7d18]/50 px-6 py-3 text-sm font-black text-[#ef7d18]"
+            className="rounded-full border border-(--shop-orange)/50 px-6 py-3 text-sm font-black text-(--shop-apricot)"
           >
             Pedir pelo WhatsApp
           </a>
