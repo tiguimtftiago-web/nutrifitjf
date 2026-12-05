@@ -32,6 +32,7 @@ const sections = [
       "Restrições alimentares e alergias, para montar um cardápio adequado e seguro.",
       "Dados de navegação: endereço IP, tipo de navegador, páginas visitadas e cookies.",
       "Mensagens enviadas por WhatsApp, e-mail ou formulários.",
+      "No atendimento a consumidores individuais, podemos tratar nome, telefone, endereço de entrega, dados de pedidos e preferências informadas pelo cliente. Quando integrada à plataforma WhatsApp Business da Meta, a comunicação pode incluir identificadores de contato e mensagem, conteúdo e horários, para atendimento, registro de solicitações e acompanhamento de pedidos. Mensagens promocionais pelo WhatsApp dependem da autorização aplicável e podem ser interrompidas a pedido.",
     ],
   },
   {
@@ -155,7 +156,7 @@ export default function PrivacyPage() {
       <article className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
         <p className="text-xs font-black uppercase tracking-[.22em] text-(--shop-leaf)">Transparência e proteção de dados</p>
         <h1 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">Política de Privacidade</h1>
-        <p className="mt-3 text-sm text-white/50">Nutrifit · Última atualização: 1º de dezembro de 2026</p>
+        <p className="mt-3 text-sm text-white/50">Nutrifit · Última atualização: 4 de dezembro de 2026</p>
         <p className="mt-7 text-base leading-7 text-white/70">
           A Nutrifit respeita a sua privacidade e protege os dados pessoais que trata, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD). Esta política explica quais dados coletamos, para que os usamos, com quem os compartilhamos e quais são os seus direitos.
         </p>
@@ -179,7 +180,7 @@ export default function PrivacyPage() {
         </div>
       </article>
       <footer className="border-t border-white/10 px-5 py-6 text-center text-xs text-white/35">
-        Nutrifit · Juiz de Fora/MG
+        Nutrifit · Juiz de Fora/MG · <Link href="/exclusao-de-dados" className="underline">Solicitar exclusão de dados</Link>
       </footer>
     </main>
   );
