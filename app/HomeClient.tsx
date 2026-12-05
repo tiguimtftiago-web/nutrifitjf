@@ -4286,7 +4286,7 @@ export default function Home() {
             <p>© {new Date().getFullYear()} Nutrifit. Todos os direitos reservados.</p>
             <p className="font-semibold text-white/75">CNPJ: 64.776.469/0001-08</p>
             <p>Juiz de Fora/MG</p>
-            <div className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2"><a href="/privacidade" className="hover:text-white">Política de Privacidade</a><a href="/termos" className="hover:text-white">Termos de Uso</a></div>
+            <div className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2"><a href="/privacidade" className="hover:text-white">Política de Privacidade</a><a href="/termos" className="hover:text-white">Termos de Uso</a><a href="/exclusao-de-dados" className="hover:text-white">Exclusão de Dados</a></div>
             <p className="mt-3">Escolha sua linha • monte seu pedido • receba com praticidade.</p>
           </div>
         </div>
