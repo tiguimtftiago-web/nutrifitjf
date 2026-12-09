@@ -2696,7 +2696,7 @@ export default function Home() {
     document.body.appendChild(flyer);
     const dx=b.left+b.width/2-a.left-a.width/2, dy=b.top+b.height/2-a.top-a.height/2;
     const animation=flyer.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx*.45}px,${dy*.35-45}px) scale(.8)`},{transform:`translate(${dx}px,${dy}px) scale(.15)`,opacity:0}],{duration:600,easing:"ease-in-out"});
-    animation.onfinish=animation.oncancel=()=>flyer.remove();
+    animation.onfinish=()=>{flyer.remove(); const icon=target.querySelector("svg"); icon?.animate([{transform:"scale(1)"},{transform:"scale(1.28)"},{transform:"scale(1)"}],{duration:350});}; animation.oncancel=()=>flyer.remove();
   };
   const addToOrder = (product: Product) => {
     if (catalogProductState.status !== "ready" || product.comingSoon || !Number.isFinite(parseMoney(product.price)) || parseMoney(product.price)<=0) return;
@@ -3308,7 +3308,7 @@ export default function Home() {
       {cartFeedback>0 && !orderOpen && <div role="status" className="pointer-events-none fixed inset-x-3 top-20 z-[120] mx-auto flex max-w-sm items-center gap-2 rounded-xl bg-[#6C722D] px-4 py-3 font-bold text-white shadow-xl"><Check size={20}/> Adicionado ao carrinho!</div>}
       {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav onClick={()=>setContactMenuOpen(false)} className="nf-dock" aria-label="Navegação principal">
         <a href="#inicio"><House/>Início</a><a href="#categorias"><LayoutGrid/>Cardápio</a>
-        <button data-nf-cart-target onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}} style={{color:orderCount?"#FA5A0D":undefined}}><ShoppingCart key={cartFeedback} className={cartFeedback?"nf-cart-pulse":""}/>Carrinho {orderCount || ""}</button>
+        <button data-nf-cart-target onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}} style={{color:"#141414"}}><ShoppingCart key={cartFeedback} className={cartFeedback?"nf-cart-pulse":""}/>Carrinho {orderCount || ""}</button>
         <a href="#combos"><Boxes/>Combos</a><button onClick={openProfile}><UserRound/>Conta</button>
       </nav>}
       <section aria-label="Consulta de entrega por CEP" className="border-b border-white/10 bg-(--shop-panel)">
@@ -4178,7 +4178,7 @@ export default function Home() {
 
       {!orderOpen && orderCount>0 && !searchOpen && (
         <div className="fixed inset-x-0 bottom-16 z-[91] border-t border-(--shop-olive)/40 bg-(--shop-base)/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
-          <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} data-nf-cart-target className="mx-auto flex min-h-12 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-[#FA5A0D] px-4 py-2 text-left text-black sm:min-w-[280px]"><ShoppingBag key={cartFeedback} className={cartFeedback?"nf-cart-pulse":""} size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
+          <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} data-nf-cart-target className="mx-auto flex min-h-11 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-[#FA5A0D] px-3 py-1.5 text-left text-black sm:min-w-[280px]"><ShoppingBag key={cartFeedback} className={cartFeedback?"nf-cart-pulse":""} size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
         </div>
       )}
       {!orderOpen && (
