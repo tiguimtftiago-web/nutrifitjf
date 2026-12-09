@@ -2677,10 +2677,32 @@ export default function Home() {
     setOrderItems(valid);setRepeatNotice(unavailable?"Alguns produtos não estão mais disponíveis. Confira os itens e preços atuais.":"Confira os produtos e preços atuais antes de finalizar.");
     trackClick("repeat_selection","local_device");setOrderOpen(true);
   };
+  const [cartFeedback, setCartFeedback] = useState(0);
+  const cartFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (cartFeedbackTimer.current) clearTimeout(cartFeedbackTimer.current); }, []);
+  const showCartFeedback = (image?: string) => {
+    setCartFeedback(n => n + 1);
+    if (cartFeedbackTimer.current) clearTimeout(cartFeedbackTimer.current);
+    cartFeedbackTimer.current = setTimeout(() => setCartFeedback(0), 1600);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try { navigator.vibrate?.(25); } catch {}
+    const source = document.activeElement;
+    const target = Array.from(document.querySelectorAll<HTMLElement>("[data-nf-cart-target]")).find(el => el.getClientRects().length > 0);
+    if (!image || !(source instanceof HTMLElement) || !target || !Element.prototype.animate) return;
+    const a = source.getBoundingClientRect(), b = target.getBoundingClientRect();
+    const flyer = document.createElement("img");
+    flyer.src = image; flyer.alt = ""; flyer.setAttribute("aria-hidden","true");
+    Object.assign(flyer.style,{position:"fixed",left:a.left+a.width/2-32+"px",top:a.top+a.height/2-32+"px",width:"64px",height:"64px",objectFit:"cover",borderRadius:"14px",zIndex:"2147483647",pointerEvents:"none",boxShadow:"0 4px 20px #0008"});
+    document.body.appendChild(flyer);
+    const dx=b.left+b.width/2-a.left-a.width/2, dy=b.top+b.height/2-a.top-a.height/2;
+    const animation=flyer.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx*.45}px,${dy*.35-45}px) scale(.8)`},{transform:`translate(${dx}px,${dy}px) scale(.15)`,opacity:0}],{duration:600,easing:"ease-in-out"});
+    animation.onfinish=animation.oncancel=()=>flyer.remove();
+  };
   const addToOrder = (product: Product) => {
     if (catalogProductState.status !== "ready" || product.comingSoon || !Number.isFinite(parseMoney(product.price)) || parseMoney(product.price)<=0) return;
     commerce("add_to_cart", [{name:product.name,line:product.line,price:parseMoney(product.price)}], parseMoney(product.price));
     trackClick("add_to_cart",product.line);
+    showCartFeedback(product.image);
     setOrderItems((current) => {
       const found = current.find((item) => item.name === product.name);
       if (found) return current.map((item) => item.name === product.name ? { ...item, price: parseMoney(product.price), quantity: item.quantity + 1 } : item);
@@ -3282,9 +3304,11 @@ export default function Home() {
         </div>
       </div></section>
       <span role="status" className="sr-only">{orderCount} itens no carrinho</span>
+      <style>{`@keyframes nfCartPulse { 0%,100% { transform:scale(1) } 45% { transform:scale(1.28) } } .nf-cart-pulse { animation:nfCartPulse .45s ease-out } @media(prefers-reduced-motion:reduce){.nf-cart-pulse{animation:none}}`}</style>
+      {cartFeedback>0 && !orderOpen && <div role="status" className="pointer-events-none fixed inset-x-3 top-20 z-[120] mx-auto flex max-w-sm items-center gap-2 rounded-xl bg-[#6C722D] px-4 py-3 font-bold text-white shadow-xl"><Check size={20}/> Adicionado ao carrinho!</div>}
       {!orderOpen && !searchOpen && !profileOpen && !menuOpen && !leadPromptOpen && !thankYouOrder && <nav onClick={()=>setContactMenuOpen(false)} className="nf-dock" aria-label="Navegação principal">
         <a href="#inicio"><House/>Início</a><a href="#categorias"><LayoutGrid/>Cardápio</a>
-        <button onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}}><ShoppingCart/>Carrinho {orderCount || ""}</button>
+        <button data-nf-cart-target onClick={()=>{setContactMenuOpen(false);setOrderOpen(true);trackClick("cart_open","mobile")}} style={{color:orderCount?"#FA5A0D":undefined}}><ShoppingCart key={cartFeedback} className={cartFeedback?"nf-cart-pulse":""}/>Carrinho {orderCount || ""}</button>
         <a href="#combos"><Boxes/>Combos</a><button onClick={openProfile}><UserRound/>Conta</button>
       </nav>}
       <section aria-label="Consulta de entrega por CEP" className="border-b border-white/10 bg-(--shop-panel)">
@@ -4153,8 +4177,8 @@ export default function Home() {
       </section>
 
       {!orderOpen && orderCount>0 && !searchOpen && (
-        <div className="hidden sm:block fixed inset-x-0 bottom-0 z-[91] border-t border-(--shop-olive)/40 bg-(--shop-base)/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
-          <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} className="mx-auto flex min-h-12 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-(--shop-leaf) px-4 py-2 text-left text-black sm:min-w-[280px]"><ShoppingBag size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
+        <div className="fixed inset-x-0 bottom-16 z-[91] border-t border-(--shop-olive)/40 bg-(--shop-base)/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:inset-x-auto sm:left-6 sm:bottom-6 sm:rounded-2xl sm:border sm:p-2">
+          <button type="button" onClick={()=>{setOrderOpen(true);setContactMenuOpen(false);trackClick("cart_open","growth_cart_bar");}} data-nf-cart-target className="mx-auto flex min-h-12 w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-[#FA5A0D] px-4 py-2 text-left text-black sm:min-w-[280px]"><ShoppingBag key={cartFeedback} className={cartFeedback?"nf-cart-pulse":""} size={22}/><span className="flex-1"><span className="block text-xs font-bold">{orderCount} {orderCount===1?"item":"itens"} no carrinho</span><strong className="block text-lg">{orderHasUnverifiedPrices?"Conferir valores":money(orderSubtotal)}</strong></span><span className="text-sm font-black">Ver carrinho <ArrowRight size={16} className="inline"/></span></button>
         </div>
       )}
       {!orderOpen && (
