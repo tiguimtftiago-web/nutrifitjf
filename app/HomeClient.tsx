@@ -9,7 +9,7 @@ import Image from "next/image";
 import CustomerReviews from "./components/customer-reviews";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
-import { ArrowRight, Check, MessageCircle, Salad, ChartPie, ShoppingBag, MapPin, Truck, Building2, HelpCircle, Plus, Minus, RotateCcw, Loader2, Search, UserRound, ShoppingCart, ChevronDown, ChevronUp, X, Apple, Dumbbell, ClipboardCheck, ChefHat, Stethoscope, Leaf, HeartPulse, FlaskConical, Menu, Share2 } from "lucide-react";
+import { ArrowRight, Check, MessageCircle, Salad, ChartPie, ShoppingBag, MapPin, Truck, Building2, HelpCircle, Plus, Minus, RotateCcw, Loader2, Search, UserRound, ShoppingCart, ChevronDown, ChevronUp, X, Apple, Dumbbell, ClipboardCheck, ChefHat, Leaf, HeartPulse, FlaskConical, Menu, Share2 } from "lucide-react";
 
 const categories = [
   ["Todos","#destaques",LayoutGrid,""], ["Fit","#cardapio",Leaf,"350 g"],
@@ -3279,6 +3279,21 @@ export default function Home() {
   </div>
 </section>
 
+      <section aria-label="Atendimento nutricional" className="mx-auto max-w-7xl px-3 py-3 sm:px-5">
+        <a href="https://wa.me/5532999925617?text=Ol%C3%A1%2C%20Deuslene%21%20Vim%20pelo%20site%20da%20Nutrifit%20e%20gostaria%20de%20falar%20sobre%20orienta%C3%A7%C3%A3o%20nutricional." onClick={() => trackClick("mobile_nutrition_click", "atendimento_nutricional")} className="flex min-h-[76px] items-center gap-3 rounded-2xl bg-[#FA5A0D] px-3 py-2 text-white shadow-md transition hover:brightness-105 active:scale-[.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-5">
+          <svg aria-hidden="true" viewBox="0 0 88 64" className="h-14 w-[77px] shrink-0 sm:h-16 sm:w-[88px]">
+            <circle cx="44" cy="32" r="27" fill="white"/>
+            <circle cx="44" cy="32" r="21" fill="none" stroke="#6C722D" strokeWidth="2"/>
+            <path d="M43 48C25 44 27 30 30 25C42 27 47 36 43 48ZM43 48C38 31 48 21 61 17C63 35 55 44 43 48Z" fill="#6C722D"/>
+            <path d="M43 48L55 26M43 45L33 32" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+            <path d="M5 9V23Q5 29 11 29Q17 29 17 23V9M11 9V54" stroke="white" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
+            <path d="M82 9Q72 16 72 33H82V54" stroke="white" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <span className="min-w-0 flex-1"><strong className="block text-sm font-black leading-tight sm:text-lg">Fale com nossa nutricionista parceira</strong><span className="mt-1 block text-xs font-semibold sm:text-sm">Deuslene Costa • Atendimento nutricional</span></span>
+          <ChevronRight size={22} className="shrink-0" aria-hidden="true"/>
+        </a>
+      </section>
+
       <section className="nf-shelf" aria-label="Cardápio NutriFit"><div>
         <nav id="categorias" aria-label="Categorias do cardápio">
           {categories.map(([name,href,Icon,weight])=><a key={href} href={href}><Icon size={22} aria-hidden/>{name}{weight && <small>{weight}</small>}</a>)}
@@ -3415,7 +3430,7 @@ export default function Home() {
       </section>
 
       <section id="plano-alimentar" aria-label="Atalhos nutricionais" className="border-b border-white/10 bg-(--shop-panel) px-3 py-3 sm:px-5 sm:py-4">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-2">
           <a href={whatsappOrder(orderPersonalizationEnabled ? "Olá Nutrifit! Tenho meu plano alimentar e quero transformá-lo em um pedido personalizado. Estou ciente do adicional de personalização de " + orderPersonalizationPercent + "% sobre o valor dos produtos. Vou enviar minha dieta para orçamento." : "Olá Nutrifit! Tenho meu plano alimentar e gostaria de consultar a equipe sobre um pedido personalizado.")} onClick={() => trackClick("mobile_nutrition_click", "meu_plano")} className="flex min-h-[116px] flex-col justify-between rounded-2xl border border-(--shop-orange)/60 bg-(--shop-orange)/[.07] p-3 shadow-[0_0_0_1px_rgba(250,90,13,.08)]">
             <div className="flex items-center justify-between gap-2">
               <ClipboardCheck size={22} className="text-(--shop-leaf)" />
@@ -3428,11 +3443,7 @@ export default function Home() {
             </span>
             <span className="text-[10px] font-black text-(--shop-apricot)">Ver como funciona <ArrowRight size={12} className="ml-1 inline" /></span>
           </a>
-          <a href="https://wa.me/5532999925617?text=Ol%C3%A1%2C%20Deuslene%21%20Vim%20pelo%20site%20da%20Nutrifit%20e%20gostaria%20de%20falar%20sobre%20orienta%C3%A7%C3%A3o%20nutricional." onClick={() => trackClick("mobile_nutrition_click", "atendimento_nutricional")} className="flex min-h-[100px] flex-col justify-between rounded-2xl border border-(--shop-orange)/45 bg-(--shop-orange)/[.04] p-3">
-            <Stethoscope size={22} className="text-(--shop-apricot)" />
-            <span><span className="block text-xs font-black">Atendimento nutricional</span><span className="mt-1 block text-[10px] leading-4 text-white/55">Fale com a nutricionista.</span></span>
-            <span className="text-[10px] font-black text-(--shop-apricot)">Falar agora <ArrowRight size={12} className="ml-1 inline" /></span>
-          </a>
+          
         </div>
       </section>
 
