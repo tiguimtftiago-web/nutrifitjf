@@ -1,6 +1,6 @@
 "use client";
 
-import {start,end,financeTotals} from "./metrics";
+import {start,end,financeTotals,cashKind,cashObligations} from "./metrics";
 import { useEffect, useState, type ReactNode } from "react";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://xdllpyqrbofszvallzxf.supabase.co";
@@ -8,7 +8,7 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_
 
 type Product = { id:string; name:string; category:string; line:string|null; size_grams:number|null; price:number; premium_surcharge:number; active:boolean; sku:string|null; description:string|null; image_url:string|null; };
 type ComboPrice = { id:string; name:string; quantity:number; price:number; active:boolean; notes:string|null; };
-type Finance = { id:string; created_at:string; type:string; category:string; description:string; amount:number; payment_method:string|null; status:string; paid_at:string|null; };
+type Finance = { id:string; created_at:string; type:string; category:string; description:string; amount:number; payment_method:string|null; status:string; paid_at:string|null; notes?:string|null; };
 type Delivery = { id:string; order_id?:string|null; created_at:string; customer_name:string|null; whatsapp:string|null; neighborhood:string|null; delivery_date:string|null; delivery_window:string|null; fee:number; status:string; driver_name:string|null; meal_quantity?:number; notes?:string|null; };
 type Production = { id:string; created_at:string; product_id:string|null; recipe_id:string|null; order_id:string|null; quantity:number; produced_at:string; status:string; notes:string|null; stock_consumed:boolean; };
 type CustomerOrder = { id:string; order_code?:string; created_at:string; customer_name:string|null; whatsapp:string|null; items:Array<{name?:string;line?:string;weight?:string;quantity?:number}>; item_count:number; subtotal:number; total:number; status:string; notes:string|null; is_personalized?:boolean; personalization_percent?:number; personalization_amount?:number; };
@@ -857,6 +857,20 @@ export default function Operations({section,token,initialCategory,shortcut}:{sho
     return <div className="space-y-5">
       {error&&<div className="flex items-start justify-between gap-3 rounded-2xl border border-[#ef7d18]/30 bg-[#1b120a] p-4 text-sm text-[#f1b06e]" role="alert"><span>{error}</span><button onClick={()=>setError("")} className="shrink-0 rounded-full bg-white/5 px-3 py-2 text-xs font-black">Fechar</button></div>}
       <Panel title="Financeiro NutriFit">
+        {loaded && <section id="nf360-caixa-e-reembolsos" aria-label="Caixa e reembolsos" className="mb-5 rounded-2xl border border-white/10 bg-[#11150e] p-4 sm:p-5">
+          <h2 className="text-lg font-black">Caixa e reembolsos</h2>
+          <p className="mt-1 text-sm text-white/60">Dinheiro da empresa e dinheiro pessoal, sem compensar um valor com o outro.</p>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="min-w-0 rounded-xl bg-white/5 p-4"><dt className="text-sm text-white/60">Movimento líquido do caixa no período</dt><dd className="mt-2 text-xl font-black">{money(balance)}</dd><p className="mt-1 text-xs text-white/55">Não inclui despesas pagas com dinheiro pessoal. Não é saldo bancário nem contagem física.</p></div>
+            <div className="min-w-0 rounded-xl bg-white/5 p-4"><dt className="text-sm text-white/60">NutriFit deve ao sócio</dt><dd className="mt-2 text-xl font-black text-[#d9e5a5]">{money(obligations.reimburse)}</dd><p className="mt-1 text-xs text-white/55">Compras pessoais registradas menos reembolsos registrados.</p></div>
+            <div className="min-w-0 rounded-xl bg-white/5 p-4"><dt className="text-sm text-white/60">Falta repor no caixa</dt><dd className="mt-2 text-xl font-black text-[#ffb36b]">{money(obligations.replenish)}</dd><p className="mt-1 text-xs text-white/55">Retiradas temporárias menos reposições registradas.</p></div>
+          </dl>
+          <p className="mt-3 text-xs text-white/55">Reembolso e reposição são acumulados, sem filtro de período. {finance.length >= 500 ? "Atenção: só os 500 últimos registros foram carregados; os saldos podem estar incompletos." : "Os valores refletem apenas os lançamentos identificados no sistema."}</p>
+          <details className="mt-4"><summary className="cursor-pointer text-sm font-bold text-[#d9e5a5]">Ver movimentações identificadas</summary>
+            <ul className="mt-2 divide-y divide-white/10">{cashHistory.map(x => <li key={x.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span className="min-w-0 break-words"><b>{cashLabels[cashKind(x)]}</b><span className="block text-xs text-white/55">{new Date(financeDate(x)).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})} · {x.description}</span></span><strong>{money(x.amount)}</strong></li>)}</ul>
+            {cashHistory.length === 0 && <p className="mt-2 text-xs text-white/55">Nenhum lançamento classificado encontrado.</p>}
+          </details>
+        </section>}
         {!loaded?<p role="status">Aguardando dados financeiros.</p>:<section className="nf360-panel"><h2>Fluxo de caixa</h2>
         <dl>{[["Contratado",orderTotal],["Recebido",confirmedReceipts],["A receber lançado",due],["Despesas pagas",paidExpenses],["Saldo do período",balance],["Fretes e logística pagos",logistics],["Insumos pagos",inputs]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{money(Number(v))}</dd></div>)}</dl>
         <small>Fretes e insumos já estão nas despesas. O saldo inclui taxas e estornos. Compras não equivalem ao custo consumido.</small><a href="/admin/custos">Consultar custos de produção e margens por pedido</a></section>}
@@ -897,7 +911,7 @@ export default function Operations({section,token,initialCategory,shortcut}:{sho
           <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151711] p-5 sm:p-6"><div className="text-sm font-bold text-white/55">Recebimentos confirmados</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(confirmedReceipts)}</div><div className="mt-2 text-xs text-white/40">Lançamentos de receita com status pago</div></div>
           <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151711] p-5 sm:p-6"><div className="text-sm font-bold text-white/55">Despesas pagas</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(paidExpenses)}</div><div className="mt-2 text-xs text-white/40">Somente despesas com status pago</div></div>
           <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151711] p-5 sm:p-6"><div className="text-sm font-bold text-white/55">Despesas e taxas lançadas</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(expenses+fees)}</div><div className="mt-2 text-xs text-white/40">Todos os lançamentos não cancelados</div></div>
-          <div className={"min-w-0 rounded-2xl border p-5 sm:p-6 "+(balance<0?"border-[#ef7d18]/30 bg-[#21170f]":"border-white/10 bg-[#151711]")}><div className="text-sm font-bold text-white/55">Saldo de caixa do período</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(balance)}</div><div className="mt-2 text-xs text-white/40">Somente lançamentos financeiros com status pago; não equivale ao saldo bancário</div></div>
+          <div className={"min-w-0 rounded-2xl border p-5 sm:p-6 "+(balance<0?"border-[#ef7d18]/30 bg-[#21170f]":"border-white/10 bg-[#151711]")}><div className="text-sm font-bold text-white/55">Saldo de caixa do período</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(balance)}</div><div className="mt-2 text-xs text-white/40">Lançamentos pagos, excluindo despesas com dinheiro pessoal. Não equivale ao saldo bancário</div></div>
           <div className="min-w-0 rounded-2xl border border-[#b2bf78]/30 bg-[#1a1d12] p-5 sm:p-6"><div className="text-sm font-bold text-[#b2bf78]">Compras recebidas no estoque</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(purchasesTotal)}</div><div className="mt-2 text-xs text-white/50">{purchaseCount} compra(s) registrada(s) no período</div></div>
         </div>
         {confirmedReceipts===0&&paidExpenses>0&&<div role="status" className="rounded-2xl border border-[#ef7d18]/35 bg-[#ef7d18]/[.08] p-4 text-sm leading-6 text-[#f1b06e]"><b>Conferência necessária:</b> não há recebimentos financeiros confirmados neste período, mas há despesas pagas. O resultado dos lançamentos pagos ficará negativo até que as receitas reais sejam registradas; isso não significa, por si só, que a conta bancária esteja negativa.</div>}
