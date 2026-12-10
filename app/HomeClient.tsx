@@ -3435,17 +3435,16 @@ export default function Home() {
 
       <section id="plano-alimentar" aria-label="Atalhos nutricionais" className="border-b border-white/10 bg-(--shop-panel) px-3 py-3 sm:px-5 sm:py-4">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-2">
-          <a href={whatsappOrder(orderPersonalizationEnabled ? "Olá Nutrifit! Tenho meu plano alimentar e quero transformá-lo em um pedido personalizado. Estou ciente do adicional de personalização de " + orderPersonalizationPercent + "% sobre o valor dos produtos. Vou enviar minha dieta para orçamento." : "Olá Nutrifit! Tenho meu plano alimentar e gostaria de consultar a equipe sobre um pedido personalizado.")} onClick={() => trackClick("mobile_nutrition_click", "meu_plano")} className="flex min-h-[116px] flex-col justify-between rounded-2xl border border-(--shop-orange)/60 bg-(--shop-orange)/[.07] p-3 shadow-[0_0_0_1px_rgba(250,90,13,.08)]">
+          <a href={whatsappOrder("Olá, NutriFit! Gostaria de adaptar minhas marmitas. Podem informar as opções e o valor de possíveis adicionais antes de eu confirmar o pedido?")} onClick={() => trackClick("mobile_nutrition_click", "meu_plano")} className="flex min-h-[116px] flex-col justify-between rounded-2xl border border-(--shop-orange)/60 bg-(--shop-orange)/[.07] p-3 shadow-[0_0_0_1px_rgba(250,90,13,.08)]">
             <div className="flex items-center justify-between gap-2">
               <ClipboardCheck size={22} className="text-(--shop-leaf)" />
-              {orderPersonalizationEnabled && <span className="rounded-full border border-(--shop-orange)/50 bg-(--shop-orange)/15 px-2.5 py-1 text-[11px] font-black text-(--shop-apricot)">+{orderPersonalizationPercent}%</span>}
             </div>
             <span>
               <span className="block text-xs font-black">Tenho meu plano</span>
-              <span className="mt-1 block text-[11px] font-black leading-4 text-(--shop-apricot)">{orderPersonalizationEnabled ? `ADICIONAL DE ${orderPersonalizationPercent}% SOBRE O VALOR DOS PRODUTOS` : "Consulte a equipe sobre pedidos personalizados."}</span>
-              <span className="mt-1 block text-[10px] leading-4 text-white/65">{orderPersonalizationEnabled ? "Envie sua dieta para orçamento. Você conhece o adicional antes de iniciar." : "Consulte a equipe sobre a disponibilidade de pedidos personalizados."}</span>
+              <span className="mt-1 block text-[11px] font-black leading-4 text-(--shop-apricot)">Personalize pelo WhatsApp</span>
+              <span className="mt-1 block text-[10px] leading-4 text-white/65">Envie seu plano ou diga o que quer trocar. Se houver adicional, informamos o valor antes de você confirmar.</span>
             </span>
-            <span className="text-[10px] font-black text-(--shop-apricot)">Ver como funciona <ArrowRight size={12} className="ml-1 inline" /></span>
+            <span className="text-[10px] font-black text-(--shop-apricot)">Solicitar orçamento <ArrowRight size={12} className="ml-1 inline" /></span>
           </a>
           
         </div>
