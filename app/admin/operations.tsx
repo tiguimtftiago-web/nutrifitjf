@@ -830,6 +830,13 @@ export default function Operations({section,token,initialCategory,shortcut}:{sho
     const paidRefunds=sum(paidFinance,"estorno");
     // Estornos reduzem o caixa, independentemente do sinal usado no lançamento.
     const balance=financeTotals(paidFinance).cashBalance;
+    const cashLabels = { pessoal: "Pago com dinheiro pessoal", retirada: "Retirada a repor", reposicao: "Reposição de caixa", reembolso: "Reembolso ao sócio", operacao: "Movimentação operacional" };
+    // Obrigações acumuladas não se zeram ao trocar o filtro mensal.
+    const currentTime = Date.now();
+    const asOfToday = finance.filter(x => Date.parse(financeDate(x)) <= currentTime);
+    const obligations = cashObligations(asOfToday);
+    const cashHistory = asOfToday.filter(x => x.status === "pago" && cashKind(x) !== "operacao")
+      .sort((a,b) => Date.parse(financeDate(b)) - Date.parse(financeDate(a))).slice(0, 20);
     const due=sum(finance.filter(x=>inFinancePeriod(x)&&x.status==="pendente"),"receita");
     const logistics=sum(paidFinance.filter(x=>/frete|logística|entrega/i.test(x.category)),"despesa");
     const inputs=sum(paidFinance.filter(x=>/insumo/i.test(x.category)),"despesa");
@@ -914,7 +921,7 @@ export default function Operations({section,token,initialCategory,shortcut}:{sho
           <div className={"min-w-0 rounded-2xl border p-5 sm:p-6 "+(balance<0?"border-[#ef7d18]/30 bg-[#21170f]":"border-white/10 bg-[#151711]")}><div className="text-sm font-bold text-white/55">Saldo de caixa do período</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(balance)}</div><div className="mt-2 text-xs text-white/40">Lançamentos pagos, excluindo despesas com dinheiro pessoal. Não equivale ao saldo bancário</div></div>
           <div className="min-w-0 rounded-2xl border border-[#b2bf78]/30 bg-[#1a1d12] p-5 sm:p-6"><div className="text-sm font-bold text-[#b2bf78]">Compras recebidas no estoque</div><div className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(purchasesTotal)}</div><div className="mt-2 text-xs text-white/50">{purchaseCount} compra(s) registrada(s) no período</div></div>
         </div>
-        {confirmedReceipts===0&&paidExpenses>0&&<div role="status" className="rounded-2xl border border-[#ef7d18]/35 bg-[#ef7d18]/[.08] p-4 text-sm leading-6 text-[#f1b06e]"><b>Conferência necessária:</b> não há recebimentos financeiros confirmados neste período, mas há despesas pagas. O resultado dos lançamentos pagos ficará negativo até que as receitas reais sejam registradas; isso não significa, por si só, que a conta bancária esteja negativa.</div>}
+        {confirmedReceipts===0&&balance<0&&<div role="status" className="rounded-2xl border border-[#ef7d18]/35 bg-[#ef7d18]/[.08] p-4 text-sm leading-6 text-[#f1b06e]"><b>Conferência necessária:</b> não há recebimentos financeiros confirmados neste período, mas há despesas pagas. O resultado dos lançamentos pagos ficará negativo até que as receitas reais sejam registradas; isso não significa, por si só, que a conta bancária esteja negativa.</div>}
         <p className="text-xs leading-5 text-white/40">Os indicadores consideram até 200 pedidos, 500 lançamentos financeiros e 500 compras carregadas. “Pedidos no status pago_recebido” e “Recebimentos confirmados” vêm de fontes diferentes e não devem ser somados; o valor de um pedido não comprova, por si só, o recebimento.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/10 bg-white/[.03] p-4"><div className="text-sm font-bold text-white/60">Contas pendentes lançadas</div><div className="mt-2 text-2xl font-black">{money(pending)}</div><div className="mt-1 text-xs text-white/40">Baseado no status dos lançamentos financeiros</div></div>
