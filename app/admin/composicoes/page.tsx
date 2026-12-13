@@ -108,7 +108,7 @@ export default function ComposicoesPage(){
     <div className="mx-auto max-w-5xl">
       <Link href="/admin" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#b4c276]"><ArrowLeft size={16}/> Voltar ao painel</Link>
       <header className="mb-6">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-[#a7b86a]"><Utensils size={15}/> Nutrifit 360 · Produção</div>
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-[#a7b86a]"><Utensils size={15}/> NGI · Produção</div>
         <h1 className="mt-2 text-3xl font-black">Composições personalizadas</h1>
         <p className="mt-2 max-w-2xl text-sm text-white/55">Monte refeições com preparações e insumos já cadastrados. A composição fica salva para reutilização; o vínculo com um pedido permanece pendente até a validação operacional.</p>
       </header>

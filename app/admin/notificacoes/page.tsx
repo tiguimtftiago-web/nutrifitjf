@@ -44,7 +44,7 @@ export default function AdminNotificationsPage() {
           <div className="flex items-center gap-3">
             <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-10 w-10" />
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#a7b86a]">Nutrifit Admin</div>
+              <div className="text-[10px] font-black uppercase tracking-[.2em] text-[#a7b86a]">NutriFit · NGI</div>
               <h1 className="text-2xl font-black">Teste de notificações</h1>
             </div>
           </div>
