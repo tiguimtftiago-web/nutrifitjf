@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Nutrifit Admin",
-  description: "Painel administrativo Nutrifit",
+  title: "NutriFit Gestão Integrada — NGI",
+  description: "Painel administrativo da NutriFit Gestão Integrada",
   manifest: "/admin-manifest.webmanifest",
   robots: {
     index: false,

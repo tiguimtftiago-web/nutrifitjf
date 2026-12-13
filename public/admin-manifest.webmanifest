@@ -1,7 +1,7 @@
 {
-  "name": "Nutrifit Admin",
-  "short_name": "Nutrifit Admin",
-  "description": "Acesso rápido ao painel administrativo Nutrifit",
+  "name": "NutriFit Gestão Integrada — NGI",
+  "short_name": "NutriFit NGI",
+  "description": "Acesso rápido ao painel NutriFit Gestão Integrada",
   "start_url": "/admin",
   "scope": "/admin",
   "display": "standalone",

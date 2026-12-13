@@ -99,7 +99,7 @@ export default function AdminNotificationTest() {
       <div className="mt-6 rounded-3xl border border-white/10 bg-[#0d110b] p-6 sm:p-8">
         <div className="flex items-center gap-3">
           <img src="/images/nutrifit-logo-icon.svg" alt="" className="h-10 w-10"/>
-          <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-[#a7b86a]">Nutrifit Admin</div><h1 className="text-2xl font-black">Teste de notificações</h1></div>
+          <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-[#a7b86a]">NutriFit · NGI</div><h1 className="text-2xl font-black">Teste de notificações</h1></div>
         </div>
         <p className="mt-5 text-sm leading-6 text-white/55">Teste real do push administrativo. A autorização usa sua conta administrativa e não expõe o segredo interno do servidor.</p>
 

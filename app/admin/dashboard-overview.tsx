@@ -229,7 +229,7 @@ export default function DashboardOverview({orders,deliveries,available,inventory
     </aside>
     <div className="nf-main">
       <header className="nf-header">
-        <div className="nf-heading"><div><div className="nf-eyebrow">CENTRAL DE OPERAÇÕES</div><h1>NutriFit <b>360</b></h1><p>{today.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</p></div></div>
+        <div className="nf-heading"><div><div className="nf-eyebrow">CENTRAL DE OPERAÇÕES</div><h1>NutriFit Gestão Integrada <b>NGI</b></h1><p>{today.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</p></div></div>
         <div className="nf-header-actions">
           <button type="button" className="nf-refresh" onClick={()=>void refreshAll()} disabled={refreshing||loading}><RefreshCw size={16} className={refreshing||loading?"nf-spin":""}/><span>{refreshing||loading?"Atualizando":"Atualizar"}</span></button>
         </div>
