@@ -9,6 +9,7 @@ import "./admin-dashboard.css";
 import "./system.css";
 import Operations from "./operations";
 import DashboardOverview from "./dashboard-overview";
+import InstagramOverview from "./instagram-overview";
 import {
   ArrowLeft, BarChart3, Building2, CalendarClock, LogOut, MessageCircle, RefreshCw, Search,
   ShoppingBag, Users, X, Package, Home, MoreHorizontal, ChevronRight, Wallet, Truck, Factory, Ticket, Bot, Settings
@@ -24,7 +25,7 @@ type Customer = { id:string; created_at:string; name:string; whatsapp:string; em
 type Lead = { id:string; created_at:string; company:string; contact_name:string; whatsapp:string; email:string; estimated_meals:string|null; frequency:string|null; status:string; next_follow_up_at:string|null; proposal_value:number|null; owner_notes:string|null; notes:string|null; };
 type ContactEvent = { id:string; lead_id:string; recipient_email:string; subject:string|null; event_type:string; event_at:string; evidence_note:string|null; };
 type Message = { id:string; created_at:string; from_phone:string|null; display_name:string|null; message_text:string|null; message_type:string|null; processed:boolean; };
-type Section = "resumo"|"pedidos"|"clientes"|"cadastros"|"whatsapp"|"b2b"|"estoque"|"produtos"|"financeiro"|"entregas"|"producao"|"cupons"|"embalagens"|"configuracoes";
+type Section = "resumo"|"pedidos"|"clientes"|"cadastros"|"whatsapp"|"b2b"|"estoque"|"produtos"|"financeiro"|"entregas"|"producao"|"cupons"|"embalagens"|"configuracoes"|"instagram";
 type InventoryItem = { id:string; name:string; category:string; unit:string; current_quantity:number; minimum_quantity:number; average_cost:number; supplier:string|null; active:boolean; notes:string|null; };
 type OrderRequirement = { id:string; order_id:string; recipe_id:string|null; item_id:string; required_quantity:number; finished_quantity:number; consumed_quantity:number; remaining_quantity:number; yield_rate:number; item_name:string; unit:string; current_quantity:number; };
 type OrderInventoryException = { id:string; order_id:string; order_item_snapshot:Record<string,unknown>; issue:string; };
@@ -766,6 +767,7 @@ export default function AdminPage() {
     {id:"embalagens" as Section,label:"Embalagens",Icon:Package},
     {id:"whatsapp" as Section,label:"WhatsApp",Icon:MessageCircle},
     {id:"configuracoes" as Section,label:"Configurações",Icon:Settings},
+    {id:"instagram" as Section,label:"Instagram",Icon:BarChart3},
   ];
 
   return (
@@ -825,6 +827,7 @@ export default function AdminPage() {
             onRefresh={()=>load()}
           />}
 
+          {section==="instagram"&&<InstagramOverview key={token} token={token}/>}
           {section==="configuracoes"&&<Panel title="Configurações"><div className="grid gap-4"><div className="rounded-2xl border border-white/10 bg-white/[.025] p-4"><div className="text-xs text-white/45">Conta administrativa</div><div className="mt-1 break-all text-sm font-bold">{email||"Conta autenticada"}</div></div><div className="rounded-2xl border border-white/10 bg-white/[.025] p-4"><div className="text-sm font-bold">Notificações administrativas</div><p className="mt-1 text-xs text-white/45">{pushStatus==="enabled"?"Notificações ativas neste dispositivo.":pushStatus==="denied"?"Permissão bloqueada pelo navegador.":"Ative alertas de pedidos e estoque neste dispositivo."}</p><button type="button" onClick={()=>void enablePush()} disabled={pushStatus==="enabled"||pushStatus==="loading"||pushStatus==="unsupported"} className="mt-3 min-h-11 rounded-xl bg-[#ef7d18] px-4 text-xs font-black text-black disabled:opacity-50">{pushStatus==="enabled"?"Notificações ativas":pushStatus==="loading"?"Ativando…":"Ativar notificações"}</button></div></div></Panel>}
           {section==="pedidos"&&(
             <Panel title="Pedidos"><button className="nf360-primary" onClick={()=>setDraft(true)}>Novo pedido</button>{!visibleOrders.length&&<p role="status">Nenhum pedido neste filtro.</p>}
@@ -1029,7 +1032,7 @@ export default function AdminPage() {
           <div className="grid grid-cols-2 gap-2">
             
             
-            {[{id:"clientes" as Section,label:"Clientes",Icon:Users},{id:"cadastros" as Section,label:"Novos leads",Icon:Users},{id:"estoque" as Section,label:"Estoque",Icon:Package},{id:"embalagens" as Section,label:"Embalagens",Icon:Package},{id:"financeiro" as Section,label:"Financeiro",Icon:Wallet},{id:"entregas" as Section,label:"Entregas",Icon:Truck},{id:"producao" as Section,label:"Produção",Icon:Factory},{id:"configuracoes" as Section,label:"Configurações",Icon:Settings},{id:"b2b" as Section,label:"B2B",Icon:Building2},{id:"produtos" as Section,label:"Produtos",Icon:ShoppingBag},{id:"cupons" as Section,label:"Cupons",Icon:Ticket}].map(({id,label,Icon})=><button key={id} onClick={()=>{if(id==="pedidos")setOrderStatusFilter("all");navigateSection(id);setMobileMore(false)}} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-3 text-left text-xs font-black"><Icon size={17} className={id==="cadastros"?"text-[#ffb36b]":"text-[#a7b86a]"}/>{label}{id==="cadastros"&&<span className="ml-auto rounded-full bg-[#ef7d18] px-2 py-1 text-[9px] font-black text-black">NOVO</span>}</button>)}
+            {[{id:"clientes" as Section,label:"Clientes",Icon:Users},{id:"cadastros" as Section,label:"Novos leads",Icon:Users},{id:"estoque" as Section,label:"Estoque",Icon:Package},{id:"embalagens" as Section,label:"Embalagens",Icon:Package},{id:"financeiro" as Section,label:"Financeiro",Icon:Wallet},{id:"entregas" as Section,label:"Entregas",Icon:Truck},{id:"producao" as Section,label:"Produção",Icon:Factory},{id:"configuracoes" as Section,label:"Configurações",Icon:Settings},{id:"instagram" as Section,label:"Instagram",Icon:BarChart3},{id:"b2b" as Section,label:"B2B",Icon:Building2},{id:"produtos" as Section,label:"Produtos",Icon:ShoppingBag},{id:"cupons" as Section,label:"Cupons",Icon:Ticket}].map(({id,label,Icon})=><button key={id} onClick={()=>{if(id==="pedidos")setOrderStatusFilter("all");navigateSection(id);setMobileMore(false)}} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-3 text-left text-xs font-black"><Icon size={17} className={id==="cadastros"?"text-[#ffb36b]":"text-[#a7b86a]"}/>{label}{id==="cadastros"&&<span className="ml-auto rounded-full bg-[#ef7d18] px-2 py-1 text-[9px] font-black text-black">NOVO</span>}</button>)}
             <a href="/admin/renovacoes" className="flex items-center gap-3 rounded-2xl border border-[#a7b86a]/25 bg-[#a7b86a]/[.06] p-3 text-left text-xs font-black text-[#d9e5a5]"><CalendarClock size={17}/>Renovação de pedidos</a><a href="/admin/documentos" className="mt-3 flex items-center gap-3 rounded-2xl border border-[#ef7d18]/25 bg-[#ef7d18]/[.06] p-3 text-left text-xs font-black text-[#ffb36b]">📄 Documentos oficiais</a><a href="/admin/inteligencia" className="mt-2 flex items-center gap-3 rounded-2xl border border-[#a7b86a]/25 bg-[#a7b86a]/[.06] p-3 text-left text-xs font-black text-[#d9e5a5]"><Bot size={17}/>Central de Inteligência</a>
           </div>
         </div>
