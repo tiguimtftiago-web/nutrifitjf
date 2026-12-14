@@ -1,6 +1,7 @@
 "use client";
 
 import {Draft,Modal,OrderSummary} from "./order-tools";
+import {deliveryAddressFields, formatDeliveryAddress, printDeliveryAddress, type CustomerDeliveryAddress} from "./customer-delivery-address";
 import {businessDay} from "./metrics";
 import ShippingBoxes from "./shipping-boxes";
 import { useCallback, useEffect, useState, useRef, type FormEvent, type ReactNode } from "react";
@@ -19,7 +20,7 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_
 const FALLBACK_VAPID_PUBLIC_KEY = "BB0vbJzwFpvhg9vRY65tqKh220prqXjozkHCwBXAxesWCJntEJlxmX4QW-m6OAP4bnNcVIbrpJ62v-MawD9rBuc";
 
 type DeliveryRecord = { delivery_window:string|null; driver_name:string|null; id:string; order_id:string|null; customer_name:string|null; delivery_date:string|null; status:string; meal_quantity:number; notes:string|null; created_at:string; };
-type Order = { order_code:string; id:string; customer_profile_id:string|null; created_at:string; customer_name:string|null; whatsapp:string|null; email:string|null; items:unknown; item_count:number; subtotal:number; delivery_fee:number; total:number; cep:string|null; neighborhood:string|null; status:string; };
+type Order = { street?:string; address_number?:string; address_complement?:string; city?:string; state?:string; order_code:string; id:string; customer_profile_id:string|null; created_at:string; customer_name:string|null; whatsapp:string|null; email:string|null; items:unknown; item_count:number; subtotal:number; delivery_fee:number; total:number; cep:string|null; neighborhood:string|null; status:string; };
 type Customer = { id:string; created_at:string; name:string; whatsapp:string; email:string|null; marketing_consent:boolean; coupon_code?:string|null; acquisition_source?:string|null; acquisition_campaign?:string|null; acquisition_medium?:string|null; order_count:number; total_spend:number; };
 type Lead = { id:string; created_at:string; company:string; contact_name:string; whatsapp:string; email:string; estimated_meals:string|null; frequency:string|null; status:string; next_follow_up_at:string|null; proposal_value:number|null; owner_notes:string|null; notes:string|null; };
 type ContactEvent = { id:string; lead_id:string; recipient_email:string; subject:string|null; event_type:string; event_at:string; evidence_note:string|null; };
@@ -173,13 +174,14 @@ export default function AdminPage() {
   }
   const [purchaseAlerts,setPurchaseAlerts] = useState<PurchaseAlert[]>([]);
   const [pushStatus,setPushStatus] = useState<"idle"|"loading"|"enabled"|"denied"|"unsupported">("idle");
+  const [customerAddresses,setCustomerAddresses] = useState<CustomerDeliveryAddress[] | null>(null);
   const [greeting,setGreeting] = useState("Bom dia");
 
   async function load(t=token, background=false) {
     if (!t) return;
     if (!background) { setBusy(true); setError(""); }
     try {
-      const [o,c,m,l,i,a,events,deliveries] = await Promise.all([
+      const [o,c,m,l,i,a,events,deliveries,addresses] = await Promise.all([
         request(`${URL}/rest/v1/customer_orders?select=*&order=created_at.desc&limit=1000`,t),
         request(`${URL}/rest/v1/customer_profiles?select=*&order=created_at.desc&limit=100`,t),
         request(`${URL}/rest/v1/whatsapp_messages?select=id,created_at,from_phone,display_name,message_text,message_type,processed&order=created_at.desc&limit=100`,t),
@@ -188,7 +190,9 @@ export default function AdminPage() {
         request(`${URL}/rest/v1/inventory_purchase_alerts?select=*&limit=500`,t),
         request(`${URL}/rest/v1/b2b_contact_events?select=id,lead_id,recipient_email,subject,event_type,event_at,evidence_note&order=event_at.desc&limit=500`,t),
         request(`${URL}/rest/v1/delivery_orders?select=id,order_id,customer_name,delivery_date,delivery_window,driver_name,status,meal_quantity,notes,created_at&order=delivery_date.desc&limit=1000`,t),
+        request(`${URL}/rest/v1/customer_delivery_addresses?select=${deliveryAddressFields}&limit=1000`,t).catch(()=>null),
       ]);
+      setCustomerAddresses(Array.isArray(addresses) && addresses.length < 1000 ? addresses : null);
       const complete=o.length<1000&&deliveries.length<1000&&i.length<500&&a.length<500;
       setAvailable(complete);
       if(!complete)setError("Consulta parcial. Os indicadores estão suspensos até a conferência.");
@@ -417,6 +421,7 @@ export default function AdminPage() {
     w.document.write("<p style=\"font:16px Arial;padding:24px\">Preparando ficha de produção...</p>");
     const esc=(v:unknown)=>String(v??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]||ch));
     try{
+      const shipping = labels ? "" : await printDeliveryAddress(order, path => request(URL+"/rest/v1/"+path,token));
       let lines:any[]=await request(URL+"/rest/v1/customer_order_meal_lines?select=id,display_name,quantity,portion_total_quantity,portion_unit,validation_status,validation_notes,order_item_snapshot&order_id=eq."+order.id+"&order=created_at.asc",token);
       let components:any[]=[];
       const personalized=Boolean((order as Order & {is_personalized?:boolean}).is_personalized);
@@ -502,7 +507,7 @@ export default function AdminPage() {
       const requirements:OrderRequirement[]=await request(URL+"/rest/v1/order_inventory_requirements?select=item_id,required_quantity,finished_quantity,yield_rate,inventory_items(name,unit)&order_id=eq."+order.id,token).then(rows=>rows.map((r:{inventory_items:{name:string;unit:string}})=>({...r,item_name:r.inventory_items?.name,unit:r.inventory_items?.unit})));
       const weights="<section><h2>Insumos do pedido · rendimentos cadastrados</h2>"+(requirements.length?"<table><thead><tr><th>Insumo</th><th>Cru / necessário</th><th>Pronto</th><th>Conferido</th></tr></thead><tbody>"+requirements.map(r=>"<tr><td>"+esc(r.item_name)+"</td><td>"+(r.required_quantity==null?"Conferir":esc(fmt(Number(r.required_quantity))+" "+r.unit))+"</td><td>"+(r.finished_quantity==null?"Conferir":esc(fmt(Number(r.finished_quantity))+" "+r.unit))+"</td><td>□</td></tr>").join("")+"</tbody></table>":"<p>Sem cálculo vinculado. Validar insumos antes da produção.</p>")+"</section>";
       w.document.open();
-      w.document.write("<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Nutrifit · Ficha de produção</title><style>@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:10.5px Arial,sans-serif;color:#191919;margin:0}.head{display:flex;align-items:center;gap:14px;border-bottom:4px solid #A7B83F;padding:0 0 10px}.logo{width:66px;height:66px;object-fit:contain;flex:0 0 66px}.brand{flex:1}.eyebrow{font-size:9px;font-weight:800;letter-spacing:2px;color:#A7B83F;margin-bottom:4px}.head h1{margin:0 0 4px;font-size:19px;letter-spacing:.4px}.customer{font-size:12px;font-weight:700}.tag{display:inline-block;background:#FF5A00;color:#fff;padding:5px 9px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:1px;margin-top:5px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.meta div{border:1px solid #c9c9c9;border-left:3px solid #A7B83F;padding:7px}.summary{background:#f1f3e5;border:1px solid #A7B83F;border-left:5px solid #A7B83F;padding:8px 10px;font-weight:bold;margin:8px 0 10px}.summary strong{color:#FF5A00}section{border:1px solid #c9c9c9;border-top:3px solid #A7B83F;padding:8px;margin:8px 0;break-inside:avoid}section:nth-of-type(even){border-top-color:#FF5A00}h2{font-size:12.5px;margin:0 0 5px;color:#202020}p{margin:4px 0 6px;line-height:1.35}table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #d0d0d0;padding:4px 5px;text-align:left}th{background:#202020;color:#fff;font-weight:700}tbody tr:nth-child(even){background:#f5f5f1}.note{font-size:9px;color:#555;margin-top:6px}.footer{border-top:2px solid #FF5A00;padding-top:7px;margin-top:10px;font-size:9px;color:#555}.footer b{color:#A7B83F}thead{display:table-header-group}tr{break-inside:avoid}.warning{border-color:#c43b18}.print-action{padding:10px;margin:8px 0}@media print{section{break-inside:auto}h2{break-after:avoid}.print-action{display:none}}</style></head><body><button class=\"print-action\" onclick=\"window.print()\">Imprimir ficha</button><div class=\"head\"><img class=\"logo\" src=\""+window.location.origin+"/images/nutrifit-logo-icon.svg\" alt=\"Nutrifit\"><div class=\"brand\"><div class=\"eyebrow\">NUTRIFIT · PRODUÇÃO INTELIGENTE</div><h1>FICHA DE PRODUÇÃO</h1><div class=\"customer\">"+esc(order.customer_name||"Cliente")+"</div><span class=\"tag\">CONTROLE DE PRODUÇÃO</span></div></div><div class=\"meta\"><div><b>Pedido:</b> "+esc(order.order_code||order.id)+"</div><div><b>Data:</b> "+new Date(order.created_at).toLocaleString("pt-BR")+"</div></div><div class=\"summary\">LOTE: <strong>"+total+"</strong> marmitas · "+fmt(totalGrams)+" g · "+lines.length+" grupos de refeições</div>"+warningBlock+consolidatedBlock+weights+blocks+"<div class=\"footer\"><b>NUTRIFIT</b> · Ficha gerada a partir das composições individuais ou fichas técnicas padrão cadastradas. Pesos de montagem; não representam baixa de matéria-prima. A impressão não altera produção nem estoque.</div><script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>");
+      w.document.write("<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Nutrifit · Ficha de produção</title><style>@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:10.5px Arial,sans-serif;color:#191919;margin:0}.head{display:flex;align-items:center;gap:14px;border-bottom:4px solid #A7B83F;padding:0 0 10px}.logo{width:66px;height:66px;object-fit:contain;flex:0 0 66px}.brand{flex:1}.eyebrow{font-size:9px;font-weight:800;letter-spacing:2px;color:#A7B83F;margin-bottom:4px}.head h1{margin:0 0 4px;font-size:19px;letter-spacing:.4px}.customer{font-size:12px;font-weight:700}.tag{display:inline-block;background:#FF5A00;color:#fff;padding:5px 9px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:1px;margin-top:5px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.meta div{border:1px solid #c9c9c9;border-left:3px solid #A7B83F;padding:7px}.summary{background:#f1f3e5;border:1px solid #A7B83F;border-left:5px solid #A7B83F;padding:8px 10px;font-weight:bold;margin:8px 0 10px}.summary strong{color:#FF5A00}section{border:1px solid #c9c9c9;border-top:3px solid #A7B83F;padding:8px;margin:8px 0;break-inside:avoid}section:nth-of-type(even){border-top-color:#FF5A00}h2{font-size:12.5px;margin:0 0 5px;color:#202020}p{margin:4px 0 6px;line-height:1.35}table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #d0d0d0;padding:4px 5px;text-align:left}th{background:#202020;color:#fff;font-weight:700}tbody tr:nth-child(even){background:#f5f5f1}.note{font-size:9px;color:#555;margin-top:6px}.footer{border-top:2px solid #FF5A00;padding-top:7px;margin-top:10px;font-size:9px;color:#555}.footer b{color:#A7B83F}thead{display:table-header-group}tr{break-inside:avoid}.warning{border-color:#c43b18}.print-action{padding:10px;margin:8px 0}@media print{section{break-inside:auto}h2{break-after:avoid}.print-action{display:none}}</style></head><body><button class=\"print-action\" onclick=\"window.print()\">Imprimir ficha</button><div class=\"head\"><img class=\"logo\" src=\""+window.location.origin+"/images/nutrifit-logo-icon.svg\" alt=\"Nutrifit\"><div class=\"brand\"><div class=\"eyebrow\">NUTRIFIT · PRODUÇÃO INTELIGENTE</div><h1>FICHA DE PRODUÇÃO</h1><div class=\"customer\">"+esc(order.customer_name||"Cliente")+"</div><span class=\"tag\">CONTROLE DE PRODUÇÃO</span></div></div><div class=\"meta\"><div><b>Pedido:</b> "+esc(order.order_code||order.id)+"</div><div><b>Data:</b> "+new Date(order.created_at).toLocaleString("pt-BR")+"</div>"+shipping+"</div><div class=\"summary\">LOTE: <strong>"+total+"</strong> marmitas · "+fmt(totalGrams)+" g · "+lines.length+" grupos de refeições</div>"+warningBlock+consolidatedBlock+weights+blocks+"<div class=\"footer\"><b>NUTRIFIT</b> · Ficha gerada a partir das composições individuais ou fichas técnicas padrão cadastradas. Pesos de montagem; não representam baixa de matéria-prima. A impressão não altera produção nem estoque.</div><script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>");
       w.document.close();setError("");
     }catch(e){w.close();setError(e instanceof Error?e.message:"Não foi possível montar a ficha de produção.");}
   }
@@ -716,6 +721,7 @@ export default function AdminPage() {
   }
 
   const q=search.toLowerCase().trim();
+  const customerAddressLabel=(id:string)=>customerAddresses === null ? "Endereços indisponíveis" : formatDeliveryAddress(customerAddresses.find(address=>address.customer_profile_id===id)) || "Sem endereço cadastrado";
   const filteredCustomers=customers.filter(x=>!q||[x.name,x.whatsapp,x.email||""].join(" ").toLowerCase().includes(q));
   const filteredLeads=leads.filter(x=>!q||[x.company,x.contact_name,x.whatsapp,x.email].join(" ").toLowerCase().includes(q));
   const activeOrderStatuses=["enviado_whatsapp","novo","confirmado","pago_recebido","em_preparo","em_producao","saiu_entrega","em_entrega"];
@@ -888,7 +894,7 @@ export default function AdminPage() {
                 {filteredCustomers.map(c=>(
                   <div key={c.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-4">
                     <div className="font-black">{c.name}</div>
-                    <div className="mt-1 text-xs text-white/40">{c.whatsapp}</div>
+                    <div className="mt-1 text-xs text-white/40">{c.whatsapp}</div><div className="mt-1 text-xs text-white/65">{customerAddressLabel(c.id)}</div>
                     <div className="mt-4 flex justify-between text-xs"><span>{c.order_count} pedidos</span><strong className="text-[#ef7d18]">{money(c.total_spend)}</strong></div>{customerHistory(c)}
                   </div>
                 ))}
@@ -899,7 +905,7 @@ export default function AdminPage() {
                   <tbody>
                     {filteredCustomers.map(c=>(
                       <tr key={c.id} className="border-t border-white/5">
-                        <td className="p-3 font-black">{c.name}{customerHistory(c)}</td><td className="p-3">{c.whatsapp}</td><td className="p-3">{c.email||"—"}</td><td className="p-3">{c.order_count}</td><td className="p-3 font-black text-[#ef7d18]">{money(c.total_spend)}</td>
+                        <td className="p-3 font-black">{c.name}<div className="mt-1 text-xs font-normal text-white/65">{customerAddressLabel(c.id)}</div>{customerHistory(c)}</td><td className="p-3">{c.whatsapp}</td><td className="p-3">{c.email||"—"}</td><td className="p-3">{c.order_count}</td><td className="p-3 font-black text-[#ef7d18]">{money(c.total_spend)}</td>
                       </tr>
                     ))}
                   </tbody>
