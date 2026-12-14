@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {formatDeliveryAddress,printDeliveryAddress} from "./app/admin/customer-delivery-address.ts";
+const record={street:"Rua Fictícia", address_number:"114", neighborhood:"Bairro Teste", city:"Juiz de Fora", state:"MG", cep:"36035790"};
+assert.match(formatDeliveryAddress(record),/114.*CEP 36035-790/);
+assert.doesNotMatch(formatDeliveryAddress({...record,cep:null}),/CEP/);
+const paths=[];
+let block=await printDeliveryAddress({whatsapp:"+55 (32) 99999-0000",street:"Rua Fictícia",address_number:"110"}, async path=>{paths.push(path); return path.startsWith("customer_profiles") ? [{id:"00000000-0000-0000-0000-000000000000"}]:[record];});
+assert.match(paths[0],/eq\.32999990000/);
+assert.match(block,/cadastrado.*114.*diferente do cadastro.*110/);
+block=await printDeliveryAddress({customer_profile_id:"profile",street:"Rua Fictícia",address_number:"114"},async()=>[record]);
+assert.doesNotMatch(block,/diferente do cadastro/);
+block=await printDeliveryAddress({...record,street:"<Texto>"},async()=>[]);
+assert.match(block,/&lt;Texto&gt;/); assert.doesNotMatch(block,/<Texto>/);
+assert.equal(await printDeliveryAddress({},async()=>{throw Error("unexpected read")}),"");
+assert.match(await printDeliveryAddress({...record,customer_profile_id:"profile"},async()=>{throw Error("failed")}),/informado no pedido/);
+assert.equal(await printDeliveryAddress({whatsapp:"32999990000"},async()=>[{id:"a"},{id:"b"}]),"");
+console.log("8 verificações de endereço passaram");
