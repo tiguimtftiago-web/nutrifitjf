@@ -118,7 +118,9 @@ html:has(#snack-options[open]),body:has(#snack-options[open]) {overflow:hidden}
   .nf-store .nf-five {grid-column:span 2}
 }
 @media(max-width:639px) {
-  .nf-shop>header {backdrop-filter:none}
+  .nf-shop>header {backdrop-filter:none;overflow:clip}
+  /* Keep the image and CTA in one stacking context even at the end of the fade. */
+  .nf-shop #inicio>div>div[aria-hidden] {isolation:isolate}
   .nf-shop>header button {min-width:44px}
   .nf-shop>header>div:first-child {padding-inline:10px}
   .nf-shop #inicio>div {min-height:430px}
