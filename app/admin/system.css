@@ -366,3 +366,16 @@ details.nf360-panel {
 .nf-admin-root :is([id="nf360-compra"], [id="nf360-entrada"]) {
   scroll-margin-top: 80px;
 }
+
+/* The order sheet owns the only vertical scroll, including on iPhone. */
+.nf360-dialog:has(> .nf-order-details) {
+  overflow: hidden;
+}
+.nf-order-details {
+  max-height: calc(95dvh - 2px);
+}
+@media (max-width: 800px) {
+  .nf-order-details {
+    max-height: calc(95dvh - env(safe-area-inset-bottom, 0px) - 2px);
+  }
+}
