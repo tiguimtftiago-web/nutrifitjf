@@ -2,6 +2,7 @@
 
 
 import { commerce, preview } from "./storeEvents";
+import { countWeek, GUIDED_COMBO_SIZES, suggestedWeek, WEEK_DAYS, weekIsAvailable, weeklyOptions } from "./weekly-combo";
 import { Pause, Play, ChevronLeft, ChevronRight, House, LayoutGrid, Sandwich, CupSoda, Boxes, Star, Package, CookingPot } from "lucide-react";
 import { activeComboPrices } from "../supabase/functions/_shared/combo-prices";
 import { ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT } from "./components/analytics-consent-keys";
@@ -785,11 +786,14 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
   );
 }
 
-function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, autoScroll = true, productsOverride, complementsOverride, catalogProductsReady, catalogComboPrices, catalogComboReady, deliveryFees, deliveryFeeStatus }: { initialLine?: number; initialQuantity?: number; initialStep?: 1 | 2 | 3 | 4 | 5; autoScroll?: boolean; productsOverride: Product[]; complementsOverride: ComplementOption[]; catalogProductsReady: boolean; catalogComboPrices: CatalogComboPriceMap; catalogComboReady: boolean; deliveryFees: DeliveryFeeRow[]; deliveryFeeStatus: DeliveryFeeState["status"] }) {
+function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, initialWeek, autoScroll = true, productsOverride, complementsOverride, catalogProductsReady, catalogComboPrices, catalogComboReady, deliveryFees, deliveryFeeStatus }: { initialLine?: number; initialQuantity?: number; initialStep?: 1 | 2 | 3 | 4 | 5; initialWeek?: string[]; autoScroll?: boolean; productsOverride: Product[]; complementsOverride: ComplementOption[]; catalogProductsReady: boolean; catalogComboPrices: CatalogComboPriceMap; catalogComboReady: boolean; deliveryFees: DeliveryFeeRow[]; deliveryFeeStatus: DeliveryFeeState["status"] }) {
   const [lineIndex, setLineIndex] = useState(initialLine);
   const [quantity, setQuantity] = useState<number>(initialQuantity);
   const [customQuantity, setCustomQuantity] = useState("31");
-  const [selected, setSelected] = useState<Record<string, number>>({});
+  const [manualSelection, setSelected] = useState<Record<string, number>>({});
+  const [week, setWeek] = useState<string[] | null>(() => initialWeek ? [...initialWeek] : null);
+  const [editingDay, setEditingDay] = useState<number | null>(null);
+  const selected = week ? countWeek(week) : manualSelection;
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [detailQuantity, setDetailQuantity] = useState<number>(1);
   const [deliveryMode, setDeliveryMode] = useState<"delivery" | "pickup">("delivery");
@@ -830,6 +834,8 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
 
   const option = comboOptions[lineIndex];
   const products = productsOverride;
+  const weekReady = !week || (catalogProductsReady && weekIsAvailable(week, products, quantity));
+  const weekAlternatives = week ? weeklyOptions(products) : [];
   const complements = complementsOverride;
   const total = Object.values(selected).reduce((sum, value) => sum + value, 0);
   const catalogPrice = catalogComboPrices[option.line]?.[quantity];
@@ -862,6 +868,8 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   };
 
   const changeLine = (index: number) => {
+    setWeek(null);
+    setEditingDay(null);
     setLineIndex(index);
     setSelected({});
     setQuantity(5);
@@ -872,6 +880,8 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   };
 
   const changeQuantity = (value: number) => {
+    setWeek(null);
+    setEditingDay(null);
     setQuantity(value);
     setSelected({});
     setDelivery(null);
@@ -896,6 +906,8 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   };
 
   const reset = () => {
+    setWeek(null);
+    setEditingDay(null);
     setStep(1);
     setSelected({});
     setCep("");
@@ -975,7 +987,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
 
   const sendOrder = async () => {
     if (preview) return;
-    if (orderSubmitLock.current || !priceReady || total !== quantity || !deliveryReady || !customerReady) return;
+    if (orderSubmitLock.current || !priceReady || !weekReady || total !== quantity || !deliveryReady || !customerReady) return;
     orderSubmitLock.current = true;
     trackClick("combo_order_click", `${option.line}-${quantity}`);
 
@@ -1152,7 +1164,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   const normalizedPhone = customerPhone.replace(/\D/g, "");
   const customerReady = Boolean(customerName.trim() && normalizedPhone.length >= 10);
   const hasPendingComplementPrice = complementItems.some((item) => item.price === null);
-  const canPay = total === quantity && deliveryReady && customerReady && paymentStatus !== "loading";
+  const canPay = priceReady && weekReady && total === quantity && deliveryReady && customerReady && paymentStatus !== "loading";
   const comboRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1278,7 +1290,64 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
         </div>
       )}
 
-      {step === 2 && (
+      {step === 2 && week && (
+        <section className="mt-5 rounded-2xl border border-(--shop-olive)/40 bg-(--shop-panel) p-3 sm:p-5" aria-label="Minha Semana NutriFit">
+          <h4 className="text-xl font-black">{quantity === 5 ? "Sua semana sugerida" : "Sua seleção sugerida"}</h4>
+          <p className="mt-1 text-sm text-white/75">{quantity} marmitas Fit de 350 g. Troque só o que quiser, sem adicional nas opções abaixo.</p>
+          {!weekReady && <p role="alert" className="mt-3 text-sm text-(--shop-apricot)">A seleção mudou no catálogo. Escolha um prato disponível antes de avançar.</p>}
+          {Array.from({ length: Math.ceil(week.length / 5) }, (_, group) => {
+            const start = group * 5;
+            const end = Math.min(start + 5, week.length);
+            const rows = (
+              <ol start={start + 1} className="divide-y divide-white/10">
+                {week.slice(start, end).map((dish, localIndex) => {
+                  const index = start + localIndex;
+                  const label = quantity === 5 ? WEEK_DAYS[index] : null;
+                  const day = label ?? `Marmita ${index + 1}`;
+                  return (
+              <li key={index} className="py-2">
+                <div className="flex min-w-0 items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="block text-xs font-bold text-(--shop-leaf)">{day}</span>
+                    <span className="block break-words text-sm font-bold text-white">{dish}</span>
+                  </div>
+                  <button type="button" onClick={() => setEditingDay(editingDay === index ? null : index)} aria-expanded={editingDay === index} aria-label={quantity === 5 ? `Trocar prato de ${day.toLowerCase()}` : `Trocar marmita ${index + 1}`} className="min-h-11 shrink-0 rounded-xl border border-white/20 px-3 text-sm font-bold text-(--shop-leaf)">Trocar</button>
+                </div>
+                {editingDay === index && <label className="mt-2 block text-sm text-white/75">{quantity === 5 ? `Novo prato de ${day.toLowerCase()}` : `Novo prato da marmita ${index + 1}`}
+                  <select
+                    value={weekAlternatives.some((product) => product.name === week[index]) ? week[index] : ""}
+                    onChange={(event) => {
+                      const name = event.target.value;
+                      if (!weekAlternatives.some((product) => product.name === name)) return;
+                      setWeek((current) => current?.map((dish, slot) => slot === index ? name : dish) ?? null);
+                      setEditingDay(null);
+                    }}
+                    className="mt-1 min-h-11 w-full rounded-xl border border-white/20 bg-(--shop-base) p-2 text-sm text-white">
+                    <option value="" disabled>Escolha um prato</option>
+                    {weekAlternatives.map((product) => <option key={product.name} value={product.name}>{product.name}</option>)}
+                  </select>
+                </label>}
+              </li>
+                  );
+                })}
+              </ol>
+            );
+            return quantity === 5 ? <div key={start} className="mt-3">{rows}</div> : (
+              <details key={start} open={group === 0 ? true : undefined} className="mt-3 rounded-xl border border-white/15 p-2 sm:px-3">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-bold text-(--shop-leaf)">Marmitas {start + 1} a {end}<ChevronDown size={16} aria-hidden="true" /></summary>
+                {rows}
+              </details>
+            );
+          })}
+          <p className="mt-3 text-sm text-white/65">As marmitas vão juntas. {quantity >= DELIVERY_FREE_FROM ? "Frete grátis nas regiões atendidas." : "Frete calculado pelo CEP na etapa de entrega."}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => {setWeek(null); setEditingDay(null); setSelected({});}} className="min-h-11 rounded-xl border border-white/20 px-3 text-sm font-bold">Montar do zero</button>
+            <button type="button" onClick={() => {setEditingDay(null); setStep(3);}} disabled={!priceReady || !weekReady} className="min-h-11 flex-1 rounded-xl bg-(--shop-orange) px-4 text-sm font-black text-black disabled:opacity-40">{quantity === 5 ? "Continuar com minha semana" : "Continuar com meu combo"}</button>
+          </div>
+        </section>
+      )}
+
+      {step === 2 && !week && (
         <div className="mt-6">
           <div className="mb-4">
             <div className="text-xl font-black">2. Monte seus sabores</div>
@@ -2318,7 +2387,7 @@ export default function Home() {
   const [comboOpen, setComboOpen] = useState(false);
   const [comboLineIndex, setComboLineIndex] = useState(0);
   const [topComboOpen, setTopComboOpen] = useState(false);
-  const [featuredCombo, setFeaturedCombo] = useState<{line:number;quantity:number}|null>(null);
+  const [featuredCombo, setFeaturedCombo] = useState<{line:number;quantity:number;week?:string[]}|null>(null);
   const [featuredLine,setFeaturedLine] = useState(0);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [repeatItems,setRepeatItems]=useState<{name:string;line:string;quantity:number}[]>([]);
@@ -3372,17 +3441,17 @@ export default function Home() {
         </div>
         {(catalogComboState.status==="error"||catalogProductState.status==="error")&&<div role="alert" className="mt-3 rounded-xl border border-(--shop-orange)/40 p-3 text-sm text-white/80">Não foi possível carregar o catálogo oficial. <button type="button" onClick={()=>setCatalogRetry(v=>v+1)} className="ml-2 min-h-11 font-black text-(--shop-apricot) underline">Tentar novamente</button></div>}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[5,10,14,20].map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity});window.setTimeout(()=>document.getElementById("growth-combo-builder")?.scrollIntoView({behavior:"smooth",block:"start"}),80);trackClick("combo_builder_start","growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className={`min-w-0 rounded-2xl border p-3 text-left disabled:opacity-50 hover:border-(--shop-olive) ${quantity===20?"border-(--shop-olive) bg-(--shop-olive)/10":"border-white/15 bg-(--shop-panel)"}`}>
-            <span className="block text-[10px] font-bold text-(--shop-leaf)">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Duas refeições por dia • 7 dias":"Frete grátis"}</span>
+          {GUIDED_COMBO_SIZES.map(quantity=>{const price=catalogComboState.prices[comboOptions[featuredLine].line]?.[quantity];const ready=catalogComboState.status==="ready"&&catalogProductState.status==="ready"&&price!==undefined&&catalogProductsByLine[comboOptions[featuredLine].line].length>0;const week=ready&&comboOptions[featuredLine].line==="FIT"?suggestedWeek(catalogFit,quantity):null;return <button key={quantity} type="button" disabled={!ready} onClick={()=>{setFeaturedCombo({line:featuredLine,quantity,week:week??undefined});window.setTimeout(()=>document.getElementById("growth-combo-builder")?.scrollIntoView({behavior:"smooth",block:"start"}),80);trackClick("combo_builder_start",week?"semana_nutrifit_"+quantity:"growth_"+comboOptions[featuredLine].line+"_"+quantity);}} className={`min-w-0 rounded-2xl border p-3 text-left disabled:opacity-50 hover:border-(--shop-olive) ${quantity===20?"border-(--shop-olive) bg-(--shop-olive)/10":"border-white/15 bg-(--shop-panel)"}`}>
+            <span className="block text-[10px] font-bold text-(--shop-leaf)">{week&&quantity===5?"Minha Semana NutriFit":quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Duas refeições por dia • 7 dias":"Frete grátis"}</span>
             <span className="mt-1 block text-lg font-black">{quantity} marmitas</span>
             <span className="mt-2 block text-xl font-black text-(--shop-apricot)">{price!==undefined?money(price):"—"}</span>
             <span className="block text-xs text-white/75">{price!==undefined?money(price/quantity)+" por marmita": "Preço oficial a consultar"}</span>
-            <span className="mt-3 block rounded-lg bg-(--shop-orange) px-2 py-2 text-center text-xs font-black text-black">Escolher sabores</span>
+            <span className="mt-3 block rounded-lg bg-(--shop-orange) px-2 py-2 text-center text-xs font-black text-black">{week?"Ver minha semana":"Escolher sabores"}</span>
           </button>})}
         </div>
         <p className="mt-2 text-xs text-white/60">Valores-base. Pratos premium, personalização e entrega podem alterar o total. Frete grátis a partir de 20 itens.</p>
         <div className="mt-4 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-panel) p-4"><p className="text-xs font-black uppercase tracking-wider text-(--shop-leaf)">Planeje o mês inteiro</p><h3 className="mt-1 text-lg font-black">30 ou 60 refeições</h3><p className="mt-1 text-xs text-white/70">Escolha os sabores e organize sua alimentação com antecedência.</p>{catalogComboState.status==="ready"&&[30,60].map(q=>{const price=catalogComboState.prices["PLANO "+comboOptions[featuredLine].line]?.[q];return price!==undefined?<div key={q} className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>{q} refeições • {comboOptions[featuredLine].line}</span><strong className="text-(--shop-leaf)">{money(price)} • {money(price/q)}/un.</strong></div>:null;})}<a href="#planos-mensais" onClick={()=>trackClick("monthly_plan_click","growth_top")} className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-(--shop-leaf) px-3 py-2 text-sm font-black text-black">Conhecer planos mensais <ArrowRight size={16}/></a></div>
-        {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-(--shop-olive)/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-(--shop-apricot)">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
+        {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-(--shop-olive)/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-(--shop-apricot)">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity+(featuredCombo.week?"-semana":"")} initialWeek={featuredCombo.week} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
       </section>
 
       <Section id="cardapio" eyebrow="Saudável, equilibrada, leve" title="Linha Fit • 350 g" subtitle="Refeições leves e saborosas para organizar sua rotina." products={catalogFit} featuredNames={["Patinho com Abóbora","Frango grelhado com mix de legumes"]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
