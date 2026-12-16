@@ -1,5 +1,7 @@
 export const WEEK_DAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"] as const;
 
+export const GUIDED_COMBO_SIZES = [5, 10, 14, 20] as const;
+
 const WEEK_SUGGESTIONS = [
   "Frango com Purê de Batata Inglesa",
   "Carne Acebolada com Legumes",
@@ -25,11 +27,13 @@ export function weeklyOptions<T extends WeeklyProduct>(products: readonly T[]): 
   return [...new Map(eligible.map((product) => [product.name, product])).values()];
 }
 
-export function suggestedWeek(products: readonly WeeklyProduct[]): string[] | null {
+export function suggestedWeek(products: readonly WeeklyProduct[], quantity: number = WEEK_DAYS.length): string[] | null {
+  if (!GUIDED_COMBO_SIZES.some((size) => size === quantity)) return null;
   const available = weeklyOptions(products).map((p) => p.name);
   const chosen = [...WEEK_SUGGESTIONS.filter((dish) => available.includes(dish)),
-    ...available.filter((dish) => !WEEK_SUGGESTIONS.includes(dish))].slice(0, WEEK_DAYS.length);
-  return chosen.length === WEEK_DAYS.length ? chosen : null;
+    ...available.filter((dish) => !WEEK_SUGGESTIONS.includes(dish))];
+  if (chosen.length < WEEK_DAYS.length) return null;
+  return Array.from({ length: quantity }, (_, index) => chosen[index % chosen.length]);
 }
 
 export function countWeek(week: readonly string[]): Record<string, number> {
@@ -38,7 +42,7 @@ export function countWeek(week: readonly string[]): Record<string, number> {
   return Object.fromEntries(counts);
 }
 
-export function weekIsAvailable(week: readonly string[], products: readonly WeeklyProduct[]): boolean {
+export function weekIsAvailable(week: readonly string[], products: readonly WeeklyProduct[], quantity: number = WEEK_DAYS.length): boolean {
   const available = new Set(weeklyOptions(products).map((product) => product.name));
-  return week.length === WEEK_DAYS.length && week.every((dish) => available.has(dish));
+  return GUIDED_COMBO_SIZES.some((size) => size === quantity) && week.length === quantity && week.every((dish) => available.has(dish));
 }
