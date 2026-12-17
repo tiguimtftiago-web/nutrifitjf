@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import AreaAuthGate from "./area-auth-gate";
+import {hasPersonalScene} from "./profile-scene";
 import WeightTracker from "./weight-tracker";
 import NutritionTracker from "./nutrition-tracker";
 import TrainingTracker from "./training-tracker";
@@ -27,9 +28,26 @@ function DashboardContent(){
  const [visualStatus,setVisualStatus]=useState("");
  const [sceneFailed,setSceneFailed]=useState(false);
  const [avatarFailed,setAvatarFailed]=useState(false);
- const sceneSrc=visual==="male"?"/images/scene-male.webp":visual==="female"?"/images/scene-female.webp":null;
+ const [personalScene,setPersonalScene]=useState(false);
+ const sceneSrc=personalScene?"/images/scene-custom-01.webp":visual==="male"?"/images/scene-male.webp":visual==="female"?"/images/scene-female.webp":null;
+ useEffect(()=>{
+  const controller=new AbortController();
+  async function loadPersonalScene(){
+   try{
+    const session=JSON.parse(localStorage.getItem("nutrifit360.session")||"null");
+    const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if(!url||!key||!session?.access_token||!session?.user?.id)return;
+    const response=await fetch(url+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+session.access_token},cache:"no-store",signal:controller.signal});
+    if(!response.ok)return;
+    const account:unknown=await response.json();
+    if(!controller.signal.aborted)setPersonalScene(hasPersonalScene(account,session.user.id));
+   }catch{/* Keep the default scene if the session cannot be verified. */}
+  }
+  void loadPersonalScene();
+  return ()=>controller.abort();
+ },[]);
  const avatarSrc=visual==="male"?"/images/avatar-male.webp":visual==="female"?"/images/avatar-female.webp":null;
- useEffect(()=>{setSceneFailed(false);setAvatarFailed(false);},[visual]);
+ useEffect(()=>{setSceneFailed(false);setAvatarFailed(false);},[visual,personalScene]);
  async function saveVisual(value:VisualPreference){if(visualBusy)return;setVisualBusy(true);setVisualStatus("");try{const session=JSON.parse(localStorage.getItem("nutrifit360.session")||"null");const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key||!session?.access_token||!session?.user?.id)throw Error("Entre novamente.");const res=await fetch(url+"/rest/v1/nutrifit360_profiles?user_id=eq."+encodeURIComponent(session.user.id),{method:"PATCH",headers:{apikey:key,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({visual_preference:value})});if(!res.ok)throw Error("Não foi possível salvar a preferência.");const rows=await res.json();if(rows.length!==1||rows[0].visual_preference!==value)throw Error("Não foi possível confirmar a atualização.");setVisual(value);setVisualStatus("Preferência salva. Seu visual foi atualizado.");}catch(e){setVisualStatus(e instanceof Error?e.message:"Falha ao salvar.");}finally{setVisualBusy(false);}}
  const [meals,setMeals]=useState<number|null>(null);
  const [days,setDays]=useState<number[]|null>(null);
@@ -64,7 +82,7 @@ function DashboardContent(){
  {tab==="inicio"?<>
  <section className="clay-card nf360-intro"><small>NUTRIFIT 360°</small><h1>Seu treino. Sua alimentação. Sua evolução.</h1><p>Da academia à sua mesa. Tudo conectado.</p><button onClick={()=>navigate("treino")}><Dumbbell size={17}/> Registrar treino</button><button onClick={()=>navigate("loja")}><ShoppingBag size={17}/> Explorar refeições</button></section>
  <div className="clay-stats"><div className="clay-card clay-pair"><button onClick={()=>navigate("nutricao")}>Refeições do dia<strong>{error?"—":meals===null?"…":String(meals).padStart(2,"0")} <span><Utensils size={19}/></span></strong></button><button onClick={()=>setPanel("agua")}>Água<strong>{water===null?"—":(water.reduce((a,w)=>a+Number(w.amount_ml),0)/1000).toLocaleString("pt-BR",{maximumFractionDigits:2})+" L"} <span><Droplets size={19}/></span></strong></button></div><button className="clay-ticket" onClick={()=>navigate("metas")}><span>Meta da Semana<strong>{error?"—":goal===null?"—":goal+"%"} <Target size={18}/></strong></span></button></div>
- <div className="clay-center"><aside className="clay-card clay-side" aria-label="Atalhos" hidden><button className="selected" aria-label="Início" onClick={()=>navigate("inicio")}><Home/></button><button aria-label="Treino" onClick={()=>navigate("treino")}><Dumbbell/></button><button aria-label="Evolução" onClick={()=>navigate("evolucao")}><Activity/></button><button aria-label="Configurações" onClick={()=>setPanel("perfil")}><Settings/></button></aside><div className="clay-scene">{sceneSrc&&!sceneFailed?<img key={sceneSrc} src={sceneSrc} width={1448} height={1086} fetchPriority="high" decoding="async" onError={()=>setSceneFailed(true)} alt={visual==="male"?"Ilustração 3D masculina de academia":"Ilustração 3D feminina de academia"}/>:<div className="nf360-visual-pending"><Dumbbell size={42}/><strong>Seu espaço. Sua evolução.</strong><p>{sceneFailed?"Não foi possível carregar sua arte.":visual==="neutral"?"Seu painel de treino e nutrição.":"Escolha seu estilo visual no perfil."}</p><button onClick={()=>setPanel("perfil")}><Settings size={16}/> Personalizar visual</button></div>}</div></div>
+ <div className="clay-center"><aside className="clay-card clay-side" aria-label="Atalhos" hidden><button className="selected" aria-label="Início" onClick={()=>navigate("inicio")}><Home/></button><button aria-label="Treino" onClick={()=>navigate("treino")}><Dumbbell/></button><button aria-label="Evolução" onClick={()=>navigate("evolucao")}><Activity/></button><button aria-label="Configurações" onClick={()=>setPanel("perfil")}><Settings/></button></aside><div className="clay-scene">{sceneSrc&&!sceneFailed?<img key={sceneSrc} src={sceneSrc} width={personalScene?1536:1448} height={personalScene?1024:1086} fetchPriority="high" decoding="async" onError={()=>setSceneFailed(true)} alt={personalScene?"Ilustração 3D personalizada de academia":visual==="male"?"Ilustração 3D masculina de academia":"Ilustração 3D feminina de academia"}/>:<div className="nf360-visual-pending"><Dumbbell size={42}/><strong>Seu espaço. Sua evolução.</strong><p>{sceneFailed?"Não foi possível carregar sua arte.":visual==="neutral"?"Seu painel de treino e nutrição.":"Escolha seu estilo visual no perfil."}</p><button onClick={()=>setPanel("perfil")}><Settings size={16}/> Personalizar visual</button></div>}</div></div>
  <div className="clay-lower"><button className="clay-card clay-chart" onClick={()=>navigate("treino")}><strong>Evolução Semanal <span>↗</span></strong><div className="clay-bars">{(days||Array(7).fill(0)).map((v,i)=><div key={i}><i style={{height:days&&v?Math.max(8,100*v/Math.max(1,...days))+"%":"2px"}}/><small>{"STQQSSD"[i]}</small></div>)}</div><small>Minutos de treino registrados</small>{days&&days.every(v=>v===0)&&<small>Nenhum treino nesta semana</small>}</button><section className="clay-card clay-awards"><strong>Minha jornada</strong><button onClick={()=>navigate("treino")}><Dumbbell size={16}/> Treinos <ChevronRight size={14}/></button><button onClick={()=>navigate("metas")}><Target size={16}/> Metas <ChevronRight size={14}/></button><button onClick={()=>navigate("nutricao")}><Salad size={16}/> Nutrição <ChevronRight size={14}/></button><small>Explore sua jornada</small></section></div>
  <button className="clay-card clay-tip" onClick={()=>setPanel("agua")}><span>💡</span><span><strong>Dica do Dia</strong><br/>Beba água e mantenha sua alimentação equilibrada!</span><ChevronRight/></button>
  {error&&<p role="alert" className="clay-error">{error}</p>}
