@@ -3315,7 +3315,18 @@ export default function Home() {
               <button className="nf-buy" aria-label={"Adicionar "+product.name} onClick={()=>addToOrder(product)}><Plus size={18}/> Adicionar</button></div>
             </article>;
           })}
-          <a href="/combo-five-plus" className="nf-five"><span className="flex items-center gap-2 text-sm font-bold"><Star size={18}/> Lançamento</span><strong>Combo Five Plus</strong><p>Duas marmitas, suco, minibaguete e frutas.</p><span className="flex items-center gap-2 font-bold">Conhecer <ArrowRight size={18}/></span></a>
+          <a href="/combo-five-plus" className="nf-five" aria-labelledby="nf-five-title">
+            <figure className="nf-five-art">
+              <Image src="/images/five-plus-embalagem-catalogo.jpg" alt="Pacote kraft fechado com o selo NutriFit Plus" width={768} height={768} sizes="(max-width: 639px) 144px, 180px" />
+              <figcaption>Imagem ilustrativa</figcaption>
+            </figure>
+            <div className="nf-five-copy">
+              <span className="flex items-center gap-2 text-sm font-bold"><Star size={18} aria-hidden /> Lançamento</span>
+              <strong id="nf-five-title">Combo Five Plus</strong>
+              <p>Duas marmitas, suco, minibaguete e frutas.</p>
+              <span className="flex items-center gap-2 font-bold">Conhecer <ArrowRight size={18} aria-hidden /></span>
+            </div>
+          </a>
         </div>
       </div></section>
       <span role="status" className="sr-only">{orderCount} itens no carrinho</span>
