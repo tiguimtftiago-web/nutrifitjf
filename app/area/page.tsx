@@ -38,10 +38,12 @@ function DashboardContent(){
     const service=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const id=session?.user?.id, token=session?.access_token;
     if(!service||!key||typeof token!=="string"||typeof id!=="string"||!(/^[0-9a-f-]{36}$/i).test(id))return;
-    const response=await fetch(service+"/storage/v1/object/authenticated/nutrifit360-private-avatars/"+encodeURIComponent(id)+"/avatar.jpg",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store",signal:abort.signal});
+    const response=await fetch(service+"/rest/v1/nutrifit360_private_avatars?select=jpeg_base64&user_id=eq."+encodeURIComponent(id)+"&limit=1",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store",signal:abort.signal});
     if(!response.ok)return;
-    const file=await response.blob();
-    if(abort.signal.aborted||file.type!=="image/jpeg"||file.size===0||file.size>524288)return;
+    const rows=await response.json();
+    const encoded:unknown=Array.isArray(rows)?rows[0]?.jpeg_base64:null;
+    if(abort.signal.aborted||typeof encoded!=="string"||encoded.length>699052||!/^\/9j\/[A-Za-z0-9+/=]+$/.test(encoded))return;
+    const file=new Blob([Uint8Array.from(atob(encoded),char=>char.charCodeAt(0))],{type:"image/jpeg"});
     objectUrl=URL.createObjectURL(file);
     setPrivateAvatar(objectUrl);
    }catch{/* Keep the standard avatar if no private image is available. */}
