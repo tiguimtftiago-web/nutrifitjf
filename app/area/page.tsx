@@ -28,8 +28,29 @@ function DashboardContent(){
  const [sceneFailed,setSceneFailed]=useState(false);
  const [avatarFailed,setAvatarFailed]=useState(false);
  const sceneSrc=visual==="male"?"/images/scene-male.webp":visual==="female"?"/images/scene-female.webp":null;
- const avatarSrc=visual==="male"?"/images/avatar-male.webp":visual==="female"?"/images/avatar-female.webp":null;
- useEffect(()=>{setSceneFailed(false);setAvatarFailed(false);},[visual]);
+ const [privateAvatar,setPrivateAvatar]=useState<string|null>(null);
+ useEffect(()=>{
+  const abort=new AbortController();
+  let objectUrl:string|undefined;
+  async function loadAvatar(){
+   try{
+    const session=JSON.parse(localStorage.getItem("nutrifit360.session")||"null");
+    const service=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const id=session?.user?.id, token=session?.access_token;
+    if(!service||!key||typeof token!=="string"||typeof id!=="string"||!(/^[0-9a-f-]{36}$/i).test(id))return;
+    const response=await fetch(service+"/storage/v1/object/authenticated/nutrifit360-private-avatars/"+encodeURIComponent(id)+"/avatar.jpg",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store",signal:abort.signal});
+    if(!response.ok)return;
+    const file=await response.blob();
+    if(abort.signal.aborted||file.type!=="image/jpeg"||file.size===0||file.size>524288)return;
+    objectUrl=URL.createObjectURL(file);
+    setPrivateAvatar(objectUrl);
+   }catch{/* Keep the standard avatar if no private image is available. */}
+  }
+  void loadAvatar();
+  return ()=>{abort.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};
+ },[]);
+ const avatarSrc=privateAvatar||(visual==="male"?"/images/avatar-male.webp":visual==="female"?"/images/avatar-female.webp":null);
+ useEffect(()=>{setSceneFailed(false);setAvatarFailed(false);},[visual,privateAvatar]);
  async function saveVisual(value:VisualPreference){if(visualBusy)return;setVisualBusy(true);setVisualStatus("");try{const session=JSON.parse(localStorage.getItem("nutrifit360.session")||"null");const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key||!session?.access_token||!session?.user?.id)throw Error("Entre novamente.");const res=await fetch(url+"/rest/v1/nutrifit360_profiles?user_id=eq."+encodeURIComponent(session.user.id),{method:"PATCH",headers:{apikey:key,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({visual_preference:value})});if(!res.ok)throw Error("Não foi possível salvar a preferência.");const rows=await res.json();if(rows.length!==1||rows[0].visual_preference!==value)throw Error("Não foi possível confirmar a atualização.");setVisual(value);setVisualStatus("Preferência salva. Seu visual foi atualizado.");}catch(e){setVisualStatus(e instanceof Error?e.message:"Falha ao salvar.");}finally{setVisualBusy(false);}}
  const [meals,setMeals]=useState<number|null>(null);
  const [days,setDays]=useState<number[]|null>(null);
@@ -60,7 +81,7 @@ function DashboardContent(){
  },[tab]);
  const navigate=(next:Tab)=>{setTab(next);setPanel(null);window.scrollTo({top:0,behavior:"instant"});};
  return <main className="nf-store nf360-clay"><div className="clay-frame">
- <header className="clay-header"><div className="clay-brand clay-card"><a href="/" aria-label="Nutrifit"><img src="/images/nf-loja.svg" alt="NutriFit" width="44" height="44"/></a><strong className="clay-wordmark">Nutri<span>Fit</span><b>360</b></strong><span className="clay-greeting">Olá,<br/>{name||"bem-vindo"}! 💪</span><button aria-label="Notificações" onClick={()=>setPanel("avisos")}><Bell/></button></div><button className="clay-avatar clay-card" aria-label="Perfil" onClick={()=>setPanel("perfil")}>{avatarSrc&&!avatarFailed?<img key={avatarSrc} src={avatarSrc} alt="Seu avatar Nutrifit" width={108} height={108} onError={()=>setAvatarFailed(true)}/>:name?name[0].toUpperCase():"👤"}</button></header>
+ <header className="clay-header"><div className="clay-brand clay-card"><a href="/" aria-label="Nutrifit"><img src="/images/nf-loja.svg" alt="NutriFit" width="44" height="44"/></a><strong className="clay-wordmark">Nutri<span>Fit</span><b>360</b></strong><span className="clay-greeting">Olá,<br/>{name||"bem-vindo"}! 💪</span><button aria-label="Notificações" onClick={()=>setPanel("avisos")}><Bell/></button></div><button className="clay-avatar clay-card" aria-label="Perfil" onClick={()=>setPanel("perfil")}>{avatarSrc&&!avatarFailed?<img key={avatarSrc} src={avatarSrc} alt="Seu avatar Nutrifit" style={privateAvatar?{objectPosition:"center 8%"}:undefined} width={108} height={108} onError={()=>setAvatarFailed(true)}/>:name?name[0].toUpperCase():"👤"}</button></header>
  {tab==="inicio"?<>
  <section className="clay-card nf360-intro"><small>NUTRIFIT 360°</small><h1>Seu treino. Sua alimentação. Sua evolução.</h1><p>Da academia à sua mesa. Tudo conectado.</p><button onClick={()=>navigate("treino")}><Dumbbell size={17}/> Registrar treino</button><button onClick={()=>navigate("loja")}><ShoppingBag size={17}/> Explorar refeições</button></section>
  <div className="clay-stats"><div className="clay-card clay-pair"><button onClick={()=>navigate("nutricao")}>Refeições do dia<strong>{error?"—":meals===null?"…":String(meals).padStart(2,"0")} <span><Utensils size={19}/></span></strong></button><button onClick={()=>setPanel("agua")}>Água<strong>{water===null?"—":(water.reduce((a,w)=>a+Number(w.amount_ml),0)/1000).toLocaleString("pt-BR",{maximumFractionDigits:2})+" L"} <span><Droplets size={19}/></span></strong></button></div><button className="clay-ticket" onClick={()=>navigate("metas")}><span>Meta da Semana<strong>{error?"—":goal===null?"—":goal+"%"} <Target size={18}/></strong></span></button></div>
