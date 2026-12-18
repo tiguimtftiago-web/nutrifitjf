@@ -14,3 +14,10 @@ revoke all on public.nutrifit360_private_avatars from public, anon, authenticate
 grant select on public.nutrifit360_private_avatars to authenticated;
 create policy nf360_read_own_avatar on public.nutrifit360_private_avatars for select to authenticated using ((select auth.uid()) = user_id);
 ```
+
+A cena da academia é um segundo JPEG opcional na mesma linha privada. A prévia mantém a cena padrão se a cena personalizada não existir ou não carregar. Para homologação, depois de criar a tabela acima:
+
+```sql
+alter table public.nutrifit360_private_avatars add column scene_jpeg_base64 text
+ check (scene_jpeg_base64 is null or (length(scene_jpeg_base64) between 4 and 699052 and left(scene_jpeg_base64,4)='/9j/'));
+```
