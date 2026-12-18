@@ -260,29 +260,10 @@ const catalogNameAliases: Record<string, string> = {
     const deliveryCents = itemCount >= 20 ? 0 : Math.round(expectedFee * 100);
     const discountCode = String(body.coupon_code ?? "").trim().toUpperCase();
     let discountCents = 0;
-    let redeemedCoupon: string | null = null;
     let redeemClub = false;
     let clubProfileId: string | null = null;
 
-    if (discountCode) {
-      const couponResp = await fetch(
-        url + "/rest/v1/coupons?select=code,discount_type,discount_value,minimum_order_value,max_uses,uses_count,starts_at,expires_at,active&active=eq.true&code=ilike." + encodeURIComponent(discountCode) + "&limit=1",
-        { headers },
-      );
-      if (!couponResp.ok) return respond(502, { error: "Não foi possível validar o cupom." });
-      const coupons = await couponResp.json();
-      const c = coupons[0];
-      const now = Date.now();
-      if (!c || (c.starts_at && Date.parse(c.starts_at) > now) || (c.expires_at && Date.parse(c.expires_at) < now) ||
-          (c.max_uses !== null && Number(c.uses_count) >= Number(c.max_uses)) ||
-          subtotalCents < Math.round(Number(c.minimum_order_value || 0) * 100))
-        return respond(400, { error: "Cupom inválido, expirado ou não atende ao pedido mínimo." });
-      const value = Number(c.discount_value || 0);
-      discountCents = c.discount_type === "percentage" || c.discount_type === "percent"
-        ? Math.round(subtotalCents * value / 100) : Math.round(value * 100);
-      discountCents = Math.min(subtotalCents, Math.max(0, discountCents));
-      redeemedCoupon = String(c.code);
-    } else if (body.club_welcome_discount === true) {
+    if (!discountCode && body.club_welcome_discount === true) {
       if (clubIdentityType === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
         return respond(400, { error: "Informe o mesmo e-mail usado no cadastro do Clube Nutrifit." });
       const identityFilter = clubIdentityType === "email"
@@ -341,7 +322,38 @@ const catalogNameAliases: Record<string, string> = {
       acquisition_content: body.acquisition_content ? String(body.acquisition_content).slice(0, 200) : null,
     };
     let savedOrderId: string | null = null;
-    if (redeemClub) {
+    let savedOrderCode: string | null = null;
+    if (discountCode) {
+      const confirmationError = () => respond(502, {
+        error: "Não foi possível confirmar o registro. Confira se o pedido foi registrado antes de tentar novamente.",
+      });
+      let atomicResponse: Response;
+      try {
+        atomicResponse = await fetch(url + "/rest/v1/rpc/create_customer_order_with_coupon", {
+          method: "POST", headers,
+          body: JSON.stringify({ p_order: payload, p_code: discountCode }),
+        });
+      } catch {
+        return confirmationError();
+      }
+      if (!atomicResponse.ok) {
+        const failure = await atomicResponse.json().catch(() => null);
+        if (failure?.code === "NF001") {
+          return respond(409, { error: "Cupom inválido, expirado, sem usos disponíveis ou abaixo do pedido mínimo. Nenhum pedido foi registrado." });
+        }
+        console.error("atomic coupon order failed", atomicResponse.status, failure?.code);
+        return confirmationError();
+      }
+      const saved = await atomicResponse.json().catch(() => null);
+      if (typeof saved?.id !== "string" || typeof saved?.order_code !== "string" ||
+          typeof saved?.discount !== "number" || typeof saved?.total !== "number") {
+        return confirmationError();
+      }
+      savedOrderId = saved.id;
+      savedOrderCode = saved.order_code;
+      payload.discount = saved.discount;
+      payload.total = saved.total;
+    } else if (redeemClub) {
       const atomicResponse = await fetch(url + "/rest/v1/rpc/create_customer_order_with_clube_welcome_coupon", {
         method: "POST", headers,
         body: JSON.stringify({
@@ -370,18 +382,12 @@ const catalogNameAliases: Record<string, string> = {
       const saved = await insertResponse.json();
       savedOrderId = saved?.[0]?.id ?? null;
     }
-    if (redeemedCoupon) {
-      await fetch(url + "/rest/v1/rpc/redeem_nutrifit_coupon", {
-        method: "POST", headers,
-        body: JSON.stringify({ p_code: redeemedCoupon }),
-      });
-    }
-    const codeResponse = savedOrderId
+    const codeResponse = savedOrderId && !savedOrderCode
       ? await fetch(url + "/rest/v1/customer_orders?select=order_code&id=eq." + encodeURIComponent(savedOrderId) + "&limit=1", { headers })
       : null;
     const codeRows = codeResponse?.ok ? await codeResponse.json() : [];
     return respond(200, {
-      ok: true, order_id: savedOrderId, order_code: codeRows?.[0]?.order_code ?? null,
+      ok: true, order_id: savedOrderId, order_code: savedOrderCode ?? codeRows?.[0]?.order_code ?? null,
       subtotal: payload.subtotal, discount: payload.discount, is_personalized: isPersonalized, personalization_percent: personalizationPercent, personalization_amount: personalizationCents / 100,
       delivery_fee: payload.delivery_fee, total: payload.total,
       items: pricedItems,
