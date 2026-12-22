@@ -4,6 +4,8 @@ export const metadata: Metadata = {
   title: "Nutrifit Admin",
   description: "Painel administrativo Nutrifit",
   manifest: "/admin-manifest.webmanifest",
+  // In the installed iOS admin app, keep the clock and battery above the UI.
+  appleWebApp: { capable: true, title: "Nutrifit", statusBarStyle: "black" },
   robots: {
     index: false,
     follow: false,
