@@ -452,16 +452,34 @@ type DeliveryFeeState = { fees: DeliveryFeeRow[]; status: "loading" | "ready" | 
 const normalizeText = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-function useDeliveryFees(): DeliveryFeeState {
+// Retry read-only public catalog requests once on transient network/server failures.
+async function fetchStorefrontTable(path: string): Promise<Response> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(SUPABASE_URL + path, {
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (response.ok || (response.status < 500 && response.status !== 429) || attempt === 1) return response;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  throw new Error("Não foi possível consultar o catálogo.");
+}
+
+function useDeliveryFees(retry = 0): DeliveryFeeState {
   const [state, setState] = useState<DeliveryFeeState>({ fees: [], status: "loading" });
   useEffect(() => {
     let active = true;
     const loadFees = async () => {
       try {
-        const response = await fetch(
-          SUPABASE_URL + "/rest/v1/delivery_neighborhood_fees?select=neighborhood,normalized_name,zone_number,delivery_fee&active=eq.true&order=zone_number.asc,neighborhood.asc",
-          { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, cache: "no-store" },
-        );
+        const response = await fetchStorefrontTable("/rest/v1/delivery_neighborhood_fees?select=neighborhood,normalized_name,zone_number,delivery_fee&active=eq.true&order=zone_number.asc,neighborhood.asc");
         if (!response.ok) throw new Error("Não foi possível carregar as taxas de entrega.");
         const rows = await response.json() as DeliveryFeeRow[];
         const fees = rows.filter((row) => row.neighborhood && row.normalized_name && Number(row.zone_number) >= 1 && Number(row.zone_number) <= 4 && Number(row.delivery_fee) > 0);
@@ -471,9 +489,10 @@ function useDeliveryFees(): DeliveryFeeState {
         if (active) setState({ fees: [], status: "error" });
       }
     };
+    setState({ fees: [], status: "loading" });
     void loadFees();
     return () => { active = false; };
-  }, []);
+  }, [retry]);
   return state;
 }
 
@@ -527,10 +546,7 @@ function useCatalogComboPrices(retry=0): CatalogComboPriceState {
     let active = true;
     const loadPrices = async () => {
       try {
-        const response = await fetch(
-          SUPABASE_URL + "/rest/v1/catalog_combos?select=name,quantity,price&active=eq.true",
-          { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, cache: "no-store" },
-        );
+        const response = await fetchStorefrontTable("/rest/v1/catalog_combos?select=name,quantity,price&active=eq.true");
         if (!response.ok) throw new Error("Não foi possível carregar os preços dos combos.");
         const rows = await response.json();
         const next = activeComboPrices(rows);
@@ -553,10 +569,7 @@ function useCatalogProducts(retry=0): { products: Product[]; status: CatalogLoad
     let active = true;
     const loadProducts = async () => {
       try {
-        const response = await fetch(
-          SUPABASE_URL + "/rest/v1/catalog_products?select=id,name,line,size_grams,price,description,image_url,category,sort_order,premium_surcharge&active=eq.true&category=in.(marmita,salada,suco,sanduiche,fruta,complemento)&order=sort_order.asc,name.asc",
-          { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, cache: "no-store" },
-        );
+        const response = await fetchStorefrontTable("/rest/v1/catalog_products?select=id,name,line,size_grams,price,description,image_url,category,sort_order,premium_surcharge&active=eq.true&category=in.(marmita,salada,suco,sanduiche,fruta,complemento)&order=sort_order.asc,name.asc");
         if (!response.ok) throw new Error("Não foi possível carregar o catálogo.");
         const rows = await response.json() as CatalogProductRow[];
         const products = rows
@@ -670,11 +683,11 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
           <div className="min-w-0 flex-1">
             <span className="block text-[10px] font-black uppercase tracking-[.2em] text-(--shop-leaf)">Plano mensal</span>
             <span className="mt-1 block text-base font-black sm:text-lg">{quantity} marmitas • {itemLineLabel(option.line)}</span>
-            <span className="mt-0.5 block text-xs text-white/45">{priceReady ? money(unitPrice) : "Preço indisponível" } por marmita</span>
+            <span className="mt-0.5 block text-xs text-white/45">{priceReady ? money(unitPrice) : catalogComboStatus === "loading" || catalogStatus === "loading" ? "Carregando preço…" : "Preço indisponível" } por marmita</span>
             {totalSavings !== null && totalSavings > 0 && <span className="mt-1 block text-xs font-black text-(--shop-leaf)">Economize {money(totalSavings)} vs. compra avulsa de R$ 23,97/un.</span>}
           </div>
           <div className="shrink-0 text-right">
-            <span className="block text-lg font-black text-(--shop-apricot)">{priceReady ? money(totalPrice) : "Preço indisponível"}</span>
+            <span className="block text-lg font-black text-(--shop-apricot)">{priceReady ? money(totalPrice) : catalogComboStatus === "loading" || catalogStatus === "loading" ? "Carregando preço…" : "Preço indisponível"}</span>
             <span className="mt-0.5 block text-[10px] text-white/45">total do plano</span>
           </div>
         </div>
@@ -785,7 +798,7 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
   );
 }
 
-function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, autoScroll = true, productsOverride, complementsOverride, catalogProductsReady, catalogComboPrices, catalogComboReady, deliveryFees, deliveryFeeStatus }: { initialLine?: number; initialQuantity?: number; initialStep?: 1 | 2 | 3 | 4 | 5; autoScroll?: boolean; productsOverride: Product[]; complementsOverride: ComplementOption[]; catalogProductsReady: boolean; catalogComboPrices: CatalogComboPriceMap; catalogComboReady: boolean; deliveryFees: DeliveryFeeRow[]; deliveryFeeStatus: DeliveryFeeState["status"] }) {
+function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, autoScroll = true, productsOverride, complementsOverride, catalogProductsReady, catalogComboPrices, catalogComboReady, deliveryFees, deliveryFeeStatus, onRetryDeliveryFees }: { initialLine?: number; initialQuantity?: number; initialStep?: 1 | 2 | 3 | 4 | 5; autoScroll?: boolean; productsOverride: Product[]; complementsOverride: ComplementOption[]; catalogProductsReady: boolean; catalogComboPrices: CatalogComboPriceMap; catalogComboReady: boolean; deliveryFees: DeliveryFeeRow[]; deliveryFeeStatus: DeliveryFeeState["status"]; onRetryDeliveryFees: () => void }) {
   const [lineIndex, setLineIndex] = useState(initialLine);
   const [quantity, setQuantity] = useState<number>(initialQuantity);
   const [customQuantity, setCustomQuantity] = useState("31");
@@ -841,7 +854,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   };
   const premiumExtra = products.reduce((sum, product) => sum + surchargeForProduct(product.name) * (selected[product.name] || 0), 0);
   const comboTotal = subtotal + premiumExtra;
-  const deliveryFee = quantity >= DELIVERY_FREE_FROM ? 0 : delivery?.fee ?? 0;
+  const deliveryFee = deliveryMode === "pickup" || quantity >= DELIVERY_FREE_FROM ? 0 : delivery?.fee ?? 0;
   const complementItems = complements.filter((item) => selectedComplements[item.name]);
   const complementTotal = complementItems.reduce((sum, item) => sum + (item.price ?? 0) * (selectedComplements[item.name] || 0), 0);
   const personalizationExtra = isPersonalized ? Math.round(Math.round(subtotal * 100) * personalizationPercent / 100) / 100 : 0;
@@ -1152,7 +1165,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
   const normalizedPhone = customerPhone.replace(/\D/g, "");
   const customerReady = Boolean(customerName.trim() && normalizedPhone.length >= 10);
   const hasPendingComplementPrice = complementItems.some((item) => item.price === null);
-  const canPay = total === quantity && deliveryReady && customerReady && paymentStatus !== "loading";
+  const canPay = priceReady && total === quantity && deliveryReady && customerReady && paymentStatus !== "loading";
   const comboRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1501,7 +1514,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                 </button>
               </div>
               {deliveryFeeStatus === "loading" && <p className="mt-3 text-xs text-white/55">Carregando a tabela oficial de bairros e taxas...</p>}
-              {deliveryFeeStatus === "error" && <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">Não foi possível carregar as taxas oficiais de entrega. O pedido com entrega está temporariamente indisponível.</p>}
+              {deliveryFeeStatus === "error" && <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">Não foi possível carregar as taxas oficiais de entrega. Tente recarregar as taxas ou escolha retirada. <button type="button" onClick={onRetryDeliveryFees} className="ml-1 min-h-11 font-black underline">Tentar novamente</button></p>}
               {quantity >= DELIVERY_FREE_FROM ? (
                 <div className="mt-4 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-olive)/10 p-4 text-sm">
                   <div className="font-black text-(--shop-leaf)">🚚 Frete grátis</div>
@@ -1617,7 +1630,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
               {preview ? "Prévia • envio desativado" : paymentStatus === "loading" ? <><Loader2 size={17} className="animate-spin" /> Enviando...</> : <><ShoppingBag size={17} /> Finalizar no WhatsApp</>}
             </button>
           </div>
-          {paymentStatus === "error" && <div role="alert" className="mt-3 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/10 p-3 text-center text-xs leading-5 text-(--shop-apricot)">Não conseguimos confirmar o registro automático do pedido. A mensagem foi aberta no WhatsApp; confira os itens e aguarde a confirmação da Nutrifit antes de pagar.</div>}
+          {paymentStatus === "error" && <div role="alert" className="mt-3 rounded-xl border border-(--shop-orange)/30 bg-(--shop-orange)/10 p-3 text-center text-xs leading-5 text-(--shop-apricot)">Não foi possível confirmar o registro do pedido. Sua seleção foi mantida. Tente novamente ou fale com a NutriFit antes de pagar.</div>}
           {!customerReady && <div className="mt-3 text-center text-xs text-(--shop-apricot)">Informe seu nome e um WhatsApp válido para liberar o botão.</div>}
         </div>
       )}
@@ -2119,7 +2132,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
     </>
   );
 }
-function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd, catalogStatus, catalogComboPrices, catalogComboStatus, comboComplements, traditionalComplements, deliveryFees, deliveryFeeStatus }: { id:string; eyebrow:string; title:string; subtitle:string; products:Product[]; featuredNames: string[]; onAdd: (product: Product) => void; catalogStatus: CatalogLoadStatus; catalogComboPrices: CatalogComboPriceMap; catalogComboStatus: CatalogLoadStatus; comboComplements: ComplementOption[]; traditionalComplements: Product[]; deliveryFees: DeliveryFeeRow[]; deliveryFeeStatus: DeliveryFeeState["status"] }) {
+function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd, catalogStatus, catalogComboPrices, catalogComboStatus, comboComplements, traditionalComplements, deliveryFees, deliveryFeeStatus, onRetryDeliveryFees }: { id:string; eyebrow:string; title:string; subtitle:string; products:Product[]; featuredNames: string[]; onAdd: (product: Product) => void; catalogStatus: CatalogLoadStatus; catalogComboPrices: CatalogComboPriceMap; catalogComboStatus: CatalogLoadStatus; comboComplements: ComplementOption[]; traditionalComplements: Product[]; deliveryFees: DeliveryFeeRow[]; deliveryFeeStatus: DeliveryFeeState["status"]; onRetryDeliveryFees: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [purchaseMode, setPurchaseMode] = useState<"combo" | "individual">("individual");
   const [selectedComboQuantity, setSelectedComboQuantity] = useState<number | null>(null);
@@ -2221,7 +2234,7 @@ function Section({ id, eyebrow, title, subtitle, products, featuredNames, onAdd,
                 </div>
                 <button type="button" onClick={() => setSelectedComboQuantity(null)} className="text-xs font-black text-(--shop-apricot) underline underline-offset-4">Alterar</button>
               </div>
-              <ComboBuilder key={`${id}-${selectedComboQuantity}`} initialLine={comboLineIndex} initialQuantity={selectedComboQuantity} initialStep={2} autoScroll={false} productsOverride={products} complementsOverride={comboComplements} catalogProductsReady={catalogStatus === "ready"} catalogComboPrices={catalogComboPrices} catalogComboReady={catalogComboStatus === "ready"} deliveryFees={deliveryFees} deliveryFeeStatus={deliveryFeeStatus} />
+              <ComboBuilder key={`${id}-${selectedComboQuantity}`} initialLine={comboLineIndex} initialQuantity={selectedComboQuantity} initialStep={2} autoScroll={false} productsOverride={products} complementsOverride={comboComplements} catalogProductsReady={catalogStatus === "ready"} catalogComboPrices={catalogComboPrices} catalogComboReady={catalogComboStatus === "ready"} deliveryFees={deliveryFees} deliveryFeeStatus={deliveryFeeStatus} onRetryDeliveryFees={onRetryDeliveryFees} />
             </div>
           )}
         </div>
@@ -2312,6 +2325,8 @@ export default function Home() {
 
   const [checkout,setCheckout] = useState(false);
   const [catalogRetry,setCatalogRetry]=useState(0);
+  const [deliveryRetry,setDeliveryRetry]=useState(0);
+  const retryDeliveryFees = () => setDeliveryRetry(value => value + 1);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const [juiceShowcaseIndex, setJuiceShowcaseIndex] = useState(0);
   const [selectedJuiceSize, setSelectedJuiceSize] = useState<"500 ml" | "300 ml">("500 ml");
@@ -2331,7 +2346,7 @@ export default function Home() {
   const [cartHydrated, setCartHydrated] = useState(false);
   const catalogProductState = useCatalogProducts(catalogRetry);
   const catalogComboState = useCatalogComboPrices(catalogRetry);
-  const deliveryFeeState = useDeliveryFees();
+  const deliveryFeeState = useDeliveryFees(deliveryRetry);
   const catalogProductsByLine: Record<string, Product[]> = {
     FIT: catalogProductState.products.filter((product) => product.line === "FIT" && product.category === "marmita"),
     PERFORMANCE: catalogProductState.products.filter((product) => product.line === "PERFORMANCE" && product.category === "marmita"),
@@ -3338,7 +3353,7 @@ export default function Home() {
             <button type="button" onClick={() => void calculateOrderDelivery()} disabled={orderDeliveryStatus === "loading" || deliveryFeeState.status !== "ready"} className="shrink-0 rounded-full bg-(--shop-leaf) px-4 py-3 text-xs font-black text-black transition enabled:bg-(--shop-leaf) disabled:opacity-35">Ver frete</button>
           </div>
           {deliveryFeeState.status === "loading" && <p className="sm:col-span-2 text-xs text-white/55">Carregando a tabela oficial de bairros e taxas...</p>}
-          {deliveryFeeState.status === "error" && <p role="alert" className="sm:col-span-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">Não foi possível carregar as taxas oficiais de entrega. O checkout com entrega está temporariamente indisponível.</p>}
+          {deliveryFeeState.status === "error" && <p role="alert" className="sm:col-span-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">Não foi possível carregar as taxas oficiais de entrega. Tente recarregar as taxas ou escolha retirada. <button type="button" onClick={retryDeliveryFees} className="ml-1 min-h-11 font-black underline">Tentar novamente</button></p>}
           {orderDelivery && orderDeliveryStatus === "idle" && (
             <div className="sm:col-span-2 rounded-xl border border-(--shop-olive)/25 bg-(--shop-olive)/[.08] px-4 py-3 text-sm">
               <div className="font-bold text-(--shop-leaf)">{orderDelivery.neighborhood} • {orderDelivery.zone} • {orderFreeDelivery ? "Grátis" : money(orderDelivery.fee)}</div>
@@ -3376,20 +3391,20 @@ export default function Home() {
             <span className="block text-[10px] font-bold text-(--shop-leaf)">{quantity===5?"Conheça nossos sabores":quantity===10?"Organize sua semana":quantity===14?"Duas refeições por dia • 7 dias":"Frete grátis"}</span>
             <span className="mt-1 block text-lg font-black">{quantity} marmitas</span>
             <span className="mt-2 block text-xl font-black text-(--shop-apricot)">{price!==undefined?money(price):"—"}</span>
-            <span className="block text-xs text-white/75">{price!==undefined?money(price/quantity)+" por marmita": "Preço oficial a consultar"}</span>
+            <span className="block text-xs text-white/75">{price!==undefined?money(price/quantity)+" por marmita": catalogComboState.status==="loading"?"Carregando preço oficial…":"Preço indisponível no momento"}</span>
             <span className="mt-3 block rounded-lg bg-(--shop-orange) px-2 py-2 text-center text-xs font-black text-black">Escolher sabores</span>
           </button>})}
         </div>
         <p className="mt-2 text-xs text-white/60">Valores-base. Pratos premium, personalização e entrega podem alterar o total. Frete grátis a partir de 20 itens.</p>
         <div className="mt-4 rounded-2xl border border-(--shop-olive)/30 bg-(--shop-panel) p-4"><p className="text-xs font-black uppercase tracking-wider text-(--shop-leaf)">Planeje o mês inteiro</p><h3 className="mt-1 text-lg font-black">30 ou 60 refeições</h3><p className="mt-1 text-xs text-white/70">Escolha os sabores e organize sua alimentação com antecedência.</p>{catalogComboState.status==="ready"&&[30,60].map(q=>{const price=catalogComboState.prices["PLANO "+comboOptions[featuredLine].line]?.[q];return price!==undefined?<div key={q} className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>{q} refeições • {comboOptions[featuredLine].line}</span><strong className="text-(--shop-leaf)">{money(price)} • {money(price/q)}/un.</strong></div>:null;})}<a href="#planos-mensais" onClick={()=>trackClick("monthly_plan_click","growth_top")} className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-(--shop-leaf) px-3 py-2 text-sm font-black text-black">Conhecer planos mensais <ArrowRight size={16}/></a></div>
-        {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-(--shop-olive)/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-(--shop-apricot)">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status}/></div>}
+        {featuredCombo&&<div id="growth-combo-builder" className="scroll-mt-24 mt-4 rounded-2xl border border-(--shop-olive)/35 p-2"><div className="flex items-center justify-between gap-2 p-2"><strong>Seu combo • {featuredCombo.quantity} marmitas</strong><button type="button" onClick={()=>setFeaturedCombo(null)} className="min-h-11 px-3 text-sm font-bold text-(--shop-apricot)">Fechar</button></div><ComboBuilder key={featuredCombo.line+"-"+featuredCombo.quantity} initialLine={featuredCombo.line} initialQuantity={featuredCombo.quantity} initialStep={2} autoScroll={false} productsOverride={catalogProductsByLine[comboOptions[featuredCombo.line].line]} complementsOverride={catalogComboComplements} catalogProductsReady={catalogProductState.status==="ready"} catalogComboPrices={catalogComboState.prices} catalogComboReady={catalogComboState.status==="ready"} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} onRetryDeliveryFees={retryDeliveryFees}/></div>}
       </section>
 
-      <Section id="cardapio" eyebrow="Saudável, equilibrada, leve" title="Linha Fit • 350 g" subtitle="Refeições leves e saborosas para organizar sua rotina." products={catalogFit} featuredNames={["Patinho com Abóbora","Frango grelhado com mix de legumes"]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
+      <Section id="cardapio" eyebrow="Saudável, equilibrada, leve" title="Linha Fit • 350 g" subtitle="Refeições leves e saborosas para organizar sua rotina." products={catalogFit} featuredNames={["Patinho com Abóbora","Frango grelhado com mix de legumes"]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} onRetryDeliveryFees={retryDeliveryFees} />
 
-      <Section id="performance" eyebrow="Alta proteína e energia" title="Linha Performance • 450 g" subtitle="Porções maiores para uma rotina ativa." products={catalogPerformance} featuredNames={[catalogPerformance[0]?.name || "", catalogPerformance[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
-      <Section id="tradicional" eyebrow="Sabor caseiro" title="Linha Tradicional • 500 g" subtitle="Comida caseira para o dia a dia." products={catalogTraditional} featuredNames={[catalogTraditional[0]?.name || "", catalogTraditional[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
-      <Section id="saladas" eyebrow="Frescor, leveza e nutrição" title="Linha Saladas • 350 g" subtitle="Saladas vendidas por unidade • preços atualizados pelo catálogo." products={catalogSalads} featuredNames={[catalogSalads[0]?.name || "", catalogSalads[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} />
+      <Section id="performance" eyebrow="Alta proteína e energia" title="Linha Performance • 450 g" subtitle="Porções maiores para uma rotina ativa." products={catalogPerformance} featuredNames={[catalogPerformance[0]?.name || "", catalogPerformance[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} onRetryDeliveryFees={retryDeliveryFees} />
+      <Section id="tradicional" eyebrow="Sabor caseiro" title="Linha Tradicional • 500 g" subtitle="Comida caseira para o dia a dia." products={catalogTraditional} featuredNames={[catalogTraditional[0]?.name || "", catalogTraditional[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} onRetryDeliveryFees={retryDeliveryFees} />
+      <Section id="saladas" eyebrow="Frescor, leveza e nutrição" title="Linha Saladas • 350 g" subtitle="Saladas vendidas por unidade • preços atualizados pelo catálogo." products={catalogSalads} featuredNames={[catalogSalads[0]?.name || "", catalogSalads[1]?.name || ""]} onAdd={addToOrder} catalogStatus={catalogProductState.status} catalogComboPrices={catalogComboState.prices} catalogComboStatus={catalogComboState.status} comboComplements={catalogComboComplements} traditionalComplements={catalogTraditionalComplements} deliveryFees={deliveryFeeState.fees} deliveryFeeStatus={deliveryFeeState.status} onRetryDeliveryFees={retryDeliveryFees} />
       </div>
 
       <section data-item="Nutrifit Snack Box" data-line="Snack Box" id="snack-box" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-3 sm:px-5 md:px-8">
