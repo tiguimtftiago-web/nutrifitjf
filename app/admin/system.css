@@ -375,7 +375,10 @@ details.nf360-panel {
   max-height: calc(95dvh - 2px);
 }
 @media (max-width: 800px) {
+  .nf360-dialog:has(> .nf-order-details) {
+    max-height: min(95dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 8px));
+  }
   .nf-order-details {
-    max-height: calc(95dvh - env(safe-area-inset-bottom, 0px) - 2px);
+    max-height: calc(min(95dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 8px)) - env(safe-area-inset-bottom, 0px) - 2px);
   }
 }
