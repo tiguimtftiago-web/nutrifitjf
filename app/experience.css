@@ -163,3 +163,6 @@ body:has(.nf-shop)>button:last-of-type {margin-bottom:calc(86px + env(safe-area-
 @media(max-width:359px) {
   .nf-shop aside[aria-labelledby="cart-title"] button[aria-label="Continuar comprando"] {display:none}
 }
+
+/* Keep the customer at the same scroll position while a product photo is open. */
+html:has(dialog.nf-photo-zoom[open]) { overflow: hidden; }
