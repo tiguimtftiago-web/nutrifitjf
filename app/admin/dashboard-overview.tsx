@@ -14,7 +14,7 @@ type InventoryItem = { id:string; name:string; unit:string; current_quantity:num
 type PurchaseAlert = { id?:string; item_id:string; name:string; unit:string; current_quantity:number; minimum_quantity:number; shortage_quantity:number; status:string; };
 type Production = { order_id:string|null; id:string; created_at:string; produced_at:string|null; quantity:number; status:string; };
 type Delivery = { id:string; order_id:string|null; meal_quantity:number; customer_name:string|null; delivery_date:string|null; delivery_window:string|null; status:string; driver_name:string|null; };
-type Finance = { id:string; created_at:string; type:string; category?:string|null; amount:number; status:string; paid_at:string|null; };
+type Finance = { id:string; created_at:string; type:string; category?:string|null; amount:number; status:string; paid_at:string|null; notes?:string|null; };
 type ProductLine = { name:string; value:number; color:string };
 type DailyPoint = { date:Date; label:string; revenue:number; orders:number };
 
@@ -121,7 +121,7 @@ export default function DashboardOverview({orders,deliveries,available,inventory
     try{
       const [p,f]=await Promise.all([
         req(URL+"/rest/v1/production_batches?select=id,order_id,created_at,produced_at,quantity,status&order=produced_at.desc&limit=1000"),
-        req(URL+"/rest/v1/financial_transactions?select=id,created_at,type,category,amount,status,paid_at&or=(paid_at.gte.2026-12-01T03:00:00Z,created_at.gte.2026-12-01T03:00:00Z)&limit=1000")
+        req(URL+"/rest/v1/financial_transactions?select=id,created_at,type,category,amount,status,paid_at,notes&or=(paid_at.gte.2026-12-01T03:00:00Z,created_at.gte.2026-12-01T03:00:00Z)&limit=1000")
       ]);
       if(!Array.isArray(p)||!Array.isArray(f)||p.length>=1000||f.length>=1000)throw Error();
       setProduction(p);setFinance(f);setFinanceAvailable(true);setFailed(false);
