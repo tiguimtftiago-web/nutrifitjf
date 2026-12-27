@@ -10,6 +10,7 @@ import "./admin-dashboard.css";
 import "./system.css";
 import Operations from "./operations";
 import DashboardOverview from "./dashboard-overview";
+import PurchaseCenter, {type PurchaseAlertRow,type PurchaseOrderReview} from "./purchase-center";
 import {
   ArrowLeft, BarChart3, Building2, CalendarClock, LogOut, MessageCircle, RefreshCw, Search,
   ShoppingBag, Users, X, Package, Home, MoreHorizontal, ChevronRight, Wallet, Truck, Factory, Ticket, Bot, Settings
@@ -25,12 +26,12 @@ type Customer = { id:string; created_at:string; name:string; whatsapp:string; em
 type Lead = { id:string; created_at:string; company:string; contact_name:string; whatsapp:string; email:string; estimated_meals:string|null; frequency:string|null; status:string; next_follow_up_at:string|null; proposal_value:number|null; owner_notes:string|null; notes:string|null; };
 type ContactEvent = { id:string; lead_id:string; recipient_email:string; subject:string|null; event_type:string; event_at:string; evidence_note:string|null; };
 type Message = { id:string; created_at:string; from_phone:string|null; display_name:string|null; message_text:string|null; message_type:string|null; processed:boolean; };
-type Section = "resumo"|"pedidos"|"clientes"|"cadastros"|"whatsapp"|"b2b"|"estoque"|"produtos"|"financeiro"|"entregas"|"producao"|"cupons"|"embalagens"|"configuracoes";
+type Section = "resumo"|"pedidos"|"clientes"|"cadastros"|"whatsapp"|"b2b"|"estoque"|"compras"|"produtos"|"financeiro"|"entregas"|"producao"|"cupons"|"embalagens"|"configuracoes";
 type InventoryItem = { id:string; name:string; category:string; unit:string; current_quantity:number; minimum_quantity:number; average_cost:number; supplier:string|null; active:boolean; notes:string|null; };
 type OrderRequirement = { id:string; order_id:string; recipe_id:string|null; item_id:string; required_quantity:number; finished_quantity:number; consumed_quantity:number; remaining_quantity:number; yield_rate:number; item_name:string; unit:string; current_quantity:number; };
 type OrderInventoryException = { id:string; order_id:string; order_item_snapshot:Record<string,unknown>; issue:string; };
 type OrderProduction = { id:string; order_id:string; recipe_id:string|null; quantity:number; status:string; stock_consumed:boolean; recipe_name:string|null; };
-type PurchaseAlert = { item_id:string; name:string; category:string; unit:string; current_quantity:number; minimum_quantity:number; required_quantity:number; shortage_quantity:number; order_count:number; status:string; };
+type PurchaseAlert = PurchaseAlertRow;
 
 function apiErrorMessage(raw:string) {
   try {
@@ -173,6 +174,8 @@ export default function AdminPage() {
     finally{if(orderSelection.current.version===version)setOrderDetailsLoading(false);}
   }
   const [purchaseAlerts,setPurchaseAlerts] = useState<PurchaseAlert[]>([]);
+  const [purchaseReviews,setPurchaseReviews]=useState<PurchaseOrderReview[]>([]);
+  const [purchaseAvailable,setPurchaseAvailable]=useState(false);
   const [pushStatus,setPushStatus] = useState<"idle"|"loading"|"enabled"|"denied"|"unsupported">("idle");
   const [greeting,setGreeting] = useState("Bom dia");
 
@@ -180,7 +183,7 @@ export default function AdminPage() {
     if (!t) return;
     if (!background) { setBusy(true); setError(""); }
     try {
-      const [o,c,m,l,i,a,events,deliveries] = await Promise.all([
+      const [o,c,m,l,i,a,events,deliveries,reviews] = await Promise.all([
         request(`${URL}/rest/v1/customer_orders?select=*&order=created_at.desc&limit=1000`,t),
         request(`${URL}/rest/v1/customer_profiles?select=*&order=created_at.desc&limit=100`,t),
         request(`${URL}/rest/v1/whatsapp_messages?select=id,created_at,from_phone,display_name,message_text,message_type,processed&order=created_at.desc&limit=100`,t),
@@ -189,14 +192,17 @@ export default function AdminPage() {
         request(`${URL}/rest/v1/inventory_purchase_alerts?select=*&limit=500`,t),
         request(`${URL}/rest/v1/b2b_contact_events?select=id,lead_id,recipient_email,subject,event_type,event_at,evidence_note&order=event_at.desc&limit=500`,t),
         request(`${URL}/rest/v1/delivery_orders?select=id,order_id,customer_name,delivery_date,delivery_window,driver_name,status,meal_quantity,notes,created_at&order=delivery_date.desc&limit=1000`,t),
+        request(`${URL}/rest/v1/inventory_purchase_order_review?select=order_id,order_code,item_count,status,pending_confirmation,requires_review,review_reason,standard_meal_packaging&order=created_at.asc&limit=1000`,t).catch(()=>null),
       ]);
       const complete=o.length<1000&&deliveries.length<1000&&i.length<500&&a.length<500;
       setAvailable(complete);
+      setPurchaseAvailable(complete&&Array.isArray(reviews)&&reviews.length<1000&&a.every((row:PurchaseAlert)=>"estimated_cost" in row));
+      setPurchaseReviews(Array.isArray(reviews)?reviews:[]);
       if(!complete)setError("Consulta parcial. Os indicadores estão suspensos até a conferência.");
       setOrders(o||[]); setDeliveryRecords(deliveries||[]); setCustomers((c||[]).map((profile:Customer)=>{ const linked=(o||[]).filter((order:Order)=>order.customer_profile_id===profile.id && order.status!=="cancelado"); return {...profile,order_count:linked.length,total_spend:linked.reduce((sum:number,order:Order)=>sum+Number(order.total||0),0)}; })); setMessages(m||[]); setLeads(l||[]); setInventory(i||[]); setPurchaseAlerts(a||[]); setContactEvents(events||[]);
     } catch (e) {
       console.error(e);
-      setAvailable(false); setError("Não foi possível carregar os dados. Confirme se sua conta tem acesso administrativo.");
+      setAvailable(false); setPurchaseAvailable(false); setError("Não foi possível carregar os dados. Confirme se sua conta tem acesso administrativo.");
     } finally {
       if (!background) setBusy(false);
     }
@@ -214,6 +220,7 @@ export default function AdminPage() {
   },[]);
 
   useEffect(() => {
+    if(new URLSearchParams(window.location.search).get("aba")==="compras") setSection("compras");
     const saved=sessionStorage.getItem("nutrifit_admin_token")||"";
     const savedEmail=sessionStorage.getItem("nutrifit_admin_email")||"";
     if(savedEmail)setEmail(savedEmail);
@@ -243,7 +250,8 @@ export default function AdminPage() {
   }, [token, email]);
 
   useEffect(() => {
-    const count = purchaseAlerts.length;
+    if(!purchaseAvailable)return;
+    const count = purchaseAlerts.filter(a=>Number(a.shortage_quantity)>0).length+purchaseReviews.filter(o=>o.requires_review||!o.standard_meal_packaging).length;
     try {
       if (count > 0 && "setAppBadge" in navigator) {
         void navigator.setAppBadge(count);
@@ -251,7 +259,7 @@ export default function AdminPage() {
         void navigator.clearAppBadge();
       }
     } catch {}
-  }, [purchaseAlerts.length]);
+  }, [purchaseAlerts,purchaseReviews,purchaseAvailable]);
 
   async function login(e:FormEvent){
     e.preventDefault(); setBusy(true); setError("");
@@ -759,7 +767,7 @@ export default function AdminPage() {
     {id:"resumo" as Section,label:"Dashboard",Icon:Home},
     {id:"pedidos" as Section,label:"Pedidos",Icon:ShoppingBag},
     {id:"producao" as Section,label:"Produção",Icon:Factory},
-    {id:"estoque" as Section,label:"Estoque",Icon:Package},
+    {id:"estoque" as Section,label:"Estoque",Icon:Package},{id:"compras" as Section,label:"Compras",Icon:ShoppingBag},
     {id:"entregas" as Section,label:"Entregas",Icon:Truck},
     {id:"clientes" as Section,label:"Clientes",Icon:Users},
     {id:"cadastros" as Section,label:"Novos leads",Icon:Users},
@@ -787,7 +795,7 @@ export default function AdminPage() {
           <div className="nf-outer-brand"><img src="/images/nutrifit-logo-icon.svg" alt="Nutrifit"/><span>NUTRI<b>FIT</b></span></div>
           <nav className="nf-outer-nav">{nav.map(({id,label,Icon})=><button key={id} onClick={()=>{if(id==="pedidos")setOrderStatusFilter("all");navigateSection(id);}} aria-current={section===id?"page":undefined} className={"nf-outer-nav-item "+(section===id?"active":"")+(id==="cadastros"?" min-h-[58px] border border-[#ef7d18]/40 bg-[#ef7d18]/[.09] px-3 text-sm shadow-[0_0_18px_rgba(239,125,24,.08)]":"")}><Icon size={id==="cadastros"?21:18}/><span className={id==="cadastros"?"font-black text-[#ffb36b]":""}>{label}</span>{id==="cadastros"?<b className="ml-auto rounded-full bg-[#ef7d18] px-2 py-1 text-[9px] font-black uppercase tracking-wider text-black">Novo</b>:id==="pedidos"&&pendingOrders.length>0?<b className="nf-nav-badge">{pendingOrders.length}</b>:null}</button>)}<a href="/admin/renovacoes" className="nf-outer-nav-item"><CalendarClock size={18}/><span>Renovação de pedidos</span></a><a href="/admin/inteligencia" className="nf-outer-nav-item text-[#d9e5a5]"><Bot size={18}/><span>Central de Inteligência</span></a><a href="/admin/avaliacoes" className="nf-outer-nav-item"><span>⭐</span><span>Avaliações de clientes</span></a><a href="/admin/documentos" className="nf-outer-nav-item"><span>📄</span><span>Documentos oficiais</span></a></nav>
           <div className="nf-outer-more"><div className="nf-outer-more-label">Mais módulos</div><button type="button" onClick={()=>navigateSection("b2b")} className={"nf-outer-nav-item "+(section==="b2b"?"active":"")}><Building2 size={18}/><span>B2B corporativo</span></button><button type="button" onClick={()=>navigateSection("produtos")} className={"nf-outer-nav-item "+(section==="produtos"?"active":"")}><ShoppingBag size={18}/><span>Cardápio</span></button><button type="button" onClick={()=>navigateSection("cupons")} className={"nf-outer-nav-item "+(section==="cupons"?"active":"")}><Ticket size={18}/><span>Cupons</span></button></div>
-          <div className="nf-outer-stock-warning"><Package size={17}/><span><b>{purchaseAlerts.length} alertas de estoque</b><small>Verifique a reposição</small></span></div>
+          <button type="button" onClick={()=>navigateSection("compras")} className="nf-outer-stock-warning w-full text-left"><Package size={17}/><span><b>{purchaseAlerts.filter(a=>Number(a.shortage_quantity)>0).length} itens em falta</b><small>Ver central de compras</small></span></button>
         </aside>
         <section className="min-w-0" aria-label="Área de trabalho">
           {section!=="resumo"&&<div className="mb-5 md:hidden">
@@ -802,6 +810,7 @@ export default function AdminPage() {
           </div>}
           {error&&<div className="mb-5 rounded-2xl border border-[#ef7d18]/30 bg-[#1b120a] p-4 text-sm text-[#f1b06e]">{error}</div>}
 
+          {section==="compras"&&<PurchaseCenter alerts={purchaseAlerts} reviews={purchaseReviews} available={purchaseAvailable} onRefresh={()=>void load()} onStock={()=>{setTask("compra");navigateSection("estoque")}} onOrder={id=>{const order=orders.find(o=>o.id===id);if(order)void openOrder(order)}}/>}
           {(section==="embalagens"||section==="entregas")&&<ShippingBoxes deliveries={deliveryRecords} orders={orders} api={shippingApi} refresh={()=>void load(token,true)}/>}
           {["estoque","produtos","financeiro","entregas","producao","cupons","embalagens"].includes(section)&&<Operations shortcut={task} key={section} section={section==="embalagens"?"estoque":section as "estoque"|"produtos"|"financeiro"|"entregas"|"producao"|"cupons"} token={token} initialCategory={section==="embalagens"?"embalagem":undefined}/>}
 
@@ -810,6 +819,7 @@ export default function AdminPage() {
           <label>Buscar cliente ou código<input value={term} onChange={e=>find(e.target.value)}/></label>
           {orders.filter(o=>o.status!=="cancelado"&&(picker!=="Registrar entrega"||o.status!=="entregue")&&[o.customer_name,o.order_code].join(" ").toLowerCase().includes(term.trim().toLowerCase())).map(o=><button type="button" className="nf360-choice" key={o.id} onClick={()=>{pick("");if(picker==="Imprimir ficha")void printOrderProductionSheet(o);else {void openOrder(o);requestAnimationFrame(()=>document.getElementById("nf360-delivery")?.focus())}}}>{o.order_code} · {o.customer_name} · {o.item_count} un.</button>)}
           <small>Somente pedidos não cancelados. Para entregas, selecione um pedido em aberto.</small></div></Modal>}
+          {section==="resumo"&&<div className="mb-4 rounded-2xl border border-[#FA5A0D]/30 bg-[#FA5A0D]/[.07] p-4"><div className="text-xs font-black uppercase tracking-wider text-[#ffb36b]">Central de compras</div><div className="mt-1 text-sm font-bold">{purchaseAvailable?purchaseAlerts.filter(a=>Number(a.shortage_quantity)>0).length+" faltas • "+purchaseReviews.filter(o=>o.requires_review||!o.standard_meal_packaging).length+" fichas a conferir":"Consultar necessidades atuais"}</div><button type="button" onClick={()=>navigateSection("compras")} className="mt-3 min-h-11 rounded-xl bg-[#FA5A0D] px-4 text-xs font-black text-black">Ver lista de compras</button></div>}
           {section==="resumo"&&<DashboardOverview available={available} deliveries={deliveryRecords}
             orders={orders}
             customers={customers}
@@ -821,7 +831,7 @@ export default function AdminPage() {
               if(next==="novo"){setDraft(true);return}
               if(next==="ficha"){window.location.assign("/admin/pedidos-personalizados");return}
               if(next==="imprimir"||next==="entrega"){find("");pick(next==="imprimir"?"Imprimir ficha":"Registrar entrega");return}
-              if(next==="compra"||next==="entrada"){setTask(next);navigateSection("estoque");return}
+              if(next==="compra"){navigateSection("compras");return}if(next==="entrada"){setTask(next);navigateSection("estoque");return}
               setTask("");const parts=next.split(":");const target=parts[0] as Section;if(target==="pedidos"){setOrderListView(parts[1]==="done"?"history":"active");setOrderStatusFilter(parts[1]||"all");}navigateSection(target);}}
             onRefresh={()=>load()}
           />}
@@ -1030,7 +1040,7 @@ export default function AdminPage() {
           <div className="grid grid-cols-2 gap-2">
             
             
-            {[{id:"clientes" as Section,label:"Clientes",Icon:Users},{id:"cadastros" as Section,label:"Novos leads",Icon:Users},{id:"estoque" as Section,label:"Estoque",Icon:Package},{id:"embalagens" as Section,label:"Embalagens",Icon:Package},{id:"financeiro" as Section,label:"Financeiro",Icon:Wallet},{id:"entregas" as Section,label:"Entregas",Icon:Truck},{id:"producao" as Section,label:"Produção",Icon:Factory},{id:"configuracoes" as Section,label:"Configurações",Icon:Settings},{id:"b2b" as Section,label:"B2B",Icon:Building2},{id:"produtos" as Section,label:"Produtos",Icon:ShoppingBag},{id:"cupons" as Section,label:"Cupons",Icon:Ticket}].map(({id,label,Icon})=><button key={id} onClick={()=>{if(id==="pedidos")setOrderStatusFilter("all");navigateSection(id);setMobileMore(false)}} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-3 text-left text-xs font-black"><Icon size={17} className={id==="cadastros"?"text-[#ffb36b]":"text-[#a7b86a]"}/>{label}{id==="cadastros"&&<span className="ml-auto rounded-full bg-[#ef7d18] px-2 py-1 text-[9px] font-black text-black">NOVO</span>}</button>)}
+            {[{id:"clientes" as Section,label:"Clientes",Icon:Users},{id:"cadastros" as Section,label:"Novos leads",Icon:Users},{id:"estoque" as Section,label:"Estoque",Icon:Package},{id:"compras" as Section,label:"Compras",Icon:ShoppingBag},{id:"embalagens" as Section,label:"Embalagens",Icon:Package},{id:"financeiro" as Section,label:"Financeiro",Icon:Wallet},{id:"entregas" as Section,label:"Entregas",Icon:Truck},{id:"producao" as Section,label:"Produção",Icon:Factory},{id:"configuracoes" as Section,label:"Configurações",Icon:Settings},{id:"b2b" as Section,label:"B2B",Icon:Building2},{id:"produtos" as Section,label:"Produtos",Icon:ShoppingBag},{id:"cupons" as Section,label:"Cupons",Icon:Ticket}].map(({id,label,Icon})=><button key={id} onClick={()=>{if(id==="pedidos")setOrderStatusFilter("all");navigateSection(id);setMobileMore(false)}} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-3 text-left text-xs font-black"><Icon size={17} className={id==="cadastros"?"text-[#ffb36b]":"text-[#a7b86a]"}/>{label}{id==="cadastros"&&<span className="ml-auto rounded-full bg-[#ef7d18] px-2 py-1 text-[9px] font-black text-black">NOVO</span>}</button>)}
             <a href="/admin/renovacoes" className="flex items-center gap-3 rounded-2xl border border-[#a7b86a]/25 bg-[#a7b86a]/[.06] p-3 text-left text-xs font-black text-[#d9e5a5]"><CalendarClock size={17}/>Renovação de pedidos</a><a href="/admin/documentos" className="mt-3 flex items-center gap-3 rounded-2xl border border-[#ef7d18]/25 bg-[#ef7d18]/[.06] p-3 text-left text-xs font-black text-[#ffb36b]">📄 Documentos oficiais</a><a href="/admin/inteligencia" className="mt-2 flex items-center gap-3 rounded-2xl border border-[#a7b86a]/25 bg-[#a7b86a]/[.06] p-3 text-left text-xs font-black text-[#d9e5a5]"><Bot size={17}/>Central de Inteligência</a>
           </div>
         </div>

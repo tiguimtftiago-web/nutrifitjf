@@ -11,9 +11,9 @@ self.addEventListener("push", (event) => {
       icon: "/images/nutrifit-logo-icon.svg",
       badge: "/images/nutrifit-logo-icon.svg",
       tag: data.tag || "nutrifit-purchase-alert",
-      renotify: true,
+      renotify: false,
       data: { url: data.url || "/admin" },
-      actions: [{ action: "open-admin", title: "ABRIR PAINEL" }]
+      actions: [{ action: "open-admin", title: data.actionTitle || "ABRIR PAINEL" }]
     })
   ]));
 });
