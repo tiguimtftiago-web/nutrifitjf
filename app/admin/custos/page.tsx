@@ -1,5 +1,6 @@
 "use client";
 
+import { orderPackagingAndCosts } from "../packaging-plan";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, Plus, Save, Trash2, Search, Calculator, UserRound, Receipt, TrendingDown, RefreshCw, LogIn } from "lucide-react";
 
@@ -37,6 +38,7 @@ export default function CustomerCostsPage(){
   const [items,setItems]=useState<CostItem[]>([]);
   const [allCostItems,setAllCostItems]=useState<CostItem[]>([]);
   const [selectedId,setSelectedId]=useState("");
+  const [packagingForecast,setPackagingForecast]=useState<{orderId:string,html:string}|null>(null);
   const [search,setSearch]=useState("");
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
@@ -95,6 +97,17 @@ export default function CustomerCostsPage(){
   }
 
   const selected=records.find(r=>r.id===selectedId)||null;
+  const selectedOrderId=selected?.order_id;
+  useEffect(()=>{
+    setPackagingForecast(null);
+    if(!token||!selectedOrderId)return;
+    let cancelled=false;
+    api("/rest/v1/customer_orders?select=id,items,total,delivery_fee&id=eq."+encodeURIComponent(selectedOrderId),token)
+      .then((rows)=>rows?.[0]?orderPackagingAndCosts(rows[0],path=>api("/rest/v1/"+path,token)):null)
+      .then((plan)=>{if(!cancelled&&plan)setPackagingForecast({orderId:selectedOrderId,html:plan.packaging})})
+      .catch(()=>{if(!cancelled)setPackagingForecast({orderId:selectedOrderId,html:"<p>Previsão de embalagem indisponível. Confira o cadastro de materiais.</p>"})});
+      return ()=>{cancelled=true};
+  },[selectedOrderId,token]);
   const selectedItems=useMemo(()=>items.filter(i=>i.cost_record_id===selectedId),[items,selectedId]);
   const customerHistory=useMemo(()=>records.filter(r=>selected&&r.customer_name.toLowerCase()===selected.customer_name.toLowerCase()).map(r=>{const costs=allCostItems.filter(i=>i.cost_record_id===r.id).reduce((sum,i)=>sum+num(i.total_cost),0);const profit=num(r.revenue)-costs;return {...r,costs,profit,margin:num(r.revenue)>0?profit/num(r.revenue)*100:0,estimated:allCostItems.some(i=>i.cost_record_id===r.id&&i.is_estimate)};}).sort((a,b)=>new Date(a.created_at).getTime()-new Date(b.created_at).getTime()),[records,selected,allCostItems]);
   const costTotal=selectedItems.reduce((s,i)=>s+num(i.total_cost),0);
@@ -228,6 +241,7 @@ export default function CustomerCostsPage(){
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d110b]">
             <button type="button" onClick={()=>toggleSection("custos")} aria-expanded={!!openSections.custos} className="flex w-full items-center justify-between gap-3 p-4 text-left sm:p-5"><span className="flex items-center gap-3"><span className="rounded-xl bg-[#a7b86a]/10 p-2 text-[#a7b86a]"><Calculator size={18}/></span><span><span className="block font-black">Itens de custo</span><span className="mt-1 block text-xs text-white/45">{selectedItems.length} item(ns) · {money(costTotal)} registrados</span></span></span><span className="text-xl text-white/50">{openSections.custos?"−":"+"}</span></button>
             {openSections.custos&&<div className="border-t border-white/10 p-4 sm:p-6">
+            {packagingForecast&&packagingForecast.orderId===selectedOrderId&&<div className="mb-4 overflow-x-auto rounded-xl bg-white/[.03] p-2 text-xs" dangerouslySetInnerHTML={{__html:packagingForecast.html}}/>}
             <div className="grid gap-3">{selectedItems.map(item=><div key={item.id} className="rounded-2xl border border-white/10 bg-white/[.02] p-3">
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[1.3fr_.8fr_.55fr_.55fr_.65fr_auto]">
                 <label className="grid gap-1 text-[10px] text-white/45">Item<input value={item.item_name} onChange={e=>setItems(prev=>prev.map(x=>x.id===item.id?{...x,item_name:e.target.value}:x))} onBlur={()=>void updateItem(item,{item_name:items.find(x=>x.id===item.id)?.item_name||item.item_name})} className="rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-xs text-white"/></label>
