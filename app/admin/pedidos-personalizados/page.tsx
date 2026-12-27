@@ -1,4 +1,5 @@
 "use client";
+import { orderPackagingAndCosts } from "../packaging-plan";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Save, Trash2, RefreshCw, Printer, ClipboardList } from "lucide-react";
@@ -51,8 +52,17 @@ export default function PersonalizedOrdersPage(){
  const [selectedOrderId,setSelectedOrderId]=useState("");const [meals,setMeals]=useState<MealDraft[]>([]);const [loading,setLoading]=useState(false);const [savingId,setSavingId]=useState("");const [error,setError]=useState("");const [message,setMessage]=useState("");
  const mealRequest = useRef(0);
  const [printOrder,setPrintOrder]=useState("");
+ const [printedCosts,setPrintedCosts]=useState<{orderId:string;packaging:string;finance:string}|null>(null);
+ const [printingCosts,setPrintingCosts]=useState(false);
  const [loadedOrderId, setLoadedOrderId] = useState("");
  const sheetReady = Boolean(selectedOrderId) && loadedOrderId === selectedOrderId && !loading;
+ useEffect(()=>{
+  const order=orders.find(o=>o.id===selectedOrderId);
+  if(!token||!order){setPrintedCosts(null);setPrintingCosts(false);return}
+  let cancelled=false;setPrintedCosts(null);setPrintingCosts(true);
+  orderPackagingAndCosts(order,path=>api(path,token)).then(result=>{if(!cancelled)setPrintedCosts({orderId:order.id,...result})}).finally(()=>{if(!cancelled)setPrintingCosts(false)});
+  return ()=>{cancelled=true};
+ },[selectedOrderId,token,orders]);
  function selectOrder(orderId: string) {
   mealRequest.current++;
   setLoadedOrderId("");
@@ -190,10 +200,9 @@ export default function PersonalizedOrdersPage(){
   finally{setSavingId("")}
  }
  useEffect(()=>{
-  if(!printOrder || savingId)return;
-  setPrintOrder("");
-  if(sheetReady && selectedOrderId===printOrder)window.print();
- },[printOrder,savingId,sheetReady,selectedOrderId]);
+  if(!printOrder || savingId || printingCosts)return;
+  if(sheetReady && selectedOrderId===printOrder && printedCosts?.orderId===selectedOrderId){setPrintOrder("");window.print();}
+ },[printOrder,savingId,sheetReady,selectedOrderId,printedCosts,printingCosts]);
  const input="mt-1 w-full min-w-0 rounded-xl border border-white/10 bg-[#0a0e09] px-3 py-3 text-sm text-white outline-none focus:border-[#a7b86a]";
  const formatWeight=(value:number)=>Number(value.toFixed(3)).toLocaleString("pt-BR",{maximumFractionDigits:3});
 
@@ -217,6 +226,7 @@ export default function PersonalizedOrdersPage(){
     </table>
     {meal.notes && <p className="text-sm">{meal.notes}</p>}
    </section>)}
+   {printedCosts?.orderId===selectedOrder.id&&<div dangerouslySetInnerHTML={{__html:printedCosts.packaging+printedCosts.finance}}/>}
   </div>}
   <div className="mx-auto max-w-6xl print:hidden">
    <div className="mb-6">
@@ -242,7 +252,7 @@ export default function PersonalizedOrdersPage(){
      <div className="flex flex-wrap items-end gap-3">
       <label className="min-w-0 flex-1 text-xs font-bold text-white/60">Selecionar pedido<select value={selectedOrderId} disabled={listing||!!savingId} onChange={e=>selectOrder(e.target.value)} className={input}><option value="">Selecione um pedido</option>{orders.map(o=><option key={o.id} value={o.id}>{o.customer_name||"Cliente"} · {o.order_code} · {new Date(o.created_at).toLocaleDateString("pt-BR")} · {o.status}</option>)}</select></label>
       <button type="button" onClick={()=>{setInventoryRevision(v=>v+1);setRevision(v=>v+1)}} disabled={listing||loading||!!savingId} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-black text-white/75 disabled:opacity-50"><RefreshCw size={15} className={loading?"animate-spin":""}/> Atualizar</button>
-      {selectedOrder&&<button type="button" disabled={!sheetReady||!meals.length||!!savingId} onClick={()=>window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ef7d18] px-4 text-xs font-black text-black"><Printer size={15}/> Imprimir fichas</button>}
+      {selectedOrder&&<button type="button" disabled={!sheetReady||!meals.length||!!savingId||printingCosts||printedCosts?.orderId!==selectedOrderId} onClick={()=>window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ef7d18] px-4 text-xs font-black text-black"><Printer size={15}/> Imprimir fichas</button>}
      </div>
      {(page>0||hasNext)&&<div className="mt-2 flex gap-4 print:hidden">
       <button type="button" disabled={listing||!!savingId||page===0} onClick={()=>showOrders(query,page-1)} className="min-h-11 text-sm underline disabled:opacity-40">Página anterior</button>
