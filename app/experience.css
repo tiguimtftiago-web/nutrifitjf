@@ -163,3 +163,9 @@ body:has(.nf-shop)>button:last-of-type {margin-bottom:calc(86px + env(safe-area-
 @media(max-width:359px) {
   .nf-shop aside[aria-labelledby="cart-title"] button[aria-label="Continuar comprando"] {display:none}
 }
+
+/* Keep the customer at the same scroll position while a product photo is open. */
+html:has(dialog.nf-photo-zoom[open]) { overflow: hidden; }
+/* The card's grid image rules must not stretch or crop the enlarged photo. */
+dialog.nf-photo-zoom img { width: 100%; height: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; transform: none; }
+dialog.nf-photo-zoom > div > div:first-child { position: relative; z-index: 1; flex-shrink: 0; }

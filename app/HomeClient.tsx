@@ -9,7 +9,7 @@ import Image from "next/image";
 import CustomerReviews from "./components/customer-reviews";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
-import { ArrowRight, Check, MessageCircle, Salad, ChartPie, ShoppingBag, MapPin, Truck, Building2, HelpCircle, Plus, Minus, RotateCcw, Loader2, Search, UserRound, ShoppingCart, ChevronDown, ChevronUp, X, Apple, Dumbbell, ClipboardCheck, ChefHat, Leaf, HeartPulse, FlaskConical, Menu, Share2 } from "lucide-react";
+import { ArrowRight, Check, MessageCircle, Salad, ChartPie, ShoppingBag, MapPin, Truck, Building2, HelpCircle, Plus, Minus, RotateCcw, Loader2, Search, UserRound, ShoppingCart, ChevronDown, ChevronUp, X, Apple, Dumbbell, ClipboardCheck, ChefHat, Leaf, HeartPulse, FlaskConical, Menu, Share2, Maximize2 } from "lucide-react";
 
 const categories = [
   ["Todos","#destaques",LayoutGrid,""], ["Fit","#cardapio",Leaf,"350 g"],
@@ -753,7 +753,10 @@ function MonthlyPlanBuilder({ onAddPlan, productsByLine, catalogComboPrices, cat
             <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
               {products.map((product) => (
                 <div key={product.name} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-2.5 sm:block sm:p-3">
-                  <img src={product.image} alt={product.name} className={`h-16 w-16 shrink-0 rounded-xl sm:mb-2 sm:h-24 sm:w-full ${product.line === "FIT" && product.name === "Tilápia Fit com Arroz Branco e Legumes" ? "object-contain object-center" : "object-cover"}`} loading="eager" decoding="async" fetchPriority="high" />
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl sm:mb-2 sm:h-24 sm:w-full">
+                    <img src={product.image} alt={product.name} className={`h-full w-full ${product.line === "FIT" && product.name === "Tilápia Fit com Arroz Branco e Legumes" ? "object-contain object-center" : "object-cover"}`} loading="eager" decoding="async" fetchPriority="high" />
+                    <PhotoZoom product={product} />
+                  </div>
                   <div className="min-w-0 flex-1 sm:min-h-[3.5rem] text-sm font-black leading-tight">{product.name}</div>
                   <div className="mt-2 text-xs text-white/40">{money(unitPrice)} cada</div>
                   <div className="mt-2 flex items-center justify-between gap-2 sm:mt-3">
@@ -1301,14 +1304,16 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
           {total !== quantity ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {products.map((product) => (
-              <button key={product.name} type="button" onClick={() => { setDetailProduct(product); setDetailQuantity(1); }} className="nf-mobile-meal group relative min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-(--shop-panel) text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] transition hover:border-(--shop-olive)/45">
-                <div className="relative flex w-full flex-col bg-black pt-[78%]">
+              <div key={product.name} className="nf-mobile-meal group relative min-w-0 w-full overflow-hidden rounded-[1.25rem] border border-white/15 bg-(--shop-panel) text-left shadow-[0_12px_35px_rgba(0,0,0,.22)] transition hover:border-(--shop-olive)/45">
+                <div className="relative aspect-[1.28/1] w-full overflow-hidden bg-black">
                   {product.crop ? (
                     <div role="img" aria-label={product.name} className="absolute inset-0 bg-cover bg-no-repeat" style={{ backgroundImage: `url(${product.image})`, backgroundSize: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "contain" : "400% 200%", backgroundPosition: product.name === "Tilápia Fit com Arroz Branco e Legumes" && product.line === "FIT" ? "center" : product.crop, backgroundRepeat: "no-repeat" }} />
                   ) : (
                     <img src={product.image} alt={product.name} className="absolute inset-x-0 top-0 h-auto aspect-[1.28/1] w-full object-cover" loading="lazy" />
                   )}
-                  <div className="relative bg-(--shop-panel) px-2.5 py-3">
+                  <PhotoZoom product={product} />
+                </div>
+                  <button type="button" onClick={() => { setDetailProduct(product); setDetailQuantity(1); }} className="relative w-full bg-(--shop-panel) px-2.5 py-3 text-left">
                     <div className="flex flex-col gap-2">
                       <div className="min-w-0 flex-1">
                         <h3 className="text-sm font-black leading-tight text-white">{product.name}</h3>
@@ -1320,9 +1325,8 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                       </div>
                       <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-(--shop-orange) px-3.5 py-2.5 text-xs font-black text-black shadow-lg"><Plus size={18} strokeWidth={3} /> Adicionar</span>
                     </div>
-                  </div>
-                </div>
-              </button>
+                  </button>
+              </div>
             ))}
           </div>
           ) : (
@@ -1345,6 +1349,7 @@ function ComboBuilder({ initialLine = 0, initialQuantity = 5, initialStep = 1, a
                   ) : (
                     <img src={detailProduct.image} alt={detailProduct.name} className="absolute inset-0 h-full w-full object-cover" />
                   )}
+                  <PhotoZoom product={detailProduct} />
                 </div>
                 <div className="p-5">
                   <h3 className="text-2xl font-black leading-tight">{detailProduct.name}</h3>
@@ -2027,6 +2032,39 @@ function allergenDisclosure(value: string): string {
   return text + ". Confirme com a equipe sobre possíveis traços por contaminação cruzada.";
 }
 
+// Opening a photo is independent of product selection and cart state.
+function PhotoZoom({ product }: { product: Product }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [opened, setOpened] = useState(false);
+  if (!product.image || product.comingSoon) return null;
+  const close = () => dialog.current?.close();
+  const isSprite = Boolean(product.crop && !(product.line === "FIT" && product.name === "Tilápia Fit com Arroz Branco e Legumes"));
+  return (
+    <>
+      <button type="button" aria-label={`Ampliar foto de ${product.name}`} aria-haspopup="dialog"
+        onClick={(event) => { event.stopPropagation(); setOpened(true); dialog.current?.showModal(); }}
+        className="absolute inset-0 z-[2] block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--shop-orange)">
+        <span aria-hidden="true" className="absolute bottom-2 right-2 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/75 text-white shadow-lg"><Maximize2 size={18}/></span>
+      </button>
+      <dialog ref={dialog} aria-label={`Foto ampliada de ${product.name}`}
+        onClose={() => setOpened(false)} onClick={(event) => { event.stopPropagation(); if (event.target === event.currentTarget) close(); }}
+        className="nf-photo-zoom fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-hidden overscroll-contain border-0 bg-black/95 p-0 text-white backdrop:bg-black/95">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]" onClick={close}>
+          <div className="flex w-full max-w-5xl justify-between gap-4 items-center" onClick={(event) => event.stopPropagation()}>
+            <p className="min-w-0 text-sm font-black text-(--shop-apricot) sm:text-lg">{product.name}</p>
+            <button type="button" onClick={close} aria-label="Fechar foto ampliada" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 text-white"><X size={24}/></button>
+          </div>
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+            {opened && (isSprite ? <div role="img" aria-label={product.name} className="aspect-[1.55/1] max-h-full w-full max-w-4xl cursor-zoom-out bg-no-repeat" style={{ backgroundImage: `url(${product.image})`, backgroundSize: "400% 200%", backgroundPosition: product.crop }} />
+              : <img src={product.image} alt={product.name} className="h-full w-full cursor-zoom-out object-contain" />)}
+          </div>
+          <p className="text-center text-xs text-white/60">Toque na foto ou no X para voltar</p>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 // Mobile line sections show two cards first, with a full-width view-all action below.
 function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Product) => void }) {
   const nutrition = getNutritionForProduct(product);
@@ -2043,6 +2081,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
         ) : (
           <img src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
         )}
+        <PhotoZoom product={product} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-2.5">
         <h3 className="break-words text-[13px] font-black leading-snug text-white">{product.name}</h3>
@@ -2073,7 +2112,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
       
     </article>
     <article data-item={product.name} data-line={product.line} className="nf-desktop-meal hidden sm:flex group min-w-0 h-full flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-(--shop-panel) shadow-[0_12px_35px_rgba(0,0,0,.18)] transition hover:-translate-y-1 hover:border-(--shop-olive)/35">
-      <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-black">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-black">
         {product.comingSoon ? (
           <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_center,_rgba(108,114,45,.16),_transparent_60%),linear-gradient(145deg,#171d10,#080a07)] p-5 text-center">
             <div>
@@ -2093,6 +2132,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
         ) : (
           <img src={product.image} alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
         )}
+        <PhotoZoom product={product} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-4">
         <div className="flex items-start justify-between gap-2">
